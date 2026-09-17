@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Student Life OS</title>
+  <meta name="description" content="Student Life OS dashboard and personal growth center.">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/pages/dashboard.css">
+</head>
+<body>
+  <!-- Header & Navigation -->
+  <header class="app-header">
+    <div class="nav-container">
+      <div class="brand-wrapper">
+        <div class="brand-icon" aria-hidden="true">OS</div>
+        <span class="brand-title">Student Life OS</span>
+      </div>
+
+      <div class="user-nav">
+        <div class="user-tag">
+          <div class="user-avatar-badge" id="userAvatarInitials">--</div>
+          <span id="userDisplayName">Loading...</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm" aria-label="Sign out of account">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="main-content">
+    <!-- Welcome Profile Hero Card -->
+    <section class="welcome-card animate-fade-in" aria-labelledby="heroTitle">
+      <div class="welcome-header">
+        <div>
+          <h1 class="welcome-title" id="heroTitle">Welcome to Student Life OS</h1>
+          <p class="text-muted" id="userEmail">Retrieving profile...</p>
+        </div>
+      </div>
+
+      <div class="student-badges">
+        <span class="badge badge-accent" id="userUniversityBadge">🏛️ University</span>
+        <span class="badge" id="userMajorBadge">📚 Major</span>
+        <span class="badge" id="userSemesterBadge">🗓️ Semester</span>
+      </div>
+
+      <!-- Step 5.1 Verification Notice -->
+      <div class="phase-notice">
+        <span class="phase-notice-icon">🎉</span>
+        <div>
+          <strong>Authentication Foundation Active</strong>
+          <p class="text-muted text-sm">You have successfully authenticated via JWT. The session is verified and active.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daily Targets Overview (Configured at Registration) -->
+    <section aria-labelledby="targetsHeading">
+      <h2 id="targetsHeading" class="text-sm text-muted" style="text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem;">
+        Your Configured Daily Targets
+      </h2>
+      <div class="stats-grid animate-fade-in">
+        <div class="stat-card">
+          <div class="stat-label">Study Goal</div>
+          <div class="stat-value" id="targetStudy">-- hrs</div>
+          <div class="stat-sub">Target study per day</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Step Goal</div>
+          <div class="stat-value" id="targetSteps">--</div>
+          <div class="stat-sub">Daily target steps</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Caloric Budget</div>
+          <div class="stat-value" id="targetCalories">-- kcal</div>
+          <div class="stat-sub">Target energy intake</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Hydration Target</div>
+          <div class="stat-value" id="targetWater">-- ml</div>
+          <div class="stat-sub">Daily water intake</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/views/dashboardPlaceholderView.js"></script>
+</body>
+</html>
