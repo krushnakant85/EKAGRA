@@ -1,0 +1,67 @@
+const express = require('express');
+const pool = require('../config/database');
+const { HTTP_STATUS } = require('../config/constants');
+const { db } = require('../config/environment');
+const authRoutes = require('./auth.routes');
+
+const router = express.Router();
+
+// Mount Auth endpoints
+router.use('/auth', authRoutes);
+
+/**
+ * @route   GET /api/test
+ * @desc    Test whether the Student Life OS API is running
+ * @access  Public
+ */
+router.get('/test', (req, res) => {
+  return res.status(HTTP_STATUS.OK).json({
+    success: true,
+    message: 'Student Life OS API is running'
+  });
+});
+
+/**
+ * @route   GET /api/test/database
+ * @desc    Test whether the MySQL database connection works
+ * @access  Public
+ */
+router.get('/test/database', async (req, res) => {
+  try {
+    const [rows] = await pool.query('SELECT 1 AS connected;');
+    const isConnected = rows && rows.length > 0 && rows[0].connected === 1;
+
+    if (isConnected) {
+      return res.status(HTTP_STATUS.OK).json({
+        success: true,
+        message: 'Database connection successful',
+        data: {
+          connected: 1,
+          database: db.database,
+          host: db.host,
+          port: db.port
+        }
+      });
+    }
+
+    return res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
+      success: false,
+      message: 'Unexpected response from database query'
+    });
+  } catch (error) {
+    return res.status(HTTP_STATUS.SERVICE_UNAVAILABLE).json({
+      success: false,
+      message: 'Database connection failed',
+      error: error.message,
+      configuredTarget: {
+        host: db.host,
+        port: db.port,
+        database: db.database,
+        user: db.user
+      },
+      hint: 'Please ensure MySQL service is running and configure DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, and DB_NAME in backend/.env if needed.'
+    });
+  }
+});
+
+module.exports = router;
