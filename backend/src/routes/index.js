@@ -3,11 +3,13 @@ const pool = require('../config/database');
 const { HTTP_STATUS } = require('../config/constants');
 const { db } = require('../config/environment');
 const authRoutes = require('./auth.routes');
+const dashboardRoutes = require('./dashboard.routes');
 
 const router = express.Router();
 
-// Mount Auth endpoints
+// Mount API endpoints
 router.use('/auth', authRoutes);
+router.use('/dashboard', dashboardRoutes);
 
 /**
  * @route   GET /api/test
