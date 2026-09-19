@@ -4,10 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard - Student Life OS</title>
-  <meta name="description" content="Student Life OS dashboard and personal growth center.">
+  <meta name="description" content="Personal growth and activity tracking dashboard for college students.">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/components/buttons.css">
   <link rel="stylesheet" href="css/pages/dashboard.css">
+  <link rel="stylesheet" href="css/pages/profile.css">
 </head>
 <body>
   <!-- Header & Navigation -->
@@ -18,10 +19,27 @@
         <span class="brand-title">Student Life OS</span>
       </div>
 
-      <div class="user-nav">
+      <nav class="user-nav" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link-btn active" aria-current="page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7"/>
+            <rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="profile.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Profile</span>
+        </a>
+
         <div class="user-tag">
           <div class="user-avatar-badge" id="userAvatarInitials">--</div>
-          <span id="userDisplayName">Loading...</span>
+          <span id="userDisplayName">Student</span>
         </div>
         <button id="logoutBtn" class="btn btn-secondary btn-sm" aria-label="Sign out of account">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -31,70 +49,143 @@
           </svg>
           <span>Sign Out</span>
         </button>
-      </div>
+      </nav>
     </div>
   </header>
 
   <!-- Main Content Container -->
   <main class="main-content">
-    <!-- Welcome Profile Hero Card -->
-    <section class="welcome-card animate-fade-in" aria-labelledby="heroTitle">
-      <div class="welcome-header">
-        <div>
-          <h1 class="welcome-title" id="heroTitle">Welcome to Student Life OS</h1>
-          <p class="text-muted" id="userEmail">Retrieving profile...</p>
+    <!-- Loading State Indicator -->
+    <div id="dashboardLoading" class="dashboard-loading" aria-live="polite">
+      <div class="loading-spinner" aria-hidden="true"></div>
+      <p class="text-secondary text-sm">Loading today's activity metrics...</p>
+    </div>
+
+    <!-- Error State Container -->
+    <div id="dashboardError" class="dashboard-error hidden" role="alert">
+      <div class="dashboard-error-icon" aria-hidden="true">⚠️</div>
+      <h2 class="dashboard-error-title">Unable to Load Dashboard</h2>
+      <p id="dashboardErrorMessage" class="dashboard-error-message">
+        We encountered an issue fetching your activity summary. Please check your connection and try again.
+      </p>
+      <button id="retryBtn" class="btn btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="1 4 1 10 7 10"/>
+          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+        </svg>
+        <span>Retry</span>
+      </button>
+    </div>
+
+    <!-- Active Dashboard Content -->
+    <div id="dashboardContent" class="hidden">
+      <!-- Welcome Hero Section -->
+      <section class="welcome-card animate-fade-in" aria-labelledby="heroTitle">
+        <div class="welcome-header">
+          <div>
+            <h1 class="welcome-title" id="heroTitle">
+              Welcome back, <span id="welcomeUserName">Student</span>!
+            </h1>
+            <p class="text-muted" id="userEmail">Loading account...</p>
+          </div>
+          <div class="welcome-meta">
+            <span class="date-pill" id="dashboardDate">📅 Today</span>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="student-badges">
-        <span class="badge badge-accent" id="userUniversityBadge">🏛️ University</span>
-        <span class="badge" id="userMajorBadge">📚 Major</span>
-        <span class="badge" id="userSemesterBadge">🗓️ Semester</span>
-      </div>
-
-      <!-- Step 5.1 Verification Notice -->
-      <div class="phase-notice">
-        <span class="phase-notice-icon">🎉</span>
-        <div>
-          <strong>Authentication Foundation Active</strong>
-          <p class="text-muted text-sm">You have successfully authenticated via JWT. The session is verified and active.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Daily Targets Overview (Configured at Registration) -->
-    <section aria-labelledby="targetsHeading">
-      <h2 id="targetsHeading" class="text-sm text-muted" style="text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem;">
-        Your Configured Daily Targets
-      </h2>
-      <div class="stats-grid animate-fade-in">
-        <div class="stat-card">
-          <div class="stat-label">Study Goal</div>
-          <div class="stat-value" id="targetStudy">-- hrs</div>
-          <div class="stat-sub">Target study per day</div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-label">Step Goal</div>
-          <div class="stat-value" id="targetSteps">--</div>
-          <div class="stat-sub">Daily target steps</div>
-        </div>
-
-        <div class="stat-card">
-          <div class="stat-label">Caloric Budget</div>
-          <div class="stat-value" id="targetCalories">-- kcal</div>
-          <div class="stat-sub">Target energy intake</div>
+      <!-- Today's Summary Metrics Section -->
+      <section aria-labelledby="summaryHeading">
+        <div class="section-header">
+          <h2 id="summaryHeading" class="section-title">Today's Activity Summary</h2>
+          <span class="text-muted text-sm">Real-time daily tracker</span>
         </div>
 
-        <div class="stat-card">
-          <div class="stat-label">Hydration Target</div>
-          <div class="stat-value" id="targetWater">-- ml</div>
-          <div class="stat-sub">Daily water intake</div>
+        <div class="summary-grid animate-fade-in">
+          <!-- 1. Study Hours -->
+          <article class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Study Hours</span>
+              <span class="stat-icon" aria-hidden="true">⏱️</span>
+            </div>
+            <div class="stat-value" id="studyHoursVal">0 hrs</div>
+            <div class="stat-sub">Time studied today</div>
+          </article>
+
+          <!-- 2. Coding Hours -->
+          <article class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Coding Hours</span>
+              <span class="stat-icon" aria-hidden="true">💻</span>
+            </div>
+            <div class="stat-value" id="codingHoursVal">0 hrs</div>
+            <div class="stat-sub">Development time</div>
+          </article>
+
+          <!-- 3. Coding Problems -->
+          <article class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Coding Problems</span>
+              <span class="stat-icon" aria-hidden="true">🧩</span>
+            </div>
+            <div class="stat-value" id="codingProblemsVal">0</div>
+            <div class="stat-sub">Problems solved</div>
+          </article>
+
+          <!-- 4. Completed Tasks -->
+          <article class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Completed Tasks</span>
+              <span class="stat-icon" aria-hidden="true">✅</span>
+            </div>
+            <div class="stat-value" id="completedTasksVal">0</div>
+            <div class="stat-sub">Tasks finished today</div>
+          </article>
+
+          <!-- 5. Completed Habits -->
+          <article class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Completed Habits</span>
+              <span class="stat-icon" aria-hidden="true">🔁</span>
+            </div>
+            <div class="stat-value" id="completedHabitsVal">0</div>
+            <div class="stat-sub">Habits checked off</div>
+          </article>
+
+          <!-- 6. Workouts -->
+          <article class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Workouts</span>
+              <span class="stat-icon" aria-hidden="true">🏋️</span>
+            </div>
+            <div class="stat-value" id="workoutsVal">0</div>
+            <div class="stat-sub">Training sessions</div>
+          </article>
+
+          <!-- 7. Steps -->
+          <article class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Daily Steps</span>
+              <span class="stat-icon" aria-hidden="true">👟</span>
+            </div>
+            <div class="stat-value" id="stepsVal">0</div>
+            <div class="stat-sub">Pedometer step count</div>
+          </article>
+
+          <!-- 8. Calories Consumed -->
+          <article class="stat-card">
+            <div class="stat-header">
+              <span class="stat-label">Calories Consumed</span>
+              <span class="stat-icon" aria-hidden="true">🥗</span>
+            </div>
+            <div class="stat-value" id="caloriesVal">0 kcal</div>
+            <div class="stat-sub">Dietary calories logged</div>
+          </article>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
-  <script type="module" src="js/views/dashboardPlaceholderView.js"></script>
+  <script type="module" src="js/views/dashboardView.js"></script>
 </body>
 </html>

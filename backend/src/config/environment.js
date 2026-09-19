@@ -19,5 +19,9 @@ module.exports = {
   jwt: {
     secret: process.env.JWT_SECRET || 'student_life_os_dev_secret_key_change_in_production',
     expiresIn: process.env.JWT_EXPIRES_IN || '7d'
+  },
+  javaEngine: {
+    url: process.env.JAVA_ENGINE_URL || 'http://localhost:8081'
   }
 };
+

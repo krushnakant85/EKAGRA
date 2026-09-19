@@ -4,12 +4,17 @@ const { HTTP_STATUS } = require('../config/constants');
 const { db } = require('../config/environment');
 const authRoutes = require('./auth.routes');
 const dashboardRoutes = require('./dashboard.routes');
+const profileRoutes = require('./profile.routes');
+const calorieRoutes = require('./calorie.routes');
 
 const router = express.Router();
 
 // Mount API endpoints
 router.use('/auth', authRoutes);
 router.use('/dashboard', dashboardRoutes);
+router.use('/profile', profileRoutes);
+router.use('/calories', calorieRoutes);
+
 
 /**
  * @route   GET /api/test
