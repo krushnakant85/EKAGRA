@@ -21,7 +21,8 @@ const getDashboardSummaryData = async (userId, targetDate) => {
     FROM study_sessions
     WHERE user_id = ? 
       AND DATE(start_time) = ? 
-      AND end_time IS NOT NULL;
+      AND end_time IS NOT NULL
+      AND (status IS NULL OR status = 'completed');
   `;
 
   // 3. Coding logs: time spent and problems solved today

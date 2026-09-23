@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coding Tracker - Student Life OS</title>
+  <meta name="description" content="Track your daily coding practice, solve difficulty distributions, monitor platform stats, and maintain your streak on Student Life OS.">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components/forms.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/components/alerts.css">
+  <link rel="stylesheet" href="css/pages/dashboard.css">
+  <link rel="stylesheet" href="css/pages/coding.css">
+</head>
+<body>
+  <!-- Header & Navigation -->
+  <header class="app-header">
+    <div class="nav-container">
+      <div class="brand-wrapper">
+        <div class="brand-icon" aria-hidden="true">OS</div>
+        <span class="brand-title">Student Life OS</span>
+      </div>
+
+      <nav class="user-nav" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7"/>
+            <rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="learning.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span>Learning</span>
+        </a>
+        <a href="coding.html" class="nav-link-btn active" aria-current="page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6"/>
+            <polyline points="8 6 2 12 8 18"/>
+          </svg>
+          <span>Coding</span>
+        </a>
+        <a href="profile.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Profile</span>
+        </a>
+
+        <div class="user-tag">
+          <div class="user-avatar-badge" id="userAvatarInitials">--</div>
+          <span id="userDisplayName">Student</span>
+        </div>
+
+        <button id="logoutBtn" class="btn btn-secondary btn-sm" aria-label="Sign out of account">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="coding-container">
+    <!-- Hero Section -->
+    <section class="coding-hero">
+      <div class="hero-header">
+        <div class="hero-title-group">
+          <h1 class="hero-title">Coding Tracker</h1>
+          <p class="hero-subtitle">Log DSA problems, monitor difficulty distribution, and maintain your practice streak.</p>
+        </div>
+
+        <div class="hero-actions">
+          <!-- Streak Pill -->
+          <div class="streak-pill" id="streakPill" title="Your coding streak">
+            <span class="streak-flame" aria-hidden="true">🔥</span>
+            <div class="streak-values">
+              <span class="streak-curr" id="currentStreakDisplay">0 Day Streak</span>
+              <span class="streak-best" id="longestStreakDisplay">Best: 0 Days</span>
+            </div>
+          </div>
+
+          <a href="#quickEntryCard" class="btn btn-primary btn-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Log Practice</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Summary Stat Cards -->
+    <section class="coding-summary-grid" aria-label="Coding Statistics Summary">
+      <!-- Card 1: Today -->
+      <article class="coding-stat-card">
+        <div class="stat-card-header">
+          <span class="stat-label">Today</span>
+          <div class="stat-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-value-group">
+          <span class="stat-main-value" id="todayMinutes">0m</span>
+          <span class="stat-unit" id="todayProblems">0 problems</span>
+        </div>
+        <div class="stat-subtext" id="todayBreakdown">
+          <span class="diff-pill diff-easy">0 Easy</span>
+          <span class="diff-pill diff-med">0 Med</span>
+          <span class="diff-pill diff-hard">0 Hard</span>
+        </div>
+      </article>
+
+      <!-- Card 2: This Week -->
+      <article class="coding-stat-card">
+        <div class="stat-card-header">
+          <span class="stat-label">This Week</span>
+          <div class="stat-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-value-group">
+          <span class="stat-main-value" id="weekMinutes">0h 0m</span>
+          <span class="stat-unit" id="weekProblems">0 problems</span>
+        </div>
+        <div class="stat-subtext">
+          <span>Weekly target progress</span>
+        </div>
+      </article>
+
+      <!-- Card 3: This Month -->
+      <article class="coding-stat-card">
+        <div class="stat-card-header">
+          <span class="stat-label">This Month</span>
+          <div class="stat-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21.21 15.89A10 10 0 1 1 8 2.83"/>
+              <path d="M22 12A10 10 0 0 0 12 2v10z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-value-group">
+          <span class="stat-main-value" id="monthMinutes">0h 0m</span>
+          <span class="stat-unit" id="monthProblems">0 problems</span>
+        </div>
+        <div class="stat-subtext">
+          <span>Monthly practice volume</span>
+        </div>
+      </article>
+
+      <!-- Card 4: All-Time Solved -->
+      <article class="coding-stat-card">
+        <div class="stat-card-header">
+          <span class="stat-label">All-Time Solved</span>
+          <div class="stat-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </div>
+        </div>
+        <div class="stat-value-group">
+          <span class="stat-main-value" id="allTimeProblems">0</span>
+          <span class="stat-unit" id="allTimeHours">0h practice</span>
+        </div>
+        <div class="stat-subtext" id="allTimeBreakdown">
+          <span class="diff-pill diff-easy" id="allTimeEasyPill">0 E</span>
+          <span class="diff-pill diff-med" id="allTimeMedPill">0 M</span>
+          <span class="diff-pill diff-hard" id="allTimeHardPill">0 H</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Main Grid: Interactive Analytics & Quick Entry -->
+    <div class="coding-main-grid">
+      <!-- Left Column: Trends & Breakdowns -->
+      <div class="coding-left-col">
+        <section class="coding-card">
+          <div class="card-header-bar">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="14"/>
+              </svg>
+              <span>Practice Trends</span>
+            </h2>
+
+            <div class="chart-controls" role="group" aria-label="Trend Timeframes">
+              <button type="button" class="btn-toggle active" data-period="7d">7D</button>
+              <button type="button" class="btn-toggle" data-period="30d">30D</button>
+              <button type="button" class="btn-toggle" data-period="90d">90D</button>
+            </div>
+          </div>
+
+          <!-- SVG Chart Area -->
+          <div class="chart-wrapper" id="trendChartWrapper">
+            <svg class="svg-chart" id="trendSvg" viewBox="0 0 600 240" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#6366f1" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#6366f1" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <!-- Chart content will be dynamically generated by codingView.js -->
+            </svg>
+            <div class="chart-tooltip" id="chartTooltip"></div>
+          </div>
+
+          <!-- Topic & Platform Breakdown -->
+          <div class="breakdown-row">
+            <!-- Platform Breakdown -->
+            <div>
+              <h3 class="breakdown-section-title">Platforms</h3>
+              <div class="breakdown-list" id="platformBreakdownList">
+                <div style="font-size: 0.8rem; color: var(--text-muted);">No platform data yet</div>
+              </div>
+            </div>
+
+            <!-- Topic Breakdown -->
+            <div>
+              <h3 class="breakdown-section-title">Top Topics</h3>
+              <div class="breakdown-list" id="topicBreakdownList">
+                <div style="font-size: 0.8rem; color: var(--text-muted);">No topic data yet</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Quick Entry Form -->
+      <div class="coding-right-col">
+        <section class="coding-card" id="quickEntryCard">
+          <div class="card-header-bar">
+            <h2 class="card-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              <span>Quick Entry</span>
+            </h2>
+          </div>
+
+          <form id="createLogForm">
+            <!-- Platform & Topic -->
+            <div class="form-group">
+              <label for="logPlatform" class="form-label">
+                <span>Platform</span>
+                <span class="required-indicator">*</span>
+              </label>
+              <select id="logPlatform" class="form-control" required>
+                <option value="LeetCode" selected>LeetCode</option>
+                <option value="Codeforces">Codeforces</option>
+                <option value="CodeChef">CodeChef</option>
+                <option value="HackerRank">HackerRank</option>
+                <option value="GeeksforGeeks">GeeksforGeeks</option>
+                <option value="AtCoder">AtCoder</option>
+                <option value="HackerEarth">HackerEarth</option>
+                <option value="Other">Other / Custom</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="customPlatformGroup" style="display: none;">
+              <label for="logCustomPlatform" class="form-label">Custom Platform Name</label>
+              <input type="text" id="logCustomPlatform" class="form-control" maxlength="50" placeholder="e.g. NeetCode, Kattis">
+            </div>
+
+            <div class="form-group">
+              <label for="logTopic" class="form-label">
+                <span>Topic / Tag</span>
+                <span class="optional-badge">Optional</span>
+              </label>
+              <input type="text" id="logTopic" class="form-control" list="commonTopicsList" maxlength="50" placeholder="e.g. Dynamic Programming, Graphs, Arrays">
+              <datalist id="commonTopicsList">
+                <option value="Arrays & Hashing"></option>
+                <option value="Two Pointers"></option>
+                <option value="Sliding Window"></option>
+                <option value="Stack"></option>
+                <option value="Binary Search"></option>
+                <option value="Linked List"></option>
+                <option value="Trees"></option>
+                <option value="Heap / Priority Queue"></option>
+                <option value="Backtracking"></option>
+                <option value="Tries"></option>
+                <option value="Graphs"></option>
+                <option value="Advanced Graphs"></option>
+                <option value="1-D Dynamic Programming"></option>
+                <option value="2-D Dynamic Programming"></option>
+                <option value="Greedy"></option>
+                <option value="Intervals"></option>
+                <option value="Math & Geometry"></option>
+                <option value="Bit Manipulation"></option>
+              </datalist>
+            </div>
+
+            <!-- Total Problems Solved -->
+            <div class="form-group">
+              <label for="logTotalProblems" class="form-label">
+                <span>Total Problems Solved</span>
+                <span class="required-indicator">*</span>
+              </label>
+              <input type="number" id="logTotalProblems" class="form-control" min="0" value="1" required>
+            </div>
+
+            <!-- Difficulty Breakdown Grid -->
+            <div class="form-group">
+              <label class="form-label">
+                <span>Difficulty Breakdown</span>
+                <span class="required-indicator">*</span>
+              </label>
+              <div class="form-grid-3">
+                <div>
+                  <label for="logEasyCount" style="font-size: 0.75rem; color: #34d399; font-weight: 600;">Easy</label>
+                  <input type="number" id="logEasyCount" class="form-control" min="0" value="1" required>
+                </div>
+                <div>
+                  <label for="logMedCount" style="font-size: 0.75rem; color: #fbbf24; font-weight: 600;">Medium</label>
+                  <input type="number" id="logMedCount" class="form-control" min="0" value="0" required>
+                </div>
+                <div>
+                  <label for="logHardCount" style="font-size: 0.75rem; color: #f87171; font-weight: 600;">Hard</label>
+                  <input type="number" id="logHardCount" class="form-control" min="0" value="0" required>
+                </div>
+              </div>
+            </div>
+
+            <!-- Auto-Sum Live Helper Box -->
+            <div class="difficulty-helper-box status-valid" id="difficultyHelperBox">
+              <span id="diffSumFormula">Easy (1) + Med (0) + Hard (0) = 1</span>
+              <span class="diff-sum-text valid" id="diffSumStatus">Matches Total</span>
+            </div>
+
+            <!-- Time Spent & Date Grid -->
+            <div class="form-grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label for="logMinutes" class="form-label">
+                  <span>Minutes</span>
+                  <span class="required-indicator">*</span>
+                </label>
+                <input type="number" id="logMinutes" class="form-control" min="0" placeholder="e.g. 60" value="45" required>
+              </div>
+              <div class="form-group">
+                <label for="logDate" class="form-label">
+                  <span>Date</span>
+                  <span class="required-indicator">*</span>
+                </label>
+                <input type="date" id="logDate" class="form-control" required>
+              </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="form-group">
+              <label for="logNotes" class="form-label">
+                <span>Notes / Problem Names</span>
+                <span class="optional-badge">Optional</span>
+              </label>
+              <textarea id="logNotes" class="form-control" rows="2" placeholder="e.g. Solved Two Sum and 3Sum. Reviewed two-pointer approach."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;" id="submitLogBtn">
+              <span>Save Coding Log</span>
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <!-- History Section with Filters and Data Table -->
+    <section class="history-section" id="historySection">
+      <div class="card-header-bar">
+        <h2 class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>Coding History</span>
+        </h2>
+        <span class="text-muted" style="font-size: 0.85rem;" id="historyCountBadge">0 sessions</span>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label for="filterPlatform">Platform</label>
+          <select id="filterPlatform" class="filter-control">
+            <option value="">All Platforms</option>
+            <option value="LeetCode">LeetCode</option>
+            <option value="Codeforces">Codeforces</option>
+            <option value="CodeChef">CodeChef</option>
+            <option value="HackerRank">HackerRank</option>
+            <option value="GeeksforGeeks">GeeksforGeeks</option>
+            <option value="AtCoder">AtCoder</option>
+            <option value="HackerEarth">HackerEarth</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="filterTopic">Topic</label>
+          <input type="text" id="filterTopic" class="filter-control" placeholder="Search topic...">
+        </div>
+
+        <div class="filter-group">
+          <label for="filterStartDate">From</label>
+          <input type="date" id="filterStartDate" class="filter-control">
+        </div>
+
+        <div class="filter-group">
+          <label for="filterEndDate">To</label>
+          <input type="date" id="filterEndDate" class="filter-control">
+        </div>
+
+        <div class="filter-group">
+          <label>&nbsp;</label>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetFiltersBtn">Reset</button>
+        </div>
+      </div>
+
+      <!-- Coding Logs Table -->
+      <div class="table-responsive">
+        <table class="coding-table" id="codingLogsTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Platform</th>
+              <th>Topic</th>
+              <th>Problems Solved</th>
+              <th>Duration</th>
+              <th>Notes</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="codingLogsTableBody">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-history" id="emptyHistoryState" style="display: none;">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <polyline points="16 18 22 12 16 6"/>
+          <polyline points="8 6 2 12 8 18"/>
+        </svg>
+        <p>No coding logs recorded yet. Start practicing and record your first session above!</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Log Modal -->
+  <div id="editLogModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Coding Log</h3>
+        <button type="button" class="modal-close-btn" id="closeEditModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="editLogForm">
+        <div class="modal-body">
+          <input type="hidden" id="editLogId">
+
+          <div class="form-group">
+            <label for="editPlatform" class="form-label">Platform</label>
+            <input type="text" id="editPlatform" class="form-control" required maxlength="50">
+          </div>
+
+          <div class="form-group">
+            <label for="editTopic" class="form-label">Topic / Tag</label>
+            <input type="text" id="editTopic" class="form-control" maxlength="50">
+          </div>
+
+          <div class="form-group">
+            <label for="editTotalProblems" class="form-label">Total Problems Solved</label>
+            <input type="number" id="editTotalProblems" class="form-control" min="0" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Difficulty Breakdown</label>
+            <div class="form-grid-3">
+              <div>
+                <label for="editEasyCount" style="font-size: 0.75rem; color: #34d399; font-weight: 600;">Easy</label>
+                <input type="number" id="editEasyCount" class="form-control" min="0" required>
+              </div>
+              <div>
+                <label for="editMedCount" style="font-size: 0.75rem; color: #fbbf24; font-weight: 600;">Medium</label>
+                <input type="number" id="editMedCount" class="form-control" min="0" required>
+              </div>
+              <div>
+                <label for="editHardCount" style="font-size: 0.75rem; color: #f87171; font-weight: 600;">Hard</label>
+                <input type="number" id="editHardCount" class="form-control" min="0" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="difficulty-helper-box status-valid" id="editDifficultyHelperBox">
+            <span id="editDiffSumFormula">Easy (0) + Med (0) + Hard (0) = 0</span>
+            <span class="diff-sum-text valid" id="editDiffSumStatus">Matches Total</span>
+          </div>
+
+          <div class="form-grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+            <div class="form-group">
+              <label for="editMinutes" class="form-label">Minutes</label>
+              <input type="number" id="editMinutes" class="form-control" min="0" required>
+            </div>
+            <div class="form-group">
+              <label for="editDate" class="form-label">Date</label>
+              <input type="date" id="editDate" class="form-control" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="editNotes" class="form-label">Notes</label>
+            <textarea id="editNotes" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" id="cancelEditModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="saveEditBtn">Update Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteLogModal" class="modal-overlay" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">Delete Coding Log</h3>
+        <button type="button" class="modal-close-btn" id="closeDeleteModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-secondary); margin: 0;">
+          Are you sure you want to delete this coding log? This action cannot be undone.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" id="cancelDeleteBtn">Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Module Script -->
+  <script type="module" src="js/views/codingView.js"></script>
+</body>
+</html>

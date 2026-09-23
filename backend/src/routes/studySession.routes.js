@@ -29,6 +29,41 @@ router.get('/', (req, res, next) => studySessionController.getSessions(req, res,
 router.get('/:id', (req, res, next) => studySessionController.getSessionById(req, res, next));
 
 /**
+ * @route   POST /api/learning/study-sessions/:id/heartbeat
+ * @desc    Record a heartbeat for an active study session
+ * @access  Private
+ */
+router.post('/:id/heartbeat', (req, res, next) => studySessionController.recordHeartbeat(req, res, next));
+
+/**
+ * @route   POST /api/learning/study-sessions/:id/pause
+ * @desc    Pause an active study session
+ * @access  Private
+ */
+router.post('/:id/pause', (req, res, next) => studySessionController.pauseSession(req, res, next));
+
+/**
+ * @route   POST /api/learning/study-sessions/:id/resume
+ * @desc    Resume a paused study session
+ * @access  Private
+ */
+router.post('/:id/resume', (req, res, next) => studySessionController.resumeSession(req, res, next));
+
+/**
+ * @route   POST /api/learning/study-sessions/:id/finish
+ * @desc    Finish an active or paused study session
+ * @access  Private
+ */
+router.post('/:id/finish', (req, res, next) => studySessionController.finishSession(req, res, next));
+
+/**
+ * @route   POST /api/learning/study-sessions/:id/cancel
+ * @desc    Cancel an active or paused study session
+ * @access  Private
+ */
+router.post('/:id/cancel', (req, res, next) => studySessionController.cancelSession(req, res, next));
+
+/**
  * @route   PUT /api/learning/study-sessions/:id
  * @desc    Update study session by ID
  * @access  Private

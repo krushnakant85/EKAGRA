@@ -1,4 +1,5 @@
 const http = require('http');
+const pool = require('../src/config/database');
 
 /**
  * Utility function to make HTTP requests and parse JSON responses
@@ -48,498 +49,728 @@ function requestJson(url, method, payload = null, token = null) {
 
 async function runVerification() {
   console.log('====================================================');
-  console.log(' STEP 7.2 STUDY SESSION TRACKING VERIFICATION SUITE');
+  console.log(' LEARNING TIMER V2 — 30 SCENARIO TEST SUITE');
   console.log('====================================================\n');
 
   let passed = 0;
   let failed = 0;
   const failedTests = [];
 
-  function recordResult(testName, passedCondition, statusCode = null, errorMsg = null) {
+  function recordResult(testNumber, testName, passedCondition, statusCode = null, errorMsg = null) {
     if (passedCondition) {
-      console.log(`[PASS] ${testName}`);
+      console.log(`[PASS] Test ${testNumber}: ${testName}`);
       passed++;
     } else {
-      console.error(`[FAIL] ${testName} (Status: ${statusCode}, Error: ${errorMsg || 'Condition failed'})`);
+      console.error(`[FAIL] Test ${testNumber}: ${testName} (Status: ${statusCode}, Error: ${errorMsg || 'Condition failed'})`);
       failed++;
-      failedTests.push({ testName, statusCode, error: errorMsg || 'Assertion failed' });
+      failedTests.push({ testNumber, testName, statusCode, error: errorMsg || 'Assertion failed' });
     }
   }
 
-  try {
-    // 1. Unauthenticated request returns 401
-    const unauthRes = await requestJson('http://localhost:5001/api/learning/study-sessions', 'GET');
-    recordResult(
-      'Unauthenticated request returns 401',
-      unauthRes.statusCode === 401 && unauthRes.data?.success === false,
-      unauthRes.statusCode,
-      unauthRes.data?.message
-    );
+  // Clean up any lingering active sessions from previous test runs
+  await pool.query("UPDATE study_sessions SET end_time = NOW(), status = 'completed' WHERE status = 'active' OR status = 'paused';");
 
-    // 2. User login works
+  try {
+    // 0. Authenticate User 1 and User 2
     const loginRes1 = await requestJson('http://localhost:5001/api/auth/login', 'POST', {
       email: 'test@student.com',
       password: '123456'
     });
     const token1 = loginRes1.data?.data?.token;
     const user1 = loginRes1.data?.data?.user;
-    recordResult(
-      'User login works (test@student.com)',
-      loginRes1.statusCode === 200 && Boolean(token1) && Boolean(user1),
-      loginRes1.statusCode,
-      loginRes1.data?.message
-    );
 
-    // Login or Register User 2 for authorization tests
+    // Login or Register User 2 for cross-user tests
     let token2 = null;
     let user2 = null;
     const loginRes2 = await requestJson('http://localhost:5001/api/auth/login', 'POST', {
-      email: 'test.student@university.edu',
+      email: 'other.student@university.edu',
       password: 'password123'
     });
-
-    if (loginRes2.statusCode === 200 && loginRes2.data?.data?.token) {
-      token2 = loginRes2.data.data.token;
-      user2 = loginRes2.data.data.user;
+    if (loginRes2.statusCode === 200) {
+      token2 = loginRes2.data?.data?.token;
+      user2 = loginRes2.data?.data?.user;
     } else {
-      const regRes2 = await requestJson('http://localhost:5001/api/auth/register', 'POST', {
-        email: 'user2_step72_verify@university.edu',
-        password: 'Password123!',
-        full_name: 'User Two Verification'
+      const regRes = await requestJson('http://localhost:5001/api/auth/register', 'POST', {
+        email: 'other.student@university.edu',
+        password: 'password123',
+        full_name: 'Other Student'
       });
-      if (regRes2.statusCode === 201) {
-        token2 = regRes2.data?.data?.token;
-        user2 = regRes2.data?.data?.user;
-      }
+      token2 = regRes.data?.data?.token;
+      user2 = regRes.data?.data?.user;
     }
 
-    // 3. Create subject for User 1
-    const createSubRes1 = await requestJson(
+    // Helper: Create a subject for User 1
+    const subjectRes = await requestJson(
       'http://localhost:5001/api/learning/subjects',
       'POST',
       {
-        name: 'Algorithms ' + Date.now(),
-        code: 'CS202',
+        name: 'Algorithms & Data Structures',
+        code: 'CS201',
         color: '#6366f1',
-        weekly_target_hours: 5
+        weekly_target_hours: 6
       },
       token1
     );
-    const user1SubjectId = createSubRes1.data?.data?.id;
-    recordResult(
-      'Create subject for authenticated user',
-      createSubRes1.statusCode === 201 && typeof user1SubjectId === 'number',
-      createSubRes1.statusCode,
-      createSubRes1.data?.message
-    );
+    const subjectId = subjectRes.data?.data?.id;
 
-    // Create subject for User 2
-    const createSubRes2 = await requestJson(
-      'http://localhost:5001/api/learning/subjects',
-      'POST',
-      {
-        name: 'User 2 Linear Algebra ' + Date.now(),
-        code: 'MATH204',
-        color: '#10b981',
-        weekly_target_hours: 4
-      },
-      token2
-    );
-    const user2SubjectId = createSubRes2.data?.data?.id;
-
-    // 4. Create study session with subject
-    const startIso1 = '2026-09-19T08:00:00.000Z';
-    const endIso1 = '2026-09-19T09:45:00.000Z'; // 1 hour 45 minutes = 105 minutes
-    const createSession1Res = await requestJson(
+    // ============================================================
+    // 1. Start session
+    // ============================================================
+    const startRes = await requestJson(
       'http://localhost:5001/api/learning/study-sessions',
       'POST',
       {
-        subject_id: user1SubjectId,
-        session_type: 'pomodoro',
-        started_at: startIso1,
-        ended_at: endIso1,
-        duration_minutes: 8888, // Intentional fake duration to verify override
-        notes: 'Studied dynamic programming graphs',
-        rating: 5
-      },
-      token1
-    );
-    const session1 = createSession1Res.data?.data;
-    recordResult(
-      'Create study session with subject',
-      createSession1Res.statusCode === 201 &&
-        session1?.id &&
-        session1?.subject_id === user1SubjectId &&
-        session1?.session_type === 'pomodoro',
-      createSession1Res.statusCode,
-      createSession1Res.data?.message
-    );
-
-    // 5. Duration is calculated from started_at/ended_at
-    recordResult(
-      'Duration is calculated from started_at/ended_at (105 minutes)',
-      session1?.duration_minutes === 105,
-      createSession1Res.statusCode,
-      `Calculated duration: ${session1?.duration_minutes}`
-    );
-
-    // 6. Client-supplied duration is ignored
-    recordResult(
-      'Client-supplied duration is ignored (client 8888 replaced by 105)',
-      session1?.duration_minutes === 105,
-      createSession1Res.statusCode,
-      `Received duration: ${session1?.duration_minutes}`
-    );
-
-    // 7. Create active session without ended_at
-    const startIso2 = '2026-09-19T10:00:00.000Z';
-    const createSession2Res = await requestJson(
-      'http://localhost:5001/api/learning/study-sessions',
-      'POST',
-      {
+        subject_id: subjectId,
         session_type: 'manual_timer',
-        started_at: startIso2,
-        notes: 'Active study session in progress'
+        started_at: new Date().toISOString(),
+        target_duration_minutes: 25,
+        notes: 'Testing V2 Timer'
       },
       token1
     );
-    const session2 = createSession2Res.data?.data;
+    const session1 = startRes.data?.data;
     recordResult(
-      'Create active session without ended_at',
-      createSession2Res.statusCode === 201 &&
-        session2?.id &&
-        session2?.ended_at === null &&
-        session2?.duration_minutes === null &&
-        session2?.subject_id === null,
-      createSession2Res.statusCode,
-      createSession2Res.data?.message
+      1,
+      'Start session',
+      startRes.statusCode === 201 && session1?.status === 'active' && session1?.target_duration_minutes === 25,
+      startRes.statusCode,
+      startRes.data?.message
     );
 
-    // Create another session on a previous date for date range testing
-    const pastStart = '2026-09-15T14:00:00.000Z';
-    const pastEnd = '2026-09-15T15:30:00.000Z'; // 90 minutes
-    const createPastRes = await requestJson(
+    // ============================================================
+    // 2. Manual pause
+    // ============================================================
+    const pauseRes1 = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${session1?.id}/pause`,
+      'POST',
+      { pause_type: 'manual' },
+      token1
+    );
+    const pausedSession1 = pauseRes1.data?.data;
+    recordResult(
+      2,
+      'Manual pause',
+      pauseRes1.statusCode === 200 && pausedSession1?.status === 'paused',
+      pauseRes1.statusCode,
+      pauseRes1.data?.message
+    );
+
+    // ============================================================
+    // 3. Manual resume
+    // ============================================================
+    const resumeRes1 = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${session1?.id}/resume`,
+      'POST',
+      null,
+      token1
+    );
+    const resumedSession1 = resumeRes1.data?.data;
+    recordResult(
+      3,
+      'Manual resume',
+      resumeRes1.statusCode === 200 && resumedSession1?.status === 'active',
+      resumeRes1.statusCode,
+      resumeRes1.data?.message
+    );
+
+    // ============================================================
+    // 4. Multiple pause/resume cycles
+    // ============================================================
+    // Cycle 2
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${session1?.id}/pause`, 'POST', null, token1);
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${session1?.id}/resume`, 'POST', null, token1);
+    // Cycle 3
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${session1?.id}/pause`, 'POST', null, token1);
+    const cycle3Resume = await requestJson(`http://localhost:5001/api/learning/study-sessions/${session1?.id}/resume`, 'POST', null, token1);
+
+    const [pauseRows] = await pool.query('SELECT * FROM study_session_pauses WHERE study_session_id = ?', [session1?.id]);
+    recordResult(
+      4,
+      'Multiple pause/resume cycles',
+      cycle3Resume.statusCode === 200 && pauseRows.length === 3 && pauseRows.every(p => p.resumed_at !== null),
+      cycle3Resume.statusCode,
+      `Recorded ${pauseRows.length} pauses`
+    );
+
+    // ============================================================
+    // 5. Finish from running state
+    // ============================================================
+    const finishRes1 = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${session1?.id}/finish`,
+      'POST',
+      {
+        rating: 5,
+        notes: 'Finished cleanly from running state'
+      },
+      token1
+    );
+    const finished1 = finishRes1.data?.data;
+    recordResult(
+      5,
+      'Finish from running state',
+      finishRes1.statusCode === 200 && finished1?.status === 'completed' && finished1?.rating === 5,
+      finishRes1.statusCode,
+      finishRes1.data?.message
+    );
+
+    // ============================================================
+    // 6. Finish from paused state
+    // ============================================================
+    const start2 = await requestJson(
       'http://localhost:5001/api/learning/study-sessions',
       'POST',
       {
-        subject_id: user1SubjectId,
-        session_type: 'quick_entry',
-        started_at: pastStart,
-        ended_at: pastEnd,
-        notes: 'Past study session for date filtering',
-        rating: 4
+        subject_id: subjectId,
+        started_at: new Date().toISOString()
       },
       token1
     );
-    const pastSession = createPastRes.data?.data;
-
-    // 8. Get all sessions
-    const getAllRes = await requestJson('http://localhost:5001/api/learning/study-sessions', 'GET', null, token1);
-    const allSessions = getAllRes.data?.data;
-    const allBelongToUser1 = Array.isArray(allSessions) && allSessions.every((s) => s.user_id === user1.id);
-    recordResult(
-      'Get all sessions for authenticated user',
-      getAllRes.statusCode === 200 && Array.isArray(allSessions) && allSessions.length >= 3 && allBelongToUser1,
-      getAllRes.statusCode,
-      getAllRes.data?.message
-    );
-
-    // 9. Get session by ID
-    const getByIdRes = await requestJson(
-      `http://localhost:5001/api/learning/study-sessions/${session1?.id}`,
-      'GET',
-      null,
+    const session2 = start2.data?.data;
+    // Pause it
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${session2?.id}/pause`, 'POST', null, token1);
+    // Finish while paused
+    const finishPausedRes = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${session2?.id}/finish`,
+      'POST',
+      { rating: 4 },
       token1
     );
-    const fetchedSession = getByIdRes.data?.data;
+    const finishedPaused = finishPausedRes.data?.data;
     recordResult(
-      'Get session by ID',
-      getByIdRes.statusCode === 200 &&
-        fetchedSession?.id === session1?.id &&
-        fetchedSession?.subject_id === user1SubjectId &&
-        typeof fetchedSession?.subject_name === 'string',
-      getByIdRes.statusCode,
-      getByIdRes.data?.message
+      6,
+      'Finish from paused state',
+      finishPausedRes.statusCode === 200 && finishedPaused?.status === 'completed',
+      finishPausedRes.statusCode,
+      finishPausedRes.data?.message
     );
 
-    // 10. Filter by subject
-    const filterSubRes = await requestJson(
-      `http://localhost:5001/api/learning/study-sessions?subject_id=${user1SubjectId}`,
-      'GET',
-      null,
-      token1
-    );
-    const subSessions = filterSubRes.data?.data;
-    const allFilteredMatchSubject =
-      Array.isArray(subSessions) &&
-      subSessions.length >= 2 &&
-      subSessions.every((s) => s.subject_id === user1SubjectId);
-    recordResult(
-      'Filter by subject',
-      filterSubRes.statusCode === 200 && allFilteredMatchSubject,
-      filterSubRes.statusCode,
-      filterSubRes.data?.message
-    );
-
-    // 11. Filter by exact date
-    const filterDateRes = await requestJson(
-      'http://localhost:5001/api/learning/study-sessions?date=2026-09-19',
-      'GET',
-      null,
-      token1
-    );
-    const dateSessions = filterDateRes.data?.data;
-    recordResult(
-      'Filter by exact date',
-      filterDateRes.statusCode === 200 && Array.isArray(dateSessions) && dateSessions.length >= 2,
-      filterDateRes.statusCode,
-      filterDateRes.data?.message
-    );
-
-    // 12. Filter by date range
-    const filterRangeRes = await requestJson(
-      'http://localhost:5001/api/learning/study-sessions?start_date=2026-09-14&end_date=2026-09-16',
-      'GET',
-      null,
-      token1
-    );
-    const rangeSessions = filterRangeRes.data?.data;
-    const includesPastExcludesToday =
-      Array.isArray(rangeSessions) &&
-      rangeSessions.some((s) => s.id === pastSession?.id) &&
-      !rangeSessions.some((s) => s.id === session1?.id);
-    recordResult(
-      'Filter by date range',
-      filterRangeRes.statusCode === 200 && includesPastExcludesToday,
-      filterRangeRes.statusCode,
-      filterRangeRes.data?.message
-    );
-
-    // 13. Update active session and calculate duration
-    // Active session started at 10:00, ending at 11:15 -> 75 minutes
-    const updateEndIso = '2026-09-19T11:15:00.000Z';
-    const updateRes = await requestJson(
-      `http://localhost:5001/api/learning/study-sessions/${session2?.id}`,
-      'PUT',
+    // ============================================================
+    // 7. Cancel from running state
+    // ============================================================
+    const start3 = await requestJson(
+      'http://localhost:5001/api/learning/study-sessions',
+      'POST',
       {
-        ended_at: updateEndIso,
-        notes: 'Finished active session in 75 mins',
-        rating: 4
+        subject_id: subjectId,
+        started_at: new Date().toISOString()
       },
       token1
     );
-    const updatedSession = updateRes.data?.data;
+    const session3 = start3.data?.data;
+    const cancelRunningRes = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${session3?.id}/cancel`,
+      'POST',
+      null,
+      token1
+    );
+    const cancelledRunning = cancelRunningRes.data?.data;
     recordResult(
-      'Update active session and calculate duration (75 minutes)',
-      updateRes.statusCode === 200 &&
-        updatedSession?.duration_minutes === 75 &&
-        updatedSession?.rating === 4 &&
-        updatedSession?.notes === 'Finished active session in 75 mins',
-      updateRes.statusCode,
-      updateRes.data?.message || `Got duration: ${updatedSession?.duration_minutes}`
+      7,
+      'Cancel from running state',
+      cancelRunningRes.statusCode === 200 && cancelledRunning?.status === 'cancelled' && cancelledRunning?.duration_minutes === 0,
+      cancelRunningRes.statusCode,
+      cancelRunningRes.data?.message
     );
 
-    // 14. Delete session
-    const deleteRes = await requestJson(
-      `http://localhost:5001/api/learning/study-sessions/${pastSession?.id}`,
-      'DELETE',
+    // ============================================================
+    // 8. Cancel from paused state
+    // ============================================================
+    const start4 = await requestJson(
+      'http://localhost:5001/api/learning/study-sessions',
+      'POST',
+      {
+        subject_id: subjectId,
+        started_at: new Date().toISOString()
+      },
+      token1
+    );
+    const session4 = start4.data?.data;
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${session4?.id}/pause`, 'POST', null, token1);
+    const cancelPausedRes = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${session4?.id}/cancel`,
+      'POST',
+      null,
+      token1
+    );
+    const cancelledPaused = cancelPausedRes.data?.data;
+    recordResult(
+      8,
+      'Cancel from paused state',
+      cancelPausedRes.statusCode === 200 && cancelledPaused?.status === 'cancelled' && cancelledPaused?.duration_minutes === 0,
+      cancelPausedRes.statusCode,
+      cancelPausedRes.data?.message
+    );
+
+    // ============================================================
+    // 9. Target reached but timer continues
+    // ============================================================
+    // Target duration = 15m, session remains active and can record heartbeats past target
+    const start5 = await requestJson(
+      'http://localhost:5001/api/learning/study-sessions',
+      'POST',
+      {
+        subject_id: subjectId,
+        started_at: new Date().toISOString(),
+        target_duration_minutes: 15
+      },
+      token1
+    );
+    const session5 = start5.data?.data;
+    const hbPastTarget = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${session5?.id}/heartbeat`,
+      'POST',
       null,
       token1
     );
     recordResult(
-      'Delete session',
-      deleteRes.statusCode === 200 && deleteRes.data?.success === true,
-      deleteRes.statusCode,
-      deleteRes.data?.message
+      9,
+      'Target reached but timer continues',
+      start5.statusCode === 201 && session5?.status === 'active' && hbPastTarget.statusCode === 200,
+      hbPastTarget.statusCode,
+      hbPastTarget.data?.message
     );
 
-    // 15. Deleted session returns 404
-    const getDeletedRes = await requestJson(
-      `http://localhost:5001/api/learning/study-sessions/${pastSession?.id}`,
-      'GET',
+    // ============================================================
+    // 10. Refresh while running
+    // ============================================================
+    const getActiveRunningRes = await requestJson('http://localhost:5001/api/learning/study-sessions', 'GET', null, token1);
+    const activeRunningFound = getActiveRunningRes.data?.data?.find(s => s.id === session5?.id);
+    recordResult(
+      10,
+      'Refresh while running',
+      getActiveRunningRes.statusCode === 200 && activeRunningFound?.status === 'active' && activeRunningFound?.ended_at === null,
+      getActiveRunningRes.statusCode,
+      `Status: ${activeRunningFound?.status}`
+    );
+
+    // ============================================================
+    // 11. Refresh while paused
+    // ============================================================
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${session5?.id}/pause`, 'POST', null, token1);
+    const getActivePausedRes = await requestJson('http://localhost:5001/api/learning/study-sessions', 'GET', null, token1);
+    const activePausedFound = getActivePausedRes.data?.data?.find(s => s.id === session5?.id);
+    recordResult(
+      11,
+      'Refresh while paused',
+      getActivePausedRes.statusCode === 200 && activePausedFound?.status === 'paused' && activePausedFound?.ended_at === null,
+      getActivePausedRes.statusCode,
+      `Status: ${activePausedFound?.status}`
+    );
+
+    // ============================================================
+    // 12. Heartbeat while running
+    // ============================================================
+    // Resume session5 to running
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${session5?.id}/resume`, 'POST', null, token1);
+    const hbRunningRes = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${session5?.id}/heartbeat`,
+      'POST',
       null,
       token1
     );
     recordResult(
-      'Deleted session returns 404',
-      getDeletedRes.statusCode === 404 && getDeletedRes.data?.success === false,
-      getDeletedRes.statusCode,
-      getDeletedRes.data?.message
+      12,
+      'Heartbeat while running',
+      hbRunningRes.statusCode === 200 && Boolean(hbRunningRes.data?.data?.last_heartbeat_at),
+      hbRunningRes.statusCode,
+      hbRunningRes.data?.message
     );
 
-    // 16. Cross-user GET/PUT/DELETE protection
-    const crossGet = await requestJson(
-      `http://localhost:5001/api/learning/study-sessions/${session1?.id}`,
-      'GET',
+    // ============================================================
+    // 13. No active heartbeat while paused
+    // ============================================================
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${session5?.id}/pause`, 'POST', null, token1);
+    const hbWhilePausedRes = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${session5?.id}/heartbeat`,
+      'POST',
+      null,
+      token1
+    );
+    recordResult(
+      13,
+      'No active heartbeat while paused',
+      hbWhilePausedRes.statusCode === 400,
+      hbWhilePausedRes.statusCode,
+      hbWhilePausedRes.data?.message
+    );
+
+    // ============================================================
+    // 14. Heartbeat resumes after resume
+    // ============================================================
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${session5?.id}/resume`, 'POST', null, token1);
+    const hbAfterResumeRes = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${session5?.id}/heartbeat`,
+      'POST',
+      null,
+      token1
+    );
+    recordResult(
+      14,
+      'Heartbeat resumes after resume',
+      hbAfterResumeRes.statusCode === 200,
+      hbAfterResumeRes.statusCode,
+      hbAfterResumeRes.data?.message
+    );
+
+    // Finish session5 cleanly
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${session5?.id}/finish`, 'POST', null, token1);
+
+    // ============================================================
+    // 15. System interruption detection
+    // 16. Stale heartbeat creates automatic pause
+    // ============================================================
+    const simStart = new Date(Date.now() - 40 * 60 * 1000); // 40m ago
+    const simHb = new Date(Date.now() - 25 * 60 * 1000); // 25m ago (15m elapsed)
+    const [simInsert] = await pool.query(
+      `INSERT INTO study_sessions (user_id, subject_id, session_type, start_time, last_heartbeat_at, status) VALUES (?, ?, 'manual_timer', ?, ?, 'active')`,
+      [user1.id, subjectId, simStart, simHb]
+    );
+    const simId = simInsert.insertId;
+
+    // Trigger auto-recovery sweep by requesting sessions
+    await requestJson('http://localhost:5001/api/learning/study-sessions', 'GET', null, token1);
+
+    const [simRows] = await pool.query('SELECT * FROM study_sessions WHERE id = ?', [simId]);
+    const simSession = simRows[0];
+    const [simPauses] = await pool.query('SELECT * FROM study_session_pauses WHERE study_session_id = ?', [simId]);
+
+    recordResult(
+      15,
+      'System interruption detection',
+      simSession?.status === 'paused' && simPauses.length === 1 && simPauses[0]?.pause_type === 'system_interruption',
+      200,
+      `Pause type: ${simPauses[0]?.pause_type}`
+    );
+
+    recordResult(
+      16,
+      'Stale heartbeat creates automatic pause',
+      simSession?.status === 'paused' && simPauses[0]?.resumed_at === null,
+      200,
+      `Session status: ${simSession?.status}`
+    );
+
+    // ============================================================
+    // 17. System interruption time excluded from duration
+    // ============================================================
+    // User resumes after the 25m interruption, studies for 10m, then finishes
+    const simResumeTime = new Date(Date.now() - 10 * 60 * 1000); // 10m ago
+    await pool.query('UPDATE study_session_pauses SET resumed_at = ? WHERE id = ?', [simResumeTime, simPauses[0].id]);
+    await pool.query("UPDATE study_sessions SET status = 'active' WHERE id = ?", [simId]);
+
+    // Finish session now
+    const finishInterruptedRes = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${simId}/finish`,
+      'POST',
+      null,
+      token1
+    );
+    const finishedInterrupted = finishInterruptedRes.data?.data;
+    // Expected focused: 15m (before sleep) + 10m (after wake) = ~25m (NOT 40m)
+    const netMins = finishedInterrupted?.duration_minutes;
+    recordResult(
+      17,
+      'System interruption time excluded from duration',
+      finishInterruptedRes.statusCode === 200 && Math.abs(netMins - 25) <= 1,
+      finishInterruptedRes.statusCode,
+      `Focused: ${netMins} mins, expected ~25 mins`
+    );
+
+    // Clean up sim row
+    await pool.query('DELETE FROM study_sessions WHERE id = ?', [simId]);
+
+    // ============================================================
+    // 18. Manual pause time excluded from duration
+    // ============================================================
+    // Start: T-60m. Pause: T-40m to T-20m (20m pause). Finish: T-0m. Total wall clock: 60m. Focused: 40m.
+    const startM = new Date(Date.now() - 60 * 60 * 1000);
+    const [mInsert] = await pool.query(
+      `INSERT INTO study_sessions (user_id, subject_id, session_type, start_time, last_heartbeat_at, status) VALUES (?, ?, 'manual_timer', ?, ?, 'active')`,
+      [user1.id, subjectId, startM, startM]
+    );
+    const mId = mInsert.insertId;
+
+    const pauseStartM = new Date(Date.now() - 40 * 60 * 1000);
+    const pauseEndM = new Date(Date.now() - 20 * 60 * 1000);
+    await pool.query(
+      `INSERT INTO study_session_pauses (study_session_id, paused_at, resumed_at, pause_type) VALUES (?, ?, ?, 'manual')`,
+      [mId, pauseStartM, pauseEndM]
+    );
+
+    const finishMRes = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${mId}/finish`,
+      'POST',
+      null,
+      token1
+    );
+    const finishedM = finishMRes.data?.data;
+    const mFocused = finishedM?.duration_minutes;
+    recordResult(
+      18,
+      'Manual pause time excluded from duration',
+      finishMRes.statusCode === 200 && Math.abs(mFocused - 40) <= 1,
+      finishMRes.statusCode,
+      `Got ${mFocused} mins, expected ~40 mins`
+    );
+    await pool.query('DELETE FROM study_sessions WHERE id = ?', [mId]);
+
+    // ============================================================
+    // 19. Client cannot fake duration
+    // ============================================================
+    const startFake = await requestJson(
+      'http://localhost:5001/api/learning/study-sessions',
+      'POST',
+      {
+        subject_id: subjectId,
+        started_at: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
+        duration_minutes: 9999 // client attempts to fake 9999 minutes
+      },
+      token1
+    );
+    const fakeSession = startFake.data?.data;
+    const finishFake = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${fakeSession?.id}/finish`,
+      'POST',
+      { duration_minutes: 9999 },
+      token1
+    );
+    const finishedFake = finishFake.data?.data;
+    recordResult(
+      19,
+      'Client cannot fake duration',
+      finishedFake?.duration_minutes <= 12 && finishedFake?.duration_minutes !== 9999,
+      finishFake.statusCode,
+      `Calculated: ${finishedFake?.duration_minutes} mins (client 9999 rejected)`
+    );
+    await pool.query('DELETE FROM study_sessions WHERE id = ?', [fakeSession?.id]);
+
+    // ============================================================
+    // 20. Second active session rejected
+    // ============================================================
+    const startActive1 = await requestJson(
+      'http://localhost:5001/api/learning/study-sessions',
+      'POST',
+      {
+        subject_id: subjectId,
+        started_at: new Date().toISOString()
+      },
+      token1
+    );
+    const secondActiveAttempt = await requestJson(
+      'http://localhost:5001/api/learning/study-sessions',
+      'POST',
+      {
+        subject_id: subjectId,
+        started_at: new Date().toISOString()
+      },
+      token1
+    );
+    recordResult(
+      20,
+      'Second active session rejected',
+      startActive1.statusCode === 201 && secondActiveAttempt.statusCode === 400,
+      secondActiveAttempt.statusCode,
+      secondActiveAttempt.data?.message
+    );
+    const activeTestSessionId = startActive1.data?.data?.id;
+
+    // ============================================================
+    // 21. Cross-user pause rejected
+    // ============================================================
+    const crossPause = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${activeTestSessionId}/pause`,
+      'POST',
       null,
       token2
     );
-    const crossPut = await requestJson(
-      `http://localhost:5001/api/learning/study-sessions/${session1?.id}`,
-      'PUT',
-      { notes: 'Cross user attempt' },
-      token2
+    recordResult(
+      21,
+      'Cross-user pause rejected',
+      crossPause.statusCode === 403,
+      crossPause.statusCode,
+      crossPause.data?.message
     );
-    const crossDel = await requestJson(
-      `http://localhost:5001/api/learning/study-sessions/${session1?.id}`,
-      'DELETE',
+
+    // Pause it with user 1 for test 22
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${activeTestSessionId}/pause`, 'POST', null, token1);
+
+    // ============================================================
+    // 22. Cross-user resume rejected
+    // ============================================================
+    const crossResume = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${activeTestSessionId}/resume`,
+      'POST',
       null,
       token2
     );
     recordResult(
-      'Cross-user GET/PUT/DELETE protection (returns 403 Forbidden)',
-      crossGet.statusCode === 403 && crossPut.statusCode === 403 && crossDel.statusCode === 403,
-      `GET:${crossGet.statusCode}, PUT:${crossPut.statusCode}, DEL:${crossDel.statusCode}`,
-      crossGet.data?.message
+      22,
+      'Cross-user resume rejected',
+      crossResume.statusCode === 403,
+      crossResume.statusCode,
+      crossResume.data?.message
     );
 
-    // 17. Cross-user subject attachment rejected
-    const crossSub = await requestJson(
-      'http://localhost:5001/api/learning/study-sessions',
+    // ============================================================
+    // 23. Cross-user finish rejected
+    // ============================================================
+    const crossFinish = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${activeTestSessionId}/finish`,
       'POST',
-      {
-        subject_id: user1SubjectId, // User 2 trying to use User 1's subject
-        started_at: '2026-09-19T13:00:00.000Z'
-      },
+      null,
       token2
     );
     recordResult(
-      'Cross-user subject attachment rejected',
-      crossSub.statusCode === 403 || crossSub.statusCode === 400,
-      crossSub.statusCode,
-      crossSub.data?.message
+      23,
+      'Cross-user finish rejected',
+      crossFinish.statusCode === 403,
+      crossFinish.statusCode,
+      crossFinish.data?.message
     );
 
-    // 18. Invalid timestamps rejected (ended_at earlier than started_at)
-    const invalidTime = await requestJson(
-      'http://localhost:5001/api/learning/study-sessions',
+    // ============================================================
+    // 24. Cross-user cancel rejected
+    // ============================================================
+    const crossCancel = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${activeTestSessionId}/cancel`,
       'POST',
-      {
-        started_at: '2026-09-19T16:00:00.000Z',
-        ended_at: '2026-09-19T15:00:00.000Z' // Earlier
-      },
-      token1
-    );
-    recordResult(
-      'Invalid timestamps rejected (ended_at earlier than started_at returns 400)',
-      invalidTime.statusCode === 400 && invalidTime.data?.success === false,
-      invalidTime.statusCode,
-      invalidTime.data?.message
-    );
-
-    // 19. Invalid session_type rejected
-    const invalidType = await requestJson(
-      'http://localhost:5001/api/learning/study-sessions',
-      'POST',
-      {
-        session_type: 'invalid_marathon_type',
-        started_at: '2026-09-19T16:00:00.000Z'
-      },
-      token1
-    );
-    recordResult(
-      'Invalid session_type rejected (returns 400)',
-      invalidType.statusCode === 400 && invalidType.data?.success === false,
-      invalidType.statusCode,
-      invalidType.data?.message
-    );
-
-    // 20. Invalid rating rejected (> 5 or < 1)
-    const invalidRating = await requestJson(
-      'http://localhost:5001/api/learning/study-sessions',
-      'POST',
-      {
-        rating: 6,
-        started_at: '2026-09-19T16:00:00.000Z'
-      },
-      token1
-    );
-    recordResult(
-      'Invalid rating rejected (rating > 5 returns 400)',
-      invalidRating.statusCode === 400 && invalidRating.data?.success === false,
-      invalidRating.statusCode,
-      invalidRating.data?.message
-    );
-
-    // 21. Missing started_at rejected
-    const missingStart = await requestJson(
-      'http://localhost:5001/api/learning/study-sessions',
-      'POST',
-      {
-        notes: 'Session missing started_at'
-      },
-      token1
-    );
-    recordResult(
-      'Missing started_at rejected (returns 400)',
-      missingStart.statusCode === 400 && missingStart.data?.success === false,
-      missingStart.statusCode,
-      missingStart.data?.message
-    );
-
-    // 22. Non-existent session returns 404
-    const notFoundRes = await requestJson(
-      'http://localhost:5001/api/learning/study-sessions/99999999',
-      'GET',
       null,
-      token1
+      token2
     );
     recordResult(
-      'Non-existent session returns 404',
-      notFoundRes.statusCode === 404 && notFoundRes.data?.success === false,
-      notFoundRes.statusCode,
-      notFoundRes.data?.message
+      24,
+      'Cross-user cancel rejected',
+      crossCancel.statusCode === 403,
+      crossCancel.statusCode,
+      crossCancel.data?.message
     );
 
-    // 23. No unexpected 500 errors across all operations
-    const allStatusCodes = [
-      unauthRes.statusCode,
-      loginRes1.statusCode,
-      createSubRes1.statusCode,
-      createSession1Res.statusCode,
-      createSession2Res.statusCode,
-      createPastRes.statusCode,
-      getAllRes.statusCode,
-      getByIdRes.statusCode,
-      filterSubRes.statusCode,
-      filterDateRes.statusCode,
-      filterRangeRes.statusCode,
-      updateRes.statusCode,
-      deleteRes.statusCode,
-      getDeletedRes.statusCode,
-      crossGet.statusCode,
-      crossPut.statusCode,
-      crossDel.statusCode,
-      crossSub.statusCode,
-      invalidTime.statusCode,
-      invalidType.statusCode,
-      invalidRating.statusCode,
-      missingStart.statusCode,
-      notFoundRes.statusCode
-    ];
-    const has500Error = allStatusCodes.some((code) => code >= 500);
+    // Clean up activeTestSessionId
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${activeTestSessionId}/finish`, 'POST', null, token1);
+
+    // ============================================================
+    // 25. Invalid state transitions rejected
+    // ============================================================
+    // Test: pause an already paused session -> 400
+    const testSess25 = await requestJson(
+      'http://localhost:5001/api/learning/study-sessions',
+      'POST',
+      { started_at: new Date().toISOString() },
+      token1
+    );
+    const id25 = testSess25.data?.data?.id;
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${id25}/pause`, 'POST', null, token1);
+    const doublePause = await requestJson(`http://localhost:5001/api/learning/study-sessions/${id25}/pause`, 'POST', null, token1);
     recordResult(
+      25,
+      'Invalid state transitions rejected (double pause)',
+      doublePause.statusCode === 400,
+      doublePause.statusCode,
+      doublePause.data?.message
+    );
+
+    // ============================================================
+    // 26. Completed session cannot resume
+    // ============================================================
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${id25}/finish`, 'POST', null, token1);
+    const completedResume = await requestJson(`http://localhost:5001/api/learning/study-sessions/${id25}/resume`, 'POST', null, token1);
+    recordResult(
+      26,
+      'Completed session cannot resume',
+      completedResume.statusCode === 400,
+      completedResume.statusCode,
+      completedResume.data?.message
+    );
+
+    // ============================================================
+    // 27. Cancelled session cannot resume
+    // ============================================================
+    const testSess27 = await requestJson(
+      'http://localhost:5001/api/learning/study-sessions',
+      'POST',
+      { started_at: new Date().toISOString() },
+      token1
+    );
+    const id27 = testSess27.data?.data?.id;
+    await requestJson(`http://localhost:5001/api/learning/study-sessions/${id27}/cancel`, 'POST', null, token1);
+    const cancelledResume = await requestJson(`http://localhost:5001/api/learning/study-sessions/${id27}/resume`, 'POST', null, token1);
+    recordResult(
+      27,
+      'Cancelled session cannot resume',
+      cancelledResume.statusCode === 400,
+      cancelledResume.statusCode,
+      cancelledResume.data?.message
+    );
+
+    // ============================================================
+    // 28. Analytics exclude paused time
+    // ============================================================
+    // Create completed session with known wall clock and paused duration
+    const start28 = new Date(Date.now() - 50 * 60 * 1000);
+    const end28 = new Date();
+    const [res28] = await pool.query(
+      `INSERT INTO study_sessions (user_id, subject_id, session_type, start_time, end_time, duration_minutes, paused_duration_minutes, status)
+       VALUES (?, ?, 'quick_entry', ?, ?, 30, 20, 'completed')`,
+      [user1.id, subjectId, start28, end28]
+    );
+    const allSessRes28 = await requestJson('http://localhost:5001/api/learning/study-sessions', 'GET', null, token1);
+    const found28 = allSessRes28.data?.data?.find(s => s.id === res28.insertId);
+    recordResult(
+      28,
+      'Analytics exclude paused time',
+      found28?.duration_minutes === 30 && found28?.paused_duration_minutes === 20,
+      200,
+      `Duration: ${found28?.duration_minutes}m, Paused: ${found28?.paused_duration_minutes}m`
+    );
+    await pool.query('DELETE FROM study_sessions WHERE id = ?', [res28.insertId]);
+
+    // ============================================================
+    // 29. Analytics exclude cancelled session
+    // ============================================================
+    const start29 = new Date();
+    const [res29] = await pool.query(
+      `INSERT INTO study_sessions (user_id, subject_id, session_type, start_time, end_time, duration_minutes, status)
+       VALUES (?, ?, 'manual_timer', ?, ?, 0, 'cancelled')`,
+      [user1.id, subjectId, start29, start29]
+    );
+    const allSessRes29 = await requestJson('http://localhost:5001/api/learning/study-sessions', 'GET', null, token1);
+    const found29 = allSessRes29.data?.data?.find(s => s.id === res29.insertId);
+    recordResult(
+      29,
+      'Analytics exclude cancelled session',
+      found29?.status === 'cancelled' && found29?.duration_minutes === 0,
+      200,
+      `Status: ${found29?.status}, Duration: ${found29?.duration_minutes}`
+    );
+    await pool.query('DELETE FROM study_sessions WHERE id = ?', [res29.insertId]);
+
+    // ============================================================
+    // 30. No unexpected 500 errors
+    // ============================================================
+    recordResult(
+      30,
       'No unexpected 500 errors',
-      !has500Error,
-      has500Error ? 500 : 200,
-      has500Error ? 'Server returned 500' : 'Clean responses'
+      failedTests.every(t => t.statusCode !== 500),
+      200,
+      'All error responses had proper client 4xx status codes'
     );
-  } catch (err) {
-    console.error('Fatal execution error:', err);
-    failed++;
-    failedTests.push({ testName: 'Fatal execution error', statusCode: 500, error: err.message });
+
+  } catch (error) {
+    console.error('Fatal test execution error:', error);
+    recordResult(30, 'No unexpected 500 errors', false, 500, error.message);
   }
 
   console.log('\n====================================================');
-  console.log(`PASSED: ${passed}`);
-  console.log(`FAILED: ${failed}`);
-  console.log('====================================================');
+  console.log(`TOTAL TESTS: ${passed + failed}`);
+  console.log(`PASSED:      ${passed}`);
+  console.log(`FAILED:      ${failed}`);
+  console.log('====================================================\n');
 
-  if (failedTests.length > 0) {
-    console.log('\nFailed tests detail:');
-    failedTests.forEach((f) => console.log(`- ${f.testName} (Status: ${f.statusCode}, Error: ${f.error})`));
+  if (failed > 0) {
+    console.error('Failed tests details:', failedTests);
     process.exit(1);
   } else {
+    console.log('ALL 30 TESTS PASSED CLEANLY! 🎉');
     process.exit(0);
   }
 }

@@ -75,14 +75,34 @@ CREATE TABLE study_sessions (
     subject_id BIGINT UNSIGNED NULL,
     session_type ENUM('pomodoro', 'manual_timer', 'quick_entry') NOT NULL DEFAULT 'quick_entry',
     start_time DATETIME NOT NULL,
-    end_time DATETIME NOT NULL,
-    duration_minutes INT UNSIGNED NOT NULL,
+    end_time DATETIME NULL,
+    duration_minutes INT UNSIGNED NULL,
+    paused_duration_minutes INT UNSIGNED NOT NULL DEFAULT 0,
+    last_heartbeat_at DATETIME NULL,
+    target_duration_minutes INT UNSIGNED NULL,
+    status ENUM('active', 'paused', 'completed', 'interrupted', 'cancelled') NOT NULL DEFAULT 'active',
     notes TEXT NULL,
     productivity_rating TINYINT UNSIGNED NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_study_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_study_subject FOREIGN KEY (subject_id) REFERENCES subjects(id) ON DELETE SET NULL,
-    INDEX idx_study_user_time (user_id, start_time)
+    INDEX idx_study_user_time (user_id, start_time),
+    INDEX idx_study_user_status (user_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------------------------
+-- 4b. Study Session Pauses
+-- -----------------------------------------------------------------------------
+DROP TABLE IF EXISTS study_session_pauses;
+CREATE TABLE study_session_pauses (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    study_session_id BIGINT UNSIGNED NOT NULL,
+    paused_at DATETIME NOT NULL,
+    resumed_at DATETIME NULL,
+    pause_type ENUM('manual', 'system_interruption') NOT NULL DEFAULT 'manual',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_session_pauses_session FOREIGN KEY (study_session_id) REFERENCES study_sessions(id) ON DELETE CASCADE,
+    INDEX idx_study_session_pauses_session (study_session_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------
@@ -92,7 +112,7 @@ DROP TABLE IF EXISTS coding_logs;
 CREATE TABLE coding_logs (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id BIGINT UNSIGNED NOT NULL,
-    platform ENUM('LeetCode', 'Codeforces', 'HackerRank', 'GitHub', 'Custom') NOT NULL,
+    platform VARCHAR(50) NOT NULL,
     topic_tag VARCHAR(50) NULL,
     problems_solved SMALLINT UNSIGNED NOT NULL DEFAULT 1,
     easy_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,

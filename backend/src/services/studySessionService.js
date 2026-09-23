@@ -3,9 +3,11 @@ const subjectRepository = require('../repositories/subjectRepository');
 const { HTTP_STATUS } = require('../config/constants');
 
 const VALID_SESSION_TYPES = ['pomodoro', 'manual_timer', 'quick_entry'];
+const VALID_STATUSES = ['active', 'paused', 'completed', 'interrupted', 'cancelled'];
+const STALE_HEARTBEAT_THRESHOLD_SECONDS = 30;
 
 /**
- * Service handling business logic and validation for Study Sessions
+ * Service handling business logic, validation, pause/resume, heartbeat, and lifecycle for Study Sessions
  */
 class StudySessionService {
   /**
@@ -28,6 +30,9 @@ class StudySessionService {
       throw error;
     }
 
+    // Auto-recover any stale sessions first
+    await studySessionRepository.autoRecoverStaleSessions(userId, STALE_HEARTBEAT_THRESHOLD_SECONDS);
+
     // 1. Validate started_at (Required)
     const rawStarted = input.started_at !== undefined ? input.started_at : input.start_time;
     if (!rawStarted) {
@@ -43,10 +48,10 @@ class StudySessionService {
       throw error;
     }
 
-    // 2. Validate ended_at (Optional while active)
+    // 2. Validate ended_at (Optional)
+    const rawEnded = input.ended_at !== undefined ? input.ended_at : input.end_time;
     let endDate = null;
     let durationMinutes = null;
-    const rawEnded = input.ended_at !== undefined ? input.ended_at : input.end_time;
 
     if (rawEnded !== undefined && rawEnded !== null && String(rawEnded).trim() !== '') {
       endDate = new Date(rawEnded);
@@ -56,30 +61,36 @@ class StudySessionService {
         throw error;
       }
 
-      // Check: ended_at cannot be earlier than started_at
       if (endDate.getTime() < startDate.getTime()) {
         const error = new Error('Ended at cannot be earlier than started at');
         error.statusCode = HTTP_STATUS.BAD_REQUEST;
         throw error;
       }
 
-      // Calculate duration_minutes on the backend (Requirement 9 & 10)
       durationMinutes = Math.round((endDate.getTime() - startDate.getTime()) / (1000 * 60));
+    } else {
+      // Starting an active live session - verify user doesn't already have one
+      const existingActive = await studySessionRepository.findActiveSessionByUserId(userId);
+      if (existingActive) {
+        const error = new Error('An active study session is already in progress. Please complete, cancel, or stop the current session before starting a new one.');
+        error.statusCode = HTTP_STATUS.BAD_REQUEST;
+        throw error;
+      }
     }
 
-    // 3. Validate subject_id (Optional; verify ownership if provided)
+    // 3. Subject validation
     let subjectId = null;
     if (input.subject_id !== undefined && input.subject_id !== null && String(input.subject_id).trim() !== '') {
-      const sId = Number(input.subject_id);
-      if (isNaN(sId) || sId <= 0) {
+      const parsedSubId = Number(input.subject_id);
+      if (isNaN(parsedSubId) || parsedSubId <= 0) {
         const error = new Error('Invalid subject ID');
         error.statusCode = HTTP_STATUS.BAD_REQUEST;
         throw error;
       }
 
-      const subject = await subjectRepository.getSubjectByIdAndUserId(sId, userId);
+      const subject = await subjectRepository.getSubjectByIdAndUserId(parsedSubId, userId);
       if (!subject) {
-        const existingAny = await subjectRepository.getSubjectById(sId);
+        const existingAny = await subjectRepository.getSubjectById(parsedSubId);
         if (existingAny && Number(existingAny.user_id) !== Number(userId)) {
           const error = new Error('Selected subject does not belong to you');
           error.statusCode = HTTP_STATUS.FORBIDDEN;
@@ -89,12 +100,12 @@ class StudySessionService {
         error.statusCode = HTTP_STATUS.BAD_REQUEST;
         throw error;
       }
-      subjectId = sId;
+      subjectId = parsedSubId;
     }
 
-    // 4. Validate session_type (Must be from database ENUM)
+    // 4. Session type validation
     let sessionType = 'quick_entry';
-    if (input.session_type !== undefined && input.session_type !== null && String(input.session_type).trim() !== '') {
+    if (input.session_type !== undefined && input.session_type !== null) {
       const trimmedType = String(input.session_type).trim().toLowerCase();
       if (!VALID_SESSION_TYPES.includes(trimmedType)) {
         const error = new Error(`Invalid session_type: must be one of: ${VALID_SESSION_TYPES.join(', ')}`);
@@ -102,9 +113,23 @@ class StudySessionService {
         throw error;
       }
       sessionType = trimmedType;
+    } else if (!endDate) {
+      sessionType = 'manual_timer';
     }
 
-    // 5. Validate rating (Optional; 1-5 integer)
+    // 5. Target duration minutes (Optional)
+    let targetDuration = null;
+    if (input.target_duration_minutes !== undefined && input.target_duration_minutes !== null && String(input.target_duration_minutes).trim() !== '') {
+      const parsedTarget = Number(input.target_duration_minutes);
+      if (isNaN(parsedTarget) || parsedTarget < 0) {
+        const error = new Error('Target duration minutes must be a non-negative number');
+        error.statusCode = HTTP_STATUS.BAD_REQUEST;
+        throw error;
+      }
+      targetDuration = Math.round(parsedTarget);
+    }
+
+    // 6. Productivity Rating (Optional, 1 - 5)
     let rating = null;
     const rawRating = input.rating !== undefined ? input.rating : input.productivity_rating;
     if (rawRating !== undefined && rawRating !== null && String(rawRating).trim() !== '') {
@@ -117,7 +142,7 @@ class StudySessionService {
       rating = rNum;
     }
 
-    // 6. Notes (Optional)
+    // 7. Notes (Optional)
     let notes = null;
     if (input.notes !== undefined && input.notes !== null) {
       notes = String(input.notes).trim();
@@ -129,11 +154,326 @@ class StudySessionService {
       started_at: startDate,
       ended_at: endDate,
       duration_minutes: durationMinutes,
+      paused_duration_minutes: 0,
+      last_heartbeat_at: startDate,
+      target_duration_minutes: targetDuration,
+      status: endDate ? 'completed' : 'active',
       notes,
       rating
     };
 
     return studySessionRepository.createSession(userId, sessionData);
+  }
+
+  /**
+   * Pause an active study session
+   * @param {number|string} id - Session ID
+   * @param {number} userId - Authenticated user ID
+   * @param {'manual'|'system_interruption'} pauseType - Type of pause
+   * @returns {Promise<object>} Paused session
+   */
+  async pauseSession(id, userId, pauseType = 'manual') {
+    const sessionId = Number(id);
+    if (!sessionId || isNaN(sessionId) || sessionId <= 0) {
+      const error = new Error('Invalid session ID');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    const session = await studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
+    if (!session) {
+      const existingAny = await studySessionRepository.getSessionById(sessionId);
+      if (existingAny && Number(existingAny.user_id) !== Number(userId)) {
+        const error = new Error('Access denied: You do not have permission to pause this study session');
+        error.statusCode = HTTP_STATUS.FORBIDDEN;
+        throw error;
+      }
+      const error = new Error('Study session not found');
+      error.statusCode = HTTP_STATUS.NOT_FOUND;
+      throw error;
+    }
+
+    // State transition validations
+    if (session.status === 'completed' || session.status === 'cancelled') {
+      const error = new Error(`Cannot pause a session that is already ${session.status}`);
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    if (session.status === 'paused') {
+      const error = new Error('Session is already paused');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    if (session.status !== 'active') {
+      const error = new Error(`Cannot pause session in status '${session.status}'`);
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    const now = new Date();
+    await studySessionRepository.addPause(sessionId, now, pauseType);
+    await studySessionRepository.updateSession(sessionId, userId, {
+      status: 'paused',
+      last_heartbeat_at: now
+    });
+
+    return studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
+  }
+
+  /**
+   * Resume a paused study session
+   * @param {number|string} id - Session ID
+   * @param {number} userId - Authenticated user ID
+   * @returns {Promise<object>} Resumed session
+   */
+  async resumeSession(id, userId) {
+    const sessionId = Number(id);
+    if (!sessionId || isNaN(sessionId) || sessionId <= 0) {
+      const error = new Error('Invalid session ID');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    const session = await studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
+    if (!session) {
+      const existingAny = await studySessionRepository.getSessionById(sessionId);
+      if (existingAny && Number(existingAny.user_id) !== Number(userId)) {
+        const error = new Error('Access denied: You do not have permission to resume this study session');
+        error.statusCode = HTTP_STATUS.FORBIDDEN;
+        throw error;
+      }
+      const error = new Error('Study session not found');
+      error.statusCode = HTTP_STATUS.NOT_FOUND;
+      throw error;
+    }
+
+    // State transition validations
+    if (session.status === 'completed' || session.status === 'cancelled') {
+      const error = new Error(`Cannot resume a session that is ${session.status}`);
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    if (session.status === 'active') {
+      const error = new Error('Session is already running');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    if (session.status !== 'paused') {
+      const error = new Error(`Cannot resume session in status '${session.status}'`);
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    const now = new Date();
+    await studySessionRepository.closeOpenPause(sessionId, now);
+    await studySessionRepository.updateSession(sessionId, userId, {
+      status: 'active',
+      last_heartbeat_at: now
+    });
+
+    return studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
+  }
+
+  /**
+   * Finish and save an active or paused study session
+   * @param {number|string} id - Session ID
+   * @param {number} userId - Authenticated user ID
+   * @param {object} input - Finish details (rating, notes, ended_at)
+   * @returns {Promise<object>} Completed session
+   */
+  async finishSession(id, userId, input = {}) {
+    const sessionId = Number(id);
+    if (!sessionId || isNaN(sessionId) || sessionId <= 0) {
+      const error = new Error('Invalid session ID');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    const session = await studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
+    if (!session) {
+      const existingAny = await studySessionRepository.getSessionById(sessionId);
+      if (existingAny && Number(existingAny.user_id) !== Number(userId)) {
+        const error = new Error('Access denied: You do not have permission to finish this study session');
+        error.statusCode = HTTP_STATUS.FORBIDDEN;
+        throw error;
+      }
+      const error = new Error('Study session not found');
+      error.statusCode = HTTP_STATUS.NOT_FOUND;
+      throw error;
+    }
+
+    if (session.status === 'completed') {
+      const error = new Error('Session is already completed');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    if (session.status === 'cancelled') {
+      const error = new Error('Cannot finish a cancelled session');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    let effectiveEndDate = input.ended_at ? new Date(input.ended_at) : new Date();
+    if (isNaN(effectiveEndDate.getTime())) {
+      const error = new Error('Invalid ended_at date format');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    const startDate = new Date(session.started_at);
+    if (effectiveEndDate.getTime() < startDate.getTime()) {
+      if (!input.ended_at && (startDate.getTime() - effectiveEndDate.getTime() < 2000)) {
+        effectiveEndDate = new Date(startDate.getTime());
+      } else {
+        const error = new Error('Ended at cannot be earlier than started at');
+        error.statusCode = HTTP_STATUS.BAD_REQUEST;
+        throw error;
+      }
+    }
+
+    // Close any open pause record up to effectiveEndDate
+    await studySessionRepository.closeOpenPause(sessionId, effectiveEndDate);
+
+    // Calculate net focused duration excluding all pause intervals
+    const durationDetails = await studySessionRepository.calculateNetFocusedDuration(
+      sessionId,
+      startDate,
+      effectiveEndDate
+    );
+
+    const fieldsToUpdate = {
+      end_time: effectiveEndDate,
+      duration_minutes: durationDetails.netFocusedMinutes,
+      paused_duration_minutes: durationDetails.totalPausedMinutes,
+      status: 'completed'
+    };
+
+    if (input.notes !== undefined) {
+      fieldsToUpdate.notes = input.notes === null ? null : String(input.notes).trim();
+    }
+
+    const rawRating = input.rating !== undefined ? input.rating : input.productivity_rating;
+    if (rawRating !== undefined && rawRating !== null && String(rawRating).trim() !== '') {
+      const rNum = Number(rawRating);
+      if (!Number.isInteger(rNum) || rNum < 1 || rNum > 5) {
+        const error = new Error('Productivity rating must be an integer between 1 and 5');
+        error.statusCode = HTTP_STATUS.BAD_REQUEST;
+        throw error;
+      }
+      fieldsToUpdate.productivity_rating = rNum;
+    }
+
+    return studySessionRepository.updateSession(sessionId, userId, fieldsToUpdate);
+  }
+
+  /**
+   * Cancel an active or paused study session (excluded from analytics)
+   * @param {number|string} id - Session ID
+   * @param {number} userId - Authenticated user ID
+   * @returns {Promise<object>} Cancelled session
+   */
+  async cancelSession(id, userId) {
+    const sessionId = Number(id);
+    if (!sessionId || isNaN(sessionId) || sessionId <= 0) {
+      const error = new Error('Invalid session ID');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    const session = await studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
+    if (!session) {
+      const existingAny = await studySessionRepository.getSessionById(sessionId);
+      if (existingAny && Number(existingAny.user_id) !== Number(userId)) {
+        const error = new Error('Access denied: You do not have permission to cancel this study session');
+        error.statusCode = HTTP_STATUS.FORBIDDEN;
+        throw error;
+      }
+      const error = new Error('Study session not found');
+      error.statusCode = HTTP_STATUS.NOT_FOUND;
+      throw error;
+    }
+
+    if (session.status === 'completed') {
+      const error = new Error('Cannot cancel a completed session');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    if (session.status === 'cancelled') {
+      const error = new Error('Session is already cancelled');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    const now = new Date();
+    await studySessionRepository.closeOpenPause(sessionId, now);
+
+    const fieldsToUpdate = {
+      end_time: now,
+      duration_minutes: 0,
+      status: 'cancelled'
+    };
+
+    return studySessionRepository.updateSession(sessionId, userId, fieldsToUpdate);
+  }
+
+  /**
+   * Record a heartbeat from an active running session
+   * @param {number|string} id - Session ID
+   * @param {number} userId - Authenticated user ID
+   * @returns {Promise<object>} Heartbeat confirmation
+   */
+  async recordHeartbeat(id, userId) {
+    const sessionId = Number(id);
+    if (!sessionId || isNaN(sessionId) || sessionId <= 0) {
+      const error = new Error('Invalid session ID');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    const session = await studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
+    if (!session) {
+      const existingAny = await studySessionRepository.getSessionById(sessionId);
+      if (existingAny && Number(existingAny.user_id) !== Number(userId)) {
+        const error = new Error('Access denied: You do not have permission to update this study session');
+        error.statusCode = HTTP_STATUS.FORBIDDEN;
+        throw error;
+      }
+      const error = new Error('Study session not found');
+      error.statusCode = HTTP_STATUS.NOT_FOUND;
+      throw error;
+    }
+
+    if (session.status === 'paused') {
+      const error = new Error('Cannot record heartbeat on a paused study session');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    if (session.status === 'completed' || session.status === 'cancelled') {
+      const error = new Error('Cannot record heartbeat on completed or cancelled session');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    if (session.status !== 'active' || session.ended_at !== null) {
+      const error = new Error('Cannot record heartbeat on inactive session');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    const now = new Date();
+    await studySessionRepository.updateHeartbeat(sessionId, userId, now);
+
+    return {
+      session_id: sessionId,
+      last_heartbeat_at: now.toISOString()
+    };
   }
 
   /**
@@ -143,6 +483,7 @@ class StudySessionService {
    * @returns {Promise<Array<object>>} List of study sessions
    */
   async getSessions(userId, filters = {}) {
+    await studySessionRepository.autoRecoverStaleSessions(userId, STALE_HEARTBEAT_THRESHOLD_SECONDS);
     return studySessionRepository.getSessionsByUserId(userId, filters);
   }
 
@@ -160,16 +501,16 @@ class StudySessionService {
       throw error;
     }
 
+    await studySessionRepository.autoRecoverStaleSessions(userId, STALE_HEARTBEAT_THRESHOLD_SECONDS);
+
     const session = await studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
     if (!session) {
-      // Check cross-user existence
       const existingAny = await studySessionRepository.getSessionById(sessionId);
       if (existingAny && Number(existingAny.user_id) !== Number(userId)) {
         const error = new Error('Access denied: You do not have permission to view this study session');
         error.statusCode = HTTP_STATUS.FORBIDDEN;
         throw error;
       }
-
       const error = new Error('Study session not found');
       error.statusCode = HTTP_STATUS.NOT_FOUND;
       throw error;
@@ -179,11 +520,11 @@ class StudySessionService {
   }
 
   /**
-   * Update an existing study session
+   * Update study session fields
    * @param {number|string} id - Session ID
    * @param {number} userId - Authenticated user ID
    * @param {object} input - Update payload
-   * @returns {Promise<object>} Updated session
+   * @returns {Promise<object>} Updated study session
    */
   async updateSession(id, userId, input) {
     const sessionId = Number(id);
@@ -199,19 +540,17 @@ class StudySessionService {
       throw error;
     }
 
-    // Forbid user_id tampering
     if ('user_id' in input || 'userId' in input) {
-      const error = new Error('Updating session owner is not permitted');
+      const error = new Error('Client-supplied user_id is not permitted');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
 
-    // Verify ownership
     const existing = await studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
     if (!existing) {
       const existingAny = await studySessionRepository.getSessionById(sessionId);
       if (existingAny && Number(existingAny.user_id) !== Number(userId)) {
-        const error = new Error('Access denied: You do not have permission to modify this study session');
+        const error = new Error('Access denied: You do not have permission to update this study session');
         error.statusCode = HTTP_STATUS.FORBIDDEN;
         throw error;
       }
@@ -273,7 +612,7 @@ class StudySessionService {
         error.statusCode = HTTP_STATUS.BAD_REQUEST;
         throw error;
       }
-      fieldsToUpdate.start_time = studySessionRepository.toMySqlDateTime(effectiveStartDate);
+      fieldsToUpdate.start_time = effectiveStartDate;
     }
 
     if (rawEnded !== undefined) {
@@ -281,32 +620,66 @@ class StudySessionService {
         effectiveEndDate = null;
         fieldsToUpdate.end_time = null;
         fieldsToUpdate.duration_minutes = null;
+        fieldsToUpdate.status = 'active';
       } else {
         if (isNaN(effectiveEndDate.getTime())) {
           const error = new Error('Invalid ended_at date format');
           error.statusCode = HTTP_STATUS.BAD_REQUEST;
           throw error;
         }
-        fieldsToUpdate.end_time = studySessionRepository.toMySqlDateTime(effectiveEndDate);
+        fieldsToUpdate.end_time = effectiveEndDate;
+        fieldsToUpdate.status = input.status || 'completed';
       }
     }
 
-    // Check relationship if both exist
+    // Duration calculation with pause deduction
     if (effectiveStartDate && effectiveEndDate) {
       if (effectiveEndDate.getTime() < effectiveStartDate.getTime()) {
         const error = new Error('Ended at cannot be earlier than started at');
         error.statusCode = HTTP_STATUS.BAD_REQUEST;
         throw error;
       }
-      fieldsToUpdate.duration_minutes = Math.round((effectiveEndDate.getTime() - effectiveStartDate.getTime()) / (1000 * 60));
+      const durationDetails = await studySessionRepository.calculateNetFocusedDuration(
+        sessionId,
+        effectiveStartDate,
+        effectiveEndDate
+      );
+      fieldsToUpdate.duration_minutes = durationDetails.netFocusedMinutes;
+      fieldsToUpdate.paused_duration_minutes = durationDetails.totalPausedMinutes;
     }
 
-    // 4. Notes
+    // 4. target_duration_minutes
+    if (input.target_duration_minutes !== undefined) {
+      if (input.target_duration_minutes === null || String(input.target_duration_minutes).trim() === '') {
+        fieldsToUpdate.target_duration_minutes = null;
+      } else {
+        const tNum = Number(input.target_duration_minutes);
+        if (isNaN(tNum) || tNum < 0) {
+          const error = new Error('Target duration minutes must be a non-negative number');
+          error.statusCode = HTTP_STATUS.BAD_REQUEST;
+          throw error;
+        }
+        fieldsToUpdate.target_duration_minutes = Math.round(tNum);
+      }
+    }
+
+    // 5. status override with transition validation
+    if (input.status !== undefined) {
+      const s = String(input.status).trim().toLowerCase();
+      if (!VALID_STATUSES.includes(s)) {
+        const error = new Error(`Invalid status: must be one of: ${VALID_STATUSES.join(', ')}`);
+        error.statusCode = HTTP_STATUS.BAD_REQUEST;
+        throw error;
+      }
+      fieldsToUpdate.status = s;
+    }
+
+    // 6. Notes
     if (input.notes !== undefined) {
       fieldsToUpdate.notes = input.notes === null ? null : String(input.notes).trim();
     }
 
-    // 5. Rating
+    // 7. Rating
     const rawRating = input.rating !== undefined ? input.rating : input.productivity_rating;
     if (rawRating !== undefined) {
       if (rawRating === null || String(rawRating).trim() === '') {

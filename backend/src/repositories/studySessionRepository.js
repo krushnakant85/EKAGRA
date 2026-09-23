@@ -25,7 +25,11 @@ const mapSessionRow = (row) => {
     session_type: row.session_type,
     started_at: row.started_at !== undefined ? row.started_at : row.start_time,
     ended_at: row.ended_at !== undefined ? row.ended_at : row.end_time,
-    duration_minutes: row.duration_minutes !== null ? Number(row.duration_minutes) : null,
+    duration_minutes: row.duration_minutes !== null && row.duration_minutes !== undefined ? Number(row.duration_minutes) : null,
+    paused_duration_minutes: row.paused_duration_minutes !== null && row.paused_duration_minutes !== undefined ? Number(row.paused_duration_minutes) : 0,
+    last_heartbeat_at: row.last_heartbeat_at || null,
+    target_duration_minutes: row.target_duration_minutes !== null && row.target_duration_minutes !== undefined ? Number(row.target_duration_minutes) : null,
+    status: row.status || (row.end_time ? 'completed' : 'active'),
     notes: row.notes || null,
     rating: row.rating !== undefined ? (row.rating !== null ? Number(row.rating) : null) : (row.productivity_rating !== null ? Number(row.productivity_rating) : null),
     created_at: row.created_at
@@ -47,9 +51,13 @@ const createSession = async (userId, sessionData) => {
       start_time,
       end_time,
       duration_minutes,
+      paused_duration_minutes,
+      last_heartbeat_at,
+      target_duration_minutes,
       notes,
-      productivity_rating
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+      productivity_rating,
+      status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
   `;
 
   const values = [
@@ -59,8 +67,12 @@ const createSession = async (userId, sessionData) => {
     toDateOrNull(sessionData.started_at),
     toDateOrNull(sessionData.ended_at),
     sessionData.duration_minutes !== undefined ? sessionData.duration_minutes : null,
+    sessionData.paused_duration_minutes !== undefined ? sessionData.paused_duration_minutes : 0,
+    toDateOrNull(sessionData.last_heartbeat_at || sessionData.started_at),
+    sessionData.target_duration_minutes !== undefined ? sessionData.target_duration_minutes : null,
     sessionData.notes || null,
-    sessionData.rating !== undefined ? sessionData.rating : null
+    sessionData.rating !== undefined ? sessionData.rating : null,
+    sessionData.status || (sessionData.ended_at ? 'completed' : 'active')
   ];
 
   const [result] = await pool.query(query, values);
@@ -86,6 +98,10 @@ const getSessionsByUserId = async (userId, filters = {}) => {
       ss.start_time AS started_at,
       ss.end_time AS ended_at,
       ss.duration_minutes,
+      ss.paused_duration_minutes,
+      ss.last_heartbeat_at,
+      ss.target_duration_minutes,
+      ss.status,
       ss.notes,
       ss.productivity_rating AS rating,
       ss.created_at
@@ -124,7 +140,14 @@ const getSessionsByUserId = async (userId, filters = {}) => {
   query += ' ORDER BY ss.start_time DESC, ss.id DESC;';
 
   const [rows] = await pool.query(query, values);
-  return rows.map(mapSessionRow);
+  const sessions = rows.map(mapSessionRow);
+  for (const s of sessions) {
+    if (s.status === 'active' || s.status === 'paused') {
+      s.pauses = await getPausesBySessionId(s.id);
+      s.current_pause = s.pauses.find(p => !p.resumed_at) || null;
+    }
+  }
+  return sessions;
 };
 
 /**
@@ -146,6 +169,10 @@ const getSessionByIdAndUserId = async (id, userId) => {
       ss.start_time AS started_at,
       ss.end_time AS ended_at,
       ss.duration_minutes,
+      ss.paused_duration_minutes,
+      ss.last_heartbeat_at,
+      ss.target_duration_minutes,
+      ss.status,
       ss.notes,
       ss.productivity_rating AS rating,
       ss.created_at
@@ -156,7 +183,11 @@ const getSessionByIdAndUserId = async (id, userId) => {
   `;
 
   const [rows] = await pool.query(query, [id, userId]);
-  return rows.length > 0 ? mapSessionRow(rows[0]) : null;
+  if (rows.length === 0) return null;
+  const session = mapSessionRow(rows[0]);
+  session.pauses = await getPausesBySessionId(session.id);
+  session.current_pause = session.pauses.find(p => !p.resumed_at) || null;
+  return session;
 };
 
 /**
@@ -166,7 +197,7 @@ const getSessionByIdAndUserId = async (id, userId) => {
  */
 const getSessionById = async (id) => {
   const query = `
-    SELECT id, user_id
+    SELECT id, user_id, status, end_time, start_time, last_heartbeat_at, paused_duration_minutes
     FROM study_sessions
     WHERE id = ?
     LIMIT 1;
@@ -174,6 +205,241 @@ const getSessionById = async (id) => {
 
   const [rows] = await pool.query(query, [id]);
   return rows.length > 0 ? rows[0] : null;
+};
+
+/**
+ * Find currently active or paused session for a specific user
+ * @param {number} userId - Authenticated user ID
+ * @returns {Promise<object|null>}
+ */
+const findActiveSessionByUserId = async (userId) => {
+  const query = `
+    SELECT 
+      ss.id,
+      ss.user_id,
+      ss.subject_id,
+      s.name AS subject_name,
+      s.code AS subject_code,
+      s.color_hex AS subject_color,
+      ss.session_type,
+      ss.start_time AS started_at,
+      ss.end_time AS ended_at,
+      ss.duration_minutes,
+      ss.paused_duration_minutes,
+      ss.last_heartbeat_at,
+      ss.target_duration_minutes,
+      ss.status,
+      ss.notes,
+      ss.productivity_rating AS rating,
+      ss.created_at
+    FROM study_sessions ss
+    LEFT JOIN subjects s ON s.id = ss.subject_id
+    WHERE ss.user_id = ? AND (ss.status = 'active' OR ss.status = 'paused') AND ss.end_time IS NULL
+    ORDER BY ss.id DESC
+    LIMIT 1;
+  `;
+
+  const [rows] = await pool.query(query, [userId]);
+  if (rows.length === 0) return null;
+  const session = mapSessionRow(rows[0]);
+  session.pauses = await getPausesBySessionId(session.id);
+  session.current_pause = session.pauses.find(p => !p.resumed_at) || null;
+  return session;
+};
+
+/**
+ * Record a heartbeat timestamp for an active study session
+ * @param {number} id - Session ID
+ * @param {number} userId - Authenticated user ID
+ * @param {Date} heartbeatDate - Heartbeat timestamp
+ * @returns {Promise<boolean>} True if updated
+ */
+const updateHeartbeat = async (id, userId, heartbeatDate = new Date()) => {
+  const query = `
+    UPDATE study_sessions
+    SET last_heartbeat_at = ?
+    WHERE id = ? AND user_id = ? AND status = 'active' AND end_time IS NULL;
+  `;
+
+  const [result] = await pool.query(query, [heartbeatDate, id, userId]);
+  return result.affectedRows > 0;
+};
+
+/**
+ * Add a pause interval record
+ * @param {number} sessionId - Study session ID
+ * @param {Date} pausedAt - Pause timestamp
+ * @param {'manual'|'system_interruption'} pauseType - Type of pause
+ * @returns {Promise<object>} Created pause record
+ */
+const addPause = async (sessionId, pausedAt = new Date(), pauseType = 'manual') => {
+  const query = `
+    INSERT INTO study_session_pauses (study_session_id, paused_at, pause_type)
+    VALUES (?, ?, ?);
+  `;
+  const [result] = await pool.query(query, [sessionId, toDateOrNull(pausedAt), pauseType]);
+  return {
+    id: result.insertId,
+    study_session_id: sessionId,
+    paused_at: pausedAt,
+    resumed_at: null,
+    pause_type: pauseType
+  };
+};
+
+/**
+ * Close any open pause interval for a study session
+ * @param {number} sessionId - Study session ID
+ * @param {Date} resumedAt - Resume timestamp
+ * @returns {Promise<object|null>} Closed pause record or null
+ */
+const closeOpenPause = async (sessionId, resumedAt = new Date()) => {
+  const findQuery = `
+    SELECT id, paused_at, pause_type
+    FROM study_session_pauses
+    WHERE study_session_id = ? AND resumed_at IS NULL
+    ORDER BY id DESC
+    LIMIT 1;
+  `;
+  const [rows] = await pool.query(findQuery, [sessionId]);
+  if (rows.length === 0) return null;
+
+  const openPause = rows[0];
+  const updateQuery = `
+    UPDATE study_session_pauses
+    SET resumed_at = ?
+    WHERE id = ?;
+  `;
+  await pool.query(updateQuery, [toDateOrNull(resumedAt), openPause.id]);
+  return {
+    id: openPause.id,
+    study_session_id: sessionId,
+    paused_at: openPause.paused_at,
+    resumed_at: resumedAt,
+    pause_type: openPause.pause_type
+  };
+};
+
+/**
+ * Fetch all pause records for a session
+ * @param {number} sessionId - Study session ID
+ * @returns {Promise<Array<object>>} List of pauses
+ */
+const getPausesBySessionId = async (sessionId) => {
+  const query = `
+    SELECT id, study_session_id, paused_at, resumed_at, pause_type, created_at
+    FROM study_session_pauses
+    WHERE study_session_id = ?
+    ORDER BY paused_at ASC, id ASC;
+  `;
+  const [rows] = await pool.query(query, [sessionId]);
+  return rows.map(r => ({
+    id: Number(r.id),
+    study_session_id: Number(r.study_session_id),
+    paused_at: r.paused_at,
+    resumed_at: r.resumed_at || null,
+    pause_type: r.pause_type,
+    created_at: r.created_at
+  }));
+};
+
+/**
+ * Calculate net focused duration by deducting all pause intervals from total wall-clock time
+ * @param {number} sessionId - Session ID
+ * @param {Date|string} startTime - Start timestamp
+ * @param {Date|string} endTime - End timestamp
+ * @returns {Promise<object>} Calculation breakdown
+ */
+const calculateNetFocusedDuration = async (sessionId, startTime, endTime) => {
+  const startMs = new Date(startTime).getTime();
+  const endMs = new Date(endTime).getTime();
+  const totalWallClockSeconds = Math.max(0, (endMs - startMs) / 1000);
+
+  const pauses = await getPausesBySessionId(sessionId);
+  let totalPausedSeconds = 0;
+
+  for (const p of pauses) {
+    const pStartMs = new Date(p.paused_at).getTime();
+    const pEndMs = p.resumed_at ? new Date(p.resumed_at).getTime() : endMs;
+    const pDurationSec = Math.max(0, (pEndMs - pStartMs) / 1000);
+    totalPausedSeconds += pDurationSec;
+  }
+
+  const netFocusedSeconds = Math.max(0, totalWallClockSeconds - totalPausedSeconds);
+  const totalWallClockMinutes = Math.round(totalWallClockSeconds / 60);
+  const totalPausedMinutes = Math.round(totalPausedSeconds / 60);
+  const netFocusedMinutes = Math.round(netFocusedSeconds / 60);
+
+  return {
+    totalWallClockMinutes,
+    totalPausedMinutes,
+    netFocusedMinutes,
+    totalWallClockSeconds: Math.round(totalWallClockSeconds),
+    totalPausedSeconds: Math.round(totalPausedSeconds),
+    netFocusedSeconds: Math.round(netFocusedSeconds),
+    pauses
+  };
+};
+
+/**
+ * Automatically recover stale active sessions (no heartbeat > staleThresholdSeconds).
+ * Automatically pauses them as system interruptions so offline/sleep time is never counted.
+ * @param {number|null} userId - Optional user ID filter
+ * @param {number} staleThresholdSeconds - Seconds without heartbeat before auto-pausing (default 30s)
+ * @returns {Promise<Array<object>>} List of auto-paused sessions
+ */
+const autoRecoverStaleSessions = async (userId = null, staleThresholdSeconds = 30) => {
+  let findQuery = `
+    SELECT id, user_id, start_time, last_heartbeat_at, notes
+    FROM study_sessions
+    WHERE status = 'active' 
+      AND end_time IS NULL
+      AND TIMESTAMPDIFF(SECOND, COALESCE(last_heartbeat_at, start_time), NOW()) > ?
+  `;
+  const params = [staleThresholdSeconds];
+  if (userId) {
+    findQuery += ' AND user_id = ?';
+    params.push(userId);
+  }
+
+  const [staleRows] = await pool.query(findQuery, params);
+  if (staleRows.length === 0) return [];
+
+  const recoveredList = [];
+
+  for (const row of staleRows) {
+    const pauseTime = row.last_heartbeat_at || row.start_time;
+
+    // Transition status to 'paused'
+    const updateQuery = `
+      UPDATE study_sessions
+      SET status = 'paused'
+      WHERE id = ? AND status = 'active';
+    `;
+    await pool.query(updateQuery, [row.id]);
+
+    // Check if an open pause already exists, otherwise create system_interruption pause
+    const [openP] = await pool.query(
+      'SELECT id FROM study_session_pauses WHERE study_session_id = ? AND resumed_at IS NULL',
+      [row.id]
+    );
+
+    if (openP.length === 0) {
+      await pool.query(
+        `INSERT INTO study_session_pauses (study_session_id, paused_at, pause_type) VALUES (?, ?, 'system_interruption')`,
+        [row.id, toDateOrNull(pauseTime)]
+      );
+    }
+
+    recoveredList.push({
+      id: row.id,
+      user_id: row.user_id,
+      paused_at: pauseTime,
+      pause_type: 'system_interruption'
+    });
+  }
+
+  return recoveredList;
 };
 
 /**
@@ -235,6 +501,13 @@ module.exports = {
   getSessionsByUserId,
   getSessionByIdAndUserId,
   getSessionById,
+  findActiveSessionByUserId,
+  updateHeartbeat,
+  addPause,
+  closeOpenPause,
+  getPausesBySessionId,
+  calculateNetFocusedDuration,
+  autoRecoverStaleSessions,
   updateSession,
   deleteSession
 };

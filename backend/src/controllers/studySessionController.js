@@ -124,6 +124,122 @@ class StudySessionController {
       next(error);
     }
   }
+
+  /**
+   * POST /api/learning/study-sessions/:id/heartbeat
+   * Record a heartbeat from an active study session
+   */
+  async recordHeartbeat(req, res, next) {
+    try {
+      const userId = req.user.id;
+      const { id } = req.params;
+      const result = await studySessionService.recordHeartbeat(id, userId);
+      return sendSuccess(
+        res,
+        result,
+        'Heartbeat recorded successfully',
+        HTTP_STATUS.OK
+      );
+    } catch (error) {
+      if (error.statusCode) {
+        return sendError(res, error.message, error.statusCode);
+      }
+      next(error);
+    }
+  }
+
+  /**
+   * POST /api/learning/study-sessions/:id/pause
+   * Pause an active study session
+   */
+  async pauseSession(req, res, next) {
+    try {
+      const userId = req.user.id;
+      const { id } = req.params;
+      const pauseType = req.body?.pause_type || 'manual';
+      const session = await studySessionService.pauseSession(id, userId, pauseType);
+      return sendSuccess(
+        res,
+        session,
+        'Study session paused successfully',
+        HTTP_STATUS.OK
+      );
+    } catch (error) {
+      if (error.statusCode) {
+        return sendError(res, error.message, error.statusCode);
+      }
+      next(error);
+    }
+  }
+
+  /**
+   * POST /api/learning/study-sessions/:id/resume
+   * Resume a paused study session
+   */
+  async resumeSession(req, res, next) {
+    try {
+      const userId = req.user.id;
+      const { id } = req.params;
+      const session = await studySessionService.resumeSession(id, userId);
+      return sendSuccess(
+        res,
+        session,
+        'Study session resumed successfully',
+        HTTP_STATUS.OK
+      );
+    } catch (error) {
+      if (error.statusCode) {
+        return sendError(res, error.message, error.statusCode);
+      }
+      next(error);
+    }
+  }
+
+  /**
+   * POST /api/learning/study-sessions/:id/finish
+   * Finish an active or paused study session
+   */
+  async finishSession(req, res, next) {
+    try {
+      const userId = req.user.id;
+      const { id } = req.params;
+      const session = await studySessionService.finishSession(id, userId, req.body);
+      return sendSuccess(
+        res,
+        session,
+        'Study session finished successfully',
+        HTTP_STATUS.OK
+      );
+    } catch (error) {
+      if (error.statusCode) {
+        return sendError(res, error.message, error.statusCode);
+      }
+      next(error);
+    }
+  }
+
+  /**
+   * POST /api/learning/study-sessions/:id/cancel
+   * Cancel an active or paused study session
+   */
+  async cancelSession(req, res, next) {
+    try {
+      const userId = req.user.id;
+      const { id } = req.params;
+      const session = await studySessionService.cancelSession(id, userId);
+      return sendSuccess(
+        res,
+        session,
+        'Study session cancelled successfully',
+        HTTP_STATUS.OK
+      );
+    } catch (error) {
+      if (error.statusCode) {
+        return sendError(res, error.message, error.statusCode);
+      }
+      next(error);
+    }
+  }
 }
 
 module.exports = new StudySessionController();

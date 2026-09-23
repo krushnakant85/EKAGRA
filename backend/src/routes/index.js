@@ -7,6 +7,7 @@ const dashboardRoutes = require('./dashboard.routes');
 const profileRoutes = require('./profile.routes');
 const calorieRoutes = require('./calorie.routes');
 const learningRoutes = require('./learning.routes');
+const codingRoutes = require('./coding.routes');
 
 const router = express.Router();
 
@@ -16,6 +17,7 @@ router.use('/dashboard', dashboardRoutes);
 router.use('/profile', profileRoutes);
 router.use('/calories', calorieRoutes);
 router.use('/learning', learningRoutes);
+router.use('/coding', codingRoutes);
 
 
 
