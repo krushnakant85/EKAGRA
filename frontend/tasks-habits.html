@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasks & Habits - Student Life OS</title>
+  <meta name="description" content="Plan your work. Build consistency. Track your daily progress.">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/pages/dashboard.css">
+  <link rel="stylesheet" href="css/pages/tasks-habits.css">
+</head>
+<body>
+  <!-- Header & Navigation -->
+  <header class="app-header">
+    <div class="nav-container">
+      <div class="brand-wrapper">
+        <div class="brand-icon" aria-hidden="true">OS</div>
+        <span class="brand-title">Student Life OS</span>
+      </div>
+
+      <nav class="user-nav" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7"/>
+            <rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="learning.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span>Learning</span>
+        </a>
+        <a href="coding.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6"/>
+            <polyline points="8 6 2 12 8 18"/>
+          </svg>
+          <span>Coding</span>
+        </a>
+        <a href="tasks-habits.html" class="nav-link-btn active" aria-current="page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>Tasks & Habits</span>
+        </a>
+        <a href="profile.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Profile</span>
+        </a>
+
+        <div class="user-tag">
+          <div class="user-avatar-badge" id="userAvatarInitials">--</div>
+          <span id="userDisplayName">Student</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm" aria-label="Sign out of account">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="tasks-habits-container">
+    <!-- Page Hero Title -->
+    <section class="page-hero">
+      <div class="hero-title-row">
+        <div class="hero-title-group">
+          <h1>Tasks & Habits</h1>
+          <p class="hero-subtitle">Plan your work. Build consistency. Track your daily progress.</p>
+        </div>
+        <div class="hero-actions">
+          <button id="heroAddTaskBtn" class="btn btn-primary">
+            <span>+ Add Task</span>
+          </button>
+          <button id="heroAddHabitBtn" class="btn btn-secondary">
+            <span>+ Add Habit</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Summary Grid (4 Metric Cards) -->
+    <section class="summary-grid" aria-label="Key Productivity Metrics">
+      <!-- Card 1: Today's Tasks -->
+      <div class="summary-card">
+        <div class="summary-card-header">
+          <span class="summary-label">Today's Tasks</span>
+          <div class="summary-icon-badge badge-indigo">✓</div>
+        </div>
+        <div class="summary-main-val" id="taskTotalVal">0</div>
+        <div class="summary-sub-stats">
+          <span class="sub-stat-item"><span class="dot-green">●</span> <strong id="taskCompletedVal">0</strong> Done</span>
+          <span class="sub-stat-item"><span class="dot-amber">●</span> <strong id="taskPendingVal">0</strong> Pending</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Overdue Tasks -->
+      <div class="summary-card">
+        <div class="summary-card-header">
+          <span class="summary-label">Overdue Tasks</span>
+          <div class="summary-icon-badge badge-red">⚠️</div>
+        </div>
+        <div class="summary-main-val" id="overdueVal">0</div>
+        <div class="summary-sub-stats">
+          <span>Requires urgent attention</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Habits Today -->
+      <div class="summary-card">
+        <div class="summary-card-header">
+          <span class="summary-label">Habits Today</span>
+          <div class="summary-icon-badge badge-emerald">🌱</div>
+        </div>
+        <div class="summary-main-val" id="habitsTodayVal">0/0</div>
+        <div class="summary-sub-stats">
+          <span class="sub-stat-item"><span class="dot-green">●</span> <strong id="habitsRateVal">0%</strong> Completed</span>
+        </div>
+      </div>
+
+      <!-- Card 4: Best Streak -->
+      <div class="summary-card">
+        <div class="summary-card-header">
+          <span class="summary-label">Best Current Streak</span>
+          <div class="summary-icon-badge badge-amber">🔥</div>
+        </div>
+        <div class="summary-main-val" id="bestStreakVal">0d</div>
+        <div class="summary-sub-stats">
+          <span class="sub-stat-item">Total active streaks: <strong id="totalStreaksVal">0d</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Today's Combined Overview Section -->
+    <section class="today-agenda-section">
+      <div class="agenda-header">
+        <div class="agenda-title-wrap">
+          <h2>Today's Focus</h2>
+          <span class="agenda-date-badge" id="todayDateBadge">Today</span>
+        </div>
+      </div>
+      <div class="agenda-columns">
+        <div class="agenda-column-card">
+          <div class="agenda-col-title">
+            <span>What do I need to do today?</span>
+          </div>
+          <div class="agenda-mini-list" id="todayTasksList">
+            <p class="text-secondary text-sm">Loading tasks...</p>
+          </div>
+        </div>
+        <div class="agenda-column-card">
+          <div class="agenda-col-title">
+            <span>Which habits have I completed today?</span>
+          </div>
+          <div class="agenda-mini-list" id="todayHabitsList">
+            <p class="text-secondary text-sm">Loading habits...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tasks Section -->
+    <section class="tasks-section" aria-labelledby="tasksSectionHeading">
+      <div class="section-header-row">
+        <h2 id="tasksSectionHeading" class="section-title">
+          <span>📋 Tasks</span>
+        </h2>
+        <button id="openAddTaskModalBtn" class="btn btn-primary btn-sm">
+          <span>+ Add Task</span>
+        </button>
+      </div>
+
+      <!-- Filters Row -->
+      <div class="filter-tabs-wrapper">
+        <div class="filter-pills-group" role="tablist">
+          <button class="filter-pill task-filter-pill active" data-filter="all">All</button>
+          <button class="filter-pill task-filter-pill" data-filter="pending">Pending</button>
+          <button class="filter-pill task-filter-pill" data-filter="completed">Completed</button>
+          <button class="filter-pill task-filter-pill" data-filter="high">High Priority</button>
+          <button class="filter-pill task-filter-pill" data-filter="overdue">Overdue</button>
+        </div>
+        <select id="taskCategoryFilter" class="filter-dropdown-select" aria-label="Filter by category">
+          <option value="">All Categories</option>
+          <option value="academic">Academic</option>
+          <option value="coding">Coding</option>
+          <option value="fitness">Fitness</option>
+          <option value="personal">Personal</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+
+      <!-- Tasks List -->
+      <div class="tasks-list-container" id="tasksListContainer">
+        <!-- Rendered dynamically by tasksHabitsView.js -->
+      </div>
+    </section>
+
+    <!-- Habits Section -->
+    <section class="habits-section" aria-labelledby="habitsSectionHeading">
+      <div class="section-header-row">
+        <h2 id="habitsSectionHeading" class="section-title">
+          <span>🌱 Habits & Routines</span>
+        </h2>
+        <button id="openAddHabitModalBtn" class="btn btn-secondary btn-sm">
+          <span>+ Add Habit</span>
+        </button>
+      </div>
+
+      <!-- Habit Tab Filters -->
+      <div class="filter-tabs-wrapper">
+        <div class="filter-pills-group" role="tablist">
+          <button class="filter-pill habit-tab-pill active" data-tab="active">Active Habits</button>
+          <button class="filter-pill habit-tab-pill" data-tab="archived">Archived</button>
+        </div>
+      </div>
+
+      <!-- Habits Grid -->
+      <div class="habits-grid" id="habitsGridContainer">
+        <!-- Rendered dynamically by tasksHabitsView.js -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Add / Edit Task -->
+  <div class="modal-overlay" id="taskModal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">Add New Task</h3>
+        <button class="modal-close-btn" id="closeTaskModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="taskForm">
+        <div class="form-group">
+          <label for="taskTitleInput">Task Title *</label>
+          <input type="text" id="taskTitleInput" class="form-input" placeholder="e.g. Complete DBMS assignment" required maxlength="255">
+        </div>
+        <div class="form-group">
+          <label for="taskDescriptionInput">Description (Optional)</label>
+          <textarea id="taskDescriptionInput" class="form-textarea" placeholder="Add any details, steps, or requirements..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskCategoryInput">Category</label>
+            <select id="taskCategoryInput" class="form-select">
+              <option value="academic">Academic</option>
+              <option value="coding">Coding</option>
+              <option value="fitness">Fitness</option>
+              <option value="personal">Personal</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskPriorityInput">Priority</label>
+            <select id="taskPriorityInput" class="form-select">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="taskDueDateInput">Due Date & Time (Optional)</label>
+          <input type="datetime-local" id="taskDueDateInput" class="form-input">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelTaskBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveTaskBtn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Habit -->
+  <div class="modal-overlay" id="habitModal" role="dialog" aria-modal="true" aria-labelledby="habitModalTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h3 id="habitModalTitle">Add New Habit</h3>
+        <button class="modal-close-btn" id="closeHabitModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="habitForm">
+        <div class="form-group">
+          <label for="habitTitleInput">Habit Name *</label>
+          <input type="text" id="habitTitleInput" class="form-input" placeholder="e.g. Study DSA, Walk 10,000 steps" required maxlength="100">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="habitFrequencyInput">Frequency</label>
+            <select id="habitFrequencyInput" class="form-select">
+              <option value="daily" selected>Daily</option>
+              <option value="weekdays">Weekdays</option>
+              <option value="weekly">Weekly</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="habitTargetDaysInput">Target Days / Week (1-7)</label>
+            <input type="number" id="habitTargetDaysInput" class="form-input" min="1" max="7" value="7" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="habitIconInput">Icon</label>
+            <select id="habitIconInput" class="form-select">
+              <option value="check-circle" selected>✅ Check Circle</option>
+              <option value="code">💻 Code</option>
+              <option value="book">📚 Book</option>
+              <option value="dumbbell">🏋️ Fitness</option>
+              <option value="water">💧 Water</option>
+              <option value="moon">🌙 Sleep</option>
+              <option value="heart">❤️ Health</option>
+              <option value="target">🎯 Goal</option>
+              <option value="pencil">✏️ Writing</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="habitColorInput">Color Theme</label>
+            <input type="color" id="habitColorInput" class="form-input" value="#6366f1" style="height: 42px; padding: 2px 6px;">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="cancelHabitBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveHabitBtn">Save Habit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- View Controller Script -->
+  <script type="module" src="js/views/tasksHabitsView.js"></script>
+</body>
+</html>
