@@ -10,6 +10,7 @@ const learningRoutes = require('./learning.routes');
 const codingRoutes = require('./coding.routes');
 const taskRoutes = require('./task.routes');
 const habitRoutes = require('./habit.routes');
+const goalRoutes = require('./goal.routes');
 
 const router = express.Router();
 
@@ -22,6 +23,7 @@ router.use('/learning', learningRoutes);
 router.use('/coding', codingRoutes);
 router.use('/tasks', taskRoutes);
 router.use('/habits', habitRoutes);
+router.use('/goals', goalRoutes);
 
 
 

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goals - Student Life OS</title>
+  <meta name="description" content="Set measurable goals connected to your study sessions, coding tracker, workouts, and daily habits.">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/pages/dashboard.css">
+  <link rel="stylesheet" href="css/pages/goals.css">
+</head>
+<body>
+  <!-- Header & Navigation -->
+  <header class="app-header">
+    <div class="nav-container">
+      <div class="brand-wrapper">
+        <div class="brand-icon" aria-hidden="true">OS</div>
+        <span class="brand-title">Student Life OS</span>
+      </div>
+
+      <nav class="user-nav" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7"/>
+            <rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="learning.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span>Learning</span>
+        </a>
+        <a href="coding.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6"/>
+            <polyline points="8 6 2 12 8 18"/>
+          </svg>
+          <span>Coding</span>
+        </a>
+        <a href="tasks-habits.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>Tasks & Habits</span>
+        </a>
+        <a href="goals.html" class="nav-link-btn active" aria-current="page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <circle cx="12" cy="12" r="6"/>
+            <circle cx="12" cy="12" r="2"/>
+          </svg>
+          <span>Goals</span>
+        </a>
+        <a href="profile.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Profile</span>
+        </a>
+
+        <div class="user-tag">
+          <div class="user-avatar-badge" id="userAvatarInitials">--</div>
+          <span id="userDisplayName">Student</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm" aria-label="Sign out of account">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="goals-container">
+    <!-- Page Hero Title -->
+    <section class="goals-hero">
+      <div class="hero-title-row">
+        <div class="hero-title-group">
+          <h1>Goal Management</h1>
+          <p class="hero-subtitle">Connect goals directly to your learning, coding, workouts, and daily habits with live automatic progress.</p>
+        </div>
+        <div class="hero-actions">
+          <button id="viewAnalyticsBtn" class="btn btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="20" x2="18" y2="10"/>
+              <line x1="12" y1="20" x2="12" y2="4"/>
+              <line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+            <span>Analytics</span>
+          </button>
+          <button id="heroCreateGoalBtn" class="btn btn-primary">
+            <span>+ Create Goal</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Top Summary Grid (4 Metric Cards) -->
+    <section class="goals-summary-grid" aria-label="Key Goal Metrics">
+      <!-- Card 1: Active Goals -->
+      <div class="summary-card">
+        <div class="summary-card-header">
+          <span class="summary-label">Active Goals</span>
+          <div class="summary-icon-badge badge-indigo">🎯</div>
+        </div>
+        <div class="summary-value" id="totalActiveVal">0</div>
+        <div class="summary-subtext">Currently in progress</div>
+      </div>
+
+      <!-- Card 2: Completed Goals -->
+      <div class="summary-card">
+        <div class="summary-card-header">
+          <span class="summary-label">Completed</span>
+          <div class="summary-icon-badge badge-emerald">🏆</div>
+        </div>
+        <div class="summary-value" id="totalCompletedVal">0</div>
+        <div class="summary-subtext">Successfully achieved</div>
+      </div>
+
+      <!-- Card 3: Overdue / Expired -->
+      <div class="summary-card">
+        <div class="summary-card-header">
+          <span class="summary-label">Overdue</span>
+          <div class="summary-icon-badge badge-amber">⏳</div>
+        </div>
+        <div class="summary-value" id="totalExpiredVal">0</div>
+        <div class="summary-subtext">Passed target deadline</div>
+      </div>
+
+      <!-- Card 4: Average Progress -->
+      <div class="summary-card">
+        <div class="summary-card-header">
+          <span class="summary-label">Average Progress</span>
+          <div class="summary-icon-badge badge-purple">📈</div>
+        </div>
+        <div class="summary-value" id="avgProgressVal">0%</div>
+        <div class="summary-subtext">Across all active goals</div>
+      </div>
+    </section>
+
+    <!-- Filter & Search Controls Bar -->
+    <section class="goals-controls-bar">
+      <div class="filter-tabs-wrapper">
+        <button class="filter-tab active" data-status="all">All Goals</button>
+        <button class="filter-tab" data-status="active">Active</button>
+        <button class="filter-tab" data-status="completed">Completed</button>
+        <button class="filter-tab" data-status="expired">Overdue</button>
+        <button class="filter-tab" data-status="cancelled">Cancelled</button>
+      </div>
+
+      <div class="filter-selects-wrapper">
+        <select id="categoryFilterSelect" class="filter-select" aria-label="Filter by Category">
+          <option value="">All Categories</option>
+          <option value="academic">Academic</option>
+          <option value="coding">Coding</option>
+          <option value="fitness">Fitness</option>
+          <option value="nutrition">Nutrition</option>
+          <option value="habit">Habit</option>
+          <option value="general">General</option>
+        </select>
+        <button id="openCreateGoalBtn" class="btn btn-primary btn-sm">
+          <span>+ Add Goal</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Goals Grid Container -->
+    <section class="goals-grid" id="goalsGrid" aria-label="Goal Cards Grid">
+      <!-- Dynamically populated by goalsView.js -->
+    </section>
+  </main>
+
+  <!-- ============================================================
+       MODAL: CREATE / EDIT GOAL
+       ============================================================ -->
+  <div class="modal-overlay" id="goalModal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="goalModalTitle">Create New Goal</h3>
+        <button class="modal-close-btn" id="closeGoalModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="goalForm">
+        <div class="form-group">
+          <label class="form-label" for="goalTitleInput">Goal Title *</label>
+          <input type="text" id="goalTitleInput" class="form-input" placeholder="e.g. Master Dynamic Programming or Study 40h" required maxlength="200">
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="goalCategoryInput">Category *</label>
+            <select id="goalCategoryInput" class="form-select" required>
+              <option value="academic">Academic</option>
+              <option value="coding">Coding</option>
+              <option value="fitness">Fitness</option>
+              <option value="nutrition">Nutrition</option>
+              <option value="habit">Habit</option>
+              <option value="general">General</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="goalMetricSourceInput">Metric Source *</label>
+            <select id="goalMetricSourceInput" class="form-select" required>
+              <option value="study_hours_total">Study Hours (Total)</option>
+              <option value="study_hours_subject">Study Hours (Specific Subject)</option>
+              <option value="dsa_problems_total">DSA Problems Solved (Total)</option>
+              <option value="coding_hours_total">Coding Hours (Total)</option>
+              <option value="workout_sessions_count">Workout Sessions Count</option>
+              <option value="muscle_sets_count">Muscle Sets Count</option>
+              <option value="step_count_total">Daily Step Count Total</option>
+              <option value="habit_completion_count">Habit Consistency Count</option>
+              <option value="weight_target">Target Body Weight</option>
+              <option value="manual_checkpoint">Manual Checkpoint</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Conditional Field: Subject Select -->
+        <div class="form-group" id="subjectGroup" style="display: none;">
+          <label class="form-label" for="goalSubjectSelect">Select Subject *</label>
+          <select id="goalSubjectSelect" class="form-select">
+            <option value="">Select a Subject...</option>
+          </select>
+          <span class="form-helper">Goal will automatically aggregate completed study sessions for this subject.</span>
+        </div>
+
+        <!-- Conditional Field: Habit Select -->
+        <div class="form-group" id="habitGroup" style="display: none;">
+          <label class="form-label" for="goalHabitSelect">Select Habit *</label>
+          <select id="goalHabitSelect" class="form-select">
+            <option value="">Select a Habit...</option>
+          </select>
+          <span class="form-helper">Goal will count completed days for this habit within the date window.</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="goalTargetValueInput">Target Value *</label>
+            <input type="number" step="any" min="0.01" id="goalTargetValueInput" class="form-input" placeholder="e.g. 50" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="goalUnitInput">Measurement Unit *</label>
+            <input type="text" id="goalUnitInput" class="form-input" placeholder="e.g. hours, problems, kg" required>
+          </div>
+        </div>
+
+        <!-- Conditional Initial Value (for weight target or initial manual progress) -->
+        <div class="form-group" id="initialValueGroup" style="display: none;">
+          <label class="form-label" for="goalInitialValueInput">Initial / Starting Value</label>
+          <input type="number" step="any" id="goalInitialValueInput" class="form-input" placeholder="e.g. 80.0 for starting weight">
+          <span class="form-helper">For weight loss/gain goals: used to calculate directional progress percentage.</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="goalStartDateInput">Start Date *</label>
+            <input type="date" id="goalStartDateInput" class="form-input" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="goalEndDateInput">End Date (Target Deadline) *</label>
+            <input type="date" id="goalEndDateInput" class="form-input" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="goalDescInput">Description / Milestones</label>
+          <textarea id="goalDescInput" class="form-textarea" placeholder="Briefly describe what success looks like or note key milestones..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelGoalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveGoalBtn">Save Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: MANUAL PROGRESS UPDATE
+       ============================================================ -->
+  <div class="modal-overlay" id="progressModal" role="dialog" aria-modal="true" aria-labelledby="progressModalTitle">
+    <div class="modal-dialog" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="progressModalTitle">Update Checkpoint Progress</h3>
+        <button class="modal-close-btn" id="closeProgressModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="progressForm">
+        <p style="color:var(--text-secondary); font-size:0.875rem; margin-bottom:1.25rem;">
+          Target: <strong id="progressTargetDisplay" style="color:var(--text-primary);">--</strong>
+        </p>
+
+        <div class="form-group">
+          <label class="form-label" for="progressCurrentValueInput">Current Value (<span id="progressUnitLabel">units</span>)</label>
+          <input type="number" step="any" min="0" id="progressCurrentValueInput" class="form-input" required>
+          <span class="form-helper">Progress percentage will recalculate instantly.</span>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelProgressBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Progress</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: GOAL ANALYTICS
+       ============================================================ -->
+  <div class="modal-overlay" id="analyticsModal" role="dialog" aria-modal="true" aria-labelledby="analyticsModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="analyticsModalTitle">Goal Analytics & Breakdown</h3>
+        <button class="modal-close-btn" id="closeAnalyticsModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div style="margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between;">
+        <span style="font-size:0.85rem; color:var(--text-secondary);">Select Period:</span>
+        <select id="analyticsPeriodSelect" class="filter-select">
+          <option value="7d">Last 7 Days</option>
+          <option value="30d" selected>Last 30 Days</option>
+          <option value="90d">Last 90 Days</option>
+          <option value="all">All Time</option>
+        </select>
+      </div>
+
+      <div id="analyticsContent">
+        <!-- Dynamically rendered -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script type="module" src="js/views/goalsView.js"></script>
+</body>
+</html>
