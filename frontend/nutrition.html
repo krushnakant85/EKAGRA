@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nutrition Tracker — Student Life OS</title>
+  <meta name="description" content="Track your daily meals, calories, and macronutrients automatically with Student Life OS Nutrition Tracker.">
+  
+  <!-- Core Design Tokens & Page Styles -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/pages/dashboard.css">
+  <link rel="stylesheet" href="css/pages/nutrition.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Header & Navigation -->
+  <header class="app-header">
+    <div class="nav-container">
+      <div class="brand-wrapper">
+        <div class="brand-icon" aria-hidden="true">OS</div>
+        <span class="brand-title">Student Life OS</span>
+      </div>
+
+      <nav class="user-nav" aria-label="Main Navigation">
+        <a href="index.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7"/>
+            <rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/>
+            <rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="learning.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span>Learning</span>
+        </a>
+        <a href="coding.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6"/>
+            <polyline points="8 6 2 12 8 18"/>
+          </svg>
+          <span>Coding</span>
+        </a>
+        <a href="tasks-habits.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>Tasks & Habits</span>
+        </a>
+        <a href="goals.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <circle cx="12" cy="12" r="6"/>
+            <circle cx="12" cy="12" r="2"/>
+          </svg>
+          <span>Goals</span>
+        </a>
+        <a href="fitness.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6.5 6.5h11"/>
+            <path d="M6 3v7"/>
+            <path d="M18 3v7"/>
+            <path d="M4 6.5h2"/>
+            <path d="M18 6.5h2"/>
+            <path d="M4 17.5h2"/>
+            <path d="M18 17.5h2"/>
+            <path d="M6 14v7"/>
+            <path d="M18 14v7"/>
+            <path d="M6.5 17.5h11"/>
+          </svg>
+          <span>Fitness</span>
+        </a>
+        <a href="nutrition.html" class="nav-link-btn active" aria-current="page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 2a9 9 0 0 1 9 9c0 4.97-4.03 9-9 9a9 9 0 0 1-9-9c0-4.97 4.03-9 9-9z"/>
+            <path d="M12 6v6l4 2"/>
+          </svg>
+          <span>Nutrition</span>
+        </a>
+        <a href="profile.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Profile</span>
+        </a>
+
+        <div class="user-tag">
+          <div class="user-avatar-badge" id="userAvatarInitials">--</div>
+          <span id="userDisplayName">Student</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm" aria-label="Sign out of account">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Nutrition Content -->
+  <main class="nutrition-container" id="nutritionMain">
+    <!-- Hero Section -->
+    <section class="nutrition-hero" aria-label="Nutrition Tracker Header">
+      <div class="nutrition-hero-content">
+        <div class="nutrition-hero-title-group">
+          <h1>
+            <span>🥗 Nutrition Tracker</span>
+          </h1>
+          <p class="nutrition-hero-subtitle">
+            Log meals, track daily calories & macronutrients, monitor portion sizes, and align with your profile energy goals.
+          </p>
+        </div>
+        <div class="nutrition-hero-actions">
+          <button id="openCatalogBtn" class="btn btn-secondary">
+            <span>📖 Food Catalog</span>
+          </button>
+          <button id="openHistoryBtn" class="btn btn-secondary">
+            <span>📊 History & Trends</span>
+          </button>
+          <button id="openCustomFoodBtn" class="btn btn-secondary">
+            <span>+ Custom Food</span>
+          </button>
+          <button id="heroLogMealBtn" class="btn btn-primary">
+            <span>+ Log Meal</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Date Navigator -->
+    <section class="date-navigator" aria-label="Date Navigation">
+      <div class="date-nav-controls">
+        <button id="prevDayBtn" class="date-nav-btn" title="Previous Day">
+          &#8592; Previous
+        </button>
+        <span class="current-date-display" id="currentDateDisplay">Today</span>
+        <button id="nextDayBtn" class="date-nav-btn" title="Next Day">
+          Next &#8594;
+        </button>
+      </div>
+
+      <div class="date-nav-controls">
+        <button id="todayBtn" class="date-nav-btn">
+          Go to Today
+        </button>
+        <input type="date" id="datePickerInput" class="date-picker-input" aria-label="Select Date">
+      </div>
+    </section>
+
+    <!-- Top Summary Grid: 5 Metric Cards -->
+    <section class="nutrition-summary-grid" aria-label="Key Nutrition Metrics">
+      <!-- Card 1: Calories Today & Target Comparison -->
+      <div class="nutrition-card">
+        <div class="nutrition-card-header">
+          <span class="nutrition-card-label">Calories Today</span>
+          <div class="nutrition-icon-badge badge-purple">🔥</div>
+        </div>
+        <div class="nutrition-card-value" id="caloriesTodayVal">0 kcal</div>
+        
+        <!-- Target comparison bar (if profile target exists) -->
+        <div class="calorie-target-progress-wrapper" id="calorieTargetWrapper" style="display: none;">
+          <div class="calorie-target-info">
+            <span id="targetComparisonText">0 / 0 kcal (0%)</span>
+            <span id="targetRemainingText">Remaining: 0 kcal</span>
+          </div>
+          <div class="target-progress-track">
+            <div class="target-progress-bar" id="targetProgressBar" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="nutrition-card-subtext" style="margin-top: 0.5rem;">
+          <span>Energy intake for selected day</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Protein -->
+      <div class="nutrition-card">
+        <div class="nutrition-card-header">
+          <span class="nutrition-card-label">Protein Today</span>
+          <div class="nutrition-icon-badge badge-blue">🥩</div>
+        </div>
+        <div class="nutrition-card-value" id="proteinTodayVal">0 g</div>
+        <div class="nutrition-card-subtext">Muscle repair & growth</div>
+      </div>
+
+      <!-- Card 3: Carbs -->
+      <div class="nutrition-card">
+        <div class="nutrition-card-header">
+          <span class="nutrition-card-label">Carbohydrates</span>
+          <div class="nutrition-icon-badge badge-amber">🌾</div>
+        </div>
+        <div class="nutrition-card-value" id="carbsTodayVal">0 g</div>
+        <div class="nutrition-card-subtext">Primary energy source</div>
+      </div>
+
+      <!-- Card 4: Fat -->
+      <div class="nutrition-card">
+        <div class="nutrition-card-header">
+          <span class="nutrition-card-label">Healthy Fats</span>
+          <div class="nutrition-icon-badge badge-rose">🥑</div>
+        </div>
+        <div class="nutrition-card-value" id="fatTodayVal">0 g</div>
+        <div class="nutrition-card-subtext">Hormonal & cellular health</div>
+      </div>
+
+      <!-- Card 5: Fiber -->
+      <div class="nutrition-card">
+        <div class="nutrition-card-header">
+          <span class="nutrition-card-label">Dietary Fiber</span>
+          <div class="nutrition-icon-badge badge-emerald">🥦</div>
+        </div>
+        <div class="nutrition-card-value" id="fiberTodayVal">0 g</div>
+        <div class="nutrition-card-subtext">Digestive wellness</div>
+      </div>
+    </section>
+
+    <!-- Controls & Filter Bar -->
+    <section class="nutrition-controls-bar">
+      <div class="nutrition-filter-tabs">
+        <button class="filter-pill active" data-filter="all">All Meals</button>
+        <button class="filter-pill" data-filter="breakfast">Breakfast</button>
+        <button class="filter-pill" data-filter="lunch">Lunch</button>
+        <button class="filter-pill" data-filter="dinner">Dinner</button>
+        <button class="filter-pill" data-filter="snack">Snacks</button>
+      </div>
+
+      <div>
+        <button id="openLogMealBtn" class="btn btn-primary btn-sm">
+          <span>+ Log Meal</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Daily Meals Container -->
+    <section class="meals-section" id="mealsContainer" aria-label="Daily Meals List">
+      <!-- Dynamically populated by nutritionView.js -->
+    </section>
+  </main>
+
+  <!-- ============================================================
+       MODAL: LOG NEW MEAL
+       ============================================================ -->
+  <div class="modal-overlay" id="logMealModal" role="dialog" aria-modal="true" aria-labelledby="logMealTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="logMealTitle">Log a Meal</h3>
+        <button class="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="logMealForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="mealTypeInput">Meal Type *</label>
+            <select id="mealTypeInput" class="form-select" required>
+              <option value="breakfast">Breakfast</option>
+              <option value="lunch">Lunch</option>
+              <option value="dinner">Dinner</option>
+              <option value="snack">Snack</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="mealConsumedAtInput">Date & Time *</label>
+            <input type="datetime-local" id="mealConsumedAtInput" class="form-input" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="mealNotesInput">Notes / Description</label>
+          <input type="text" id="mealNotesInput" class="form-input" placeholder="e.g. Post-workout breakfast or study snack" maxlength="255">
+        </div>
+
+        <!-- Food Item Builder -->
+        <div class="builder-box">
+          <span class="builder-title">Add Food Items to This Meal</span>
+
+          <div class="form-group">
+            <label class="form-label" for="builderFoodSelect">Select Food *</label>
+            <select id="builderFoodSelect" class="form-select">
+              <option value="">Select a food to add...</option>
+            </select>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="builderFoodQty">Consumed Portion Quantity *</label>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <input type="number" step="0.1" min="0.1" id="builderFoodQty" class="form-input" placeholder="e.g. 150">
+                <span id="builderUnitDisplay" style="color:var(--text-secondary); font-size:0.9rem; min-width:35px;">g</span>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:flex-end;">
+              <button type="button" id="addFoodToBuilderBtn" class="btn btn-secondary" style="width:100%;">
+                <span>+ Add to Meal</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Calculated live preview box -->
+          <div class="live-preview-box" id="builderLivePreview">
+            <div>Calories: <strong>0 kcal</strong></div>
+            <div>Protein: <strong>0 g</strong></div>
+            <div>Carbs: <strong>0 g</strong></div>
+            <div>Fat: <strong>0 g</strong></div>
+          </div>
+
+          <!-- Builder Items List -->
+          <div>
+            <label class="form-label">Items in this meal:</label>
+            <div class="builder-items-list" id="builderItemsList">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveMealSubmitBtn">Save Meal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: ADD FOOD ITEM TO EXISTING MEAL
+       ============================================================ -->
+  <div class="modal-overlay" id="addItemModal" role="dialog" aria-modal="true" aria-labelledby="addItemTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="addItemTitle">Add Food to Meal</h3>
+        <button class="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="addItemForm">
+        <div class="form-group">
+          <label class="form-label" for="addItemFoodSelect">Select Food *</label>
+          <select id="addItemFoodSelect" class="form-select" required>
+            <option value="">Select a food...</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="addItemQtyInput">Portion Quantity *</label>
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <input type="number" step="0.1" min="0.1" id="addItemQtyInput" class="form-input" placeholder="e.g. 50" required>
+            <span id="addItemUnitDisplay" style="color:var(--text-secondary); font-size:0.9rem; min-width:35px;">g</span>
+          </div>
+        </div>
+
+        <div class="live-preview-box" id="addItemLivePreview">
+          <div>Calories: <strong>0 kcal</strong></div>
+          <div>Protein: <strong>0 g</strong></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: CREATE CUSTOM FOOD
+       ============================================================ -->
+  <div class="modal-overlay" id="customFoodModal" role="dialog" aria-modal="true" aria-labelledby="customFoodTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 class="modal-title" id="customFoodTitle">Create Custom Food Reference</h3>
+        <button class="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="customFoodForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="cfName">Food Name *</label>
+            <input type="text" id="cfName" class="form-input" placeholder="e.g. Protein Smoothie" required maxlength="150">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfBrand">Brand (Optional)</label>
+            <input type="text" id="cfBrand" class="form-input" placeholder="e.g. Homemade or Brand name" maxlength="100">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="cfUnit">Serving Unit *</label>
+            <select id="cfUnit" class="form-select" required>
+              <option value="g">grams (g)</option>
+              <option value="ml">milliliters (ml)</option>
+              <option value="piece">piece</option>
+              <option value="scoop">scoop</option>
+              <option value="cup">cup</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfQuantity">Serving Portion Quantity *</label>
+            <input type="number" step="0.1" min="0.1" id="cfQuantity" class="form-input" value="100" required>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label" for="cfCalories">Calories (kcal) *</label>
+            <input type="number" step="0.1" min="0" id="cfCalories" class="form-input" placeholder="0" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfProtein">Protein (g) *</label>
+            <input type="number" step="0.1" min="0" id="cfProtein" class="form-input" placeholder="0" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfCarbs">Carbohydrates (g) *</label>
+            <input type="number" step="0.1" min="0" id="cfCarbs" class="form-input" placeholder="0" required>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="cfFat">Total Fat (g) *</label>
+            <input type="number" step="0.1" min="0" id="cfFat" class="form-input" placeholder="0" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfFiber">Dietary Fiber (g)</label>
+            <input type="number" step="0.1" min="0" id="cfFiber" class="form-input" placeholder="0" value="0">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Custom Food</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: FOOD CATALOG BROWSER
+       ============================================================ -->
+  <div class="modal-overlay" id="catalogModal" role="dialog" aria-modal="true" aria-labelledby="catalogTitle">
+    <div class="modal-dialog modal-wide">
+      <div class="modal-header">
+        <h3 class="modal-title" id="catalogTitle">Nutritional Food Catalog</h3>
+        <button class="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <input type="text" id="catalogSearchInput" class="form-input" placeholder="Search by food name or brand..." style="flex:1;">
+        <select id="catalogUnitFilter" class="form-select" style="max-width:180px;">
+          <option value="">All Serving Units</option>
+          <option value="g">Grams (g)</option>
+          <option value="ml">Milliliters (ml)</option>
+          <option value="piece">Piece</option>
+          <option value="scoop">Scoop</option>
+          <option value="cup">Cup</option>
+        </select>
+      </div>
+
+      <div id="catalogFoodsList" style="max-height: 50vh; overflow-y: auto;">
+        <!-- Dynamically populated -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL: NUTRITION HISTORY & TRENDS
+       ============================================================ -->
+  <div class="modal-overlay" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="modal-dialog modal-wide">
+      <div class="modal-header">
+        <h3 class="modal-title" id="historyTitle">Nutrition History & Macro Trends</h3>
+        <button class="modal-close-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="nutrition-filter-tabs">
+        <button class="filter-pill history-tab-btn active" data-days="7">Last 7 Days</button>
+        <button class="filter-pill history-tab-btn" data-days="30">Last 30 Days</button>
+      </div>
+
+      <div id="historyContentList" style="max-height: 50vh; overflow-y: auto;">
+        <!-- Dynamically populated -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script type="module" src="js/views/nutritionView.js"></script>
+</body>
+</html>

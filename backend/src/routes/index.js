@@ -12,6 +12,7 @@ const taskRoutes = require('./task.routes');
 const habitRoutes = require('./habit.routes');
 const goalRoutes = require('./goal.routes');
 const fitnessRoutes = require('./fitness.routes');
+const nutritionRoutes = require('./nutrition.routes');
 
 const router = express.Router();
 
@@ -26,6 +27,7 @@ router.use('/tasks', taskRoutes);
 router.use('/habits', habitRoutes);
 router.use('/goals', goalRoutes);
 router.use('/fitness', fitnessRoutes);
+router.use('/nutrition', nutritionRoutes);
 
 
 
