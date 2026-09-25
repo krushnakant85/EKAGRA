@@ -88,6 +88,14 @@
           </svg>
           <span>Weight & Calories</span>
         </a>
+        <a href="analytics.html" class="nav-link-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>Analytics</span>
+        </a>
         <a href="profile.html" class="nav-link-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -239,6 +247,62 @@
             </div>
             <div class="stat-value" id="caloriesVal">0 kcal</div>
             <div class="stat-sub">Dietary calories logged</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Analytics & Performance Overview Section -->
+      <section aria-labelledby="analyticsOverviewHeading" style="margin-top: 2rem;">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h2 id="analyticsOverviewHeading" class="section-title">Analytics & Trends</h2>
+            <span class="text-muted text-sm">7-day performance overview & multi-module momentum</span>
+          </div>
+          <a href="analytics.html" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">
+            <span>Full Analytics & Reports</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </a>
+        </div>
+
+        <div class="summary-grid animate-fade-in" style="margin-top: 1rem;">
+          <!-- 1. This Week Study -->
+          <article class="stat-card" style="border-top: 3px solid #38bdf8;">
+            <div class="stat-header">
+              <span class="stat-label">7-Day Study</span>
+              <span class="stat-icon">📚</span>
+            </div>
+            <div class="stat-value" id="dashWeekStudyVal">-- hrs</div>
+            <div class="stat-sub" id="dashWeekStudySub">Recent study sessions</div>
+          </article>
+
+          <!-- 2. This Week Coding -->
+          <article class="stat-card" style="border-top: 3px solid #818cf8;">
+            <div class="stat-header">
+              <span class="stat-label">7-Day Coding</span>
+              <span class="stat-icon">⚡</span>
+            </div>
+            <div class="stat-value" id="dashWeekCodingVal">-- probs</div>
+            <div class="stat-sub" id="dashWeekCodingSub">Problems & dev time</div>
+          </article>
+
+          <!-- 3. Task & Habit Consistency -->
+          <article class="stat-card" style="border-top: 3px solid #10b981;">
+            <div class="stat-header">
+              <span class="stat-label">Tasks & Habits</span>
+              <span class="stat-icon">📈</span>
+            </div>
+            <div class="stat-value" id="dashWeekProductivityVal">--%</div>
+            <div class="stat-sub" id="dashWeekProductivitySub">Completion consistency</div>
+          </article>
+
+          <!-- 4. Weight & Calorie Trend -->
+          <article class="stat-card" style="border-top: 3px solid #a855f7;">
+            <div class="stat-header">
+              <span class="stat-label">Weight & Calories</span>
+              <span class="stat-icon">⚖️</span>
+            </div>
+            <div class="stat-value" id="dashWeekWeightVal">-- kg</div>
+            <div class="stat-sub" id="dashWeekWeightSub">Scale weight & calories</div>
           </article>
         </div>
       </section>

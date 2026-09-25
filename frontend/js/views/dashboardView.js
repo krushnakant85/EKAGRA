@@ -1,5 +1,6 @@
 import { authService } from '../services/authService.js';
 import { dashboardService } from '../services/dashboardService.js';
+import { analyticsService } from '../services/analyticsService.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Authentication Guard: Redirect to login if unauthenticated
@@ -119,6 +120,9 @@ document.addEventListener('DOMContentLoaded', () => {
       loadingContainer.classList.add('hidden');
       contentContainer.classList.remove('hidden');
 
+      // Asynchronously populate Analytics & Trends preview cards (non-blocking)
+      loadAnalyticsPreview();
+
     } catch (error) {
       console.error('Error loading dashboard summary:', error);
       loadingContainer.classList.add('hidden');
@@ -129,6 +133,50 @@ document.addEventListener('DOMContentLoaded', () => {
           ? error.message
           : 'Unable to load today\'s summary. Please verify that the backend server is running.';
       }
+    }
+  }
+
+  /**
+   * Fetch and display compact 7-day Analytics overview cards
+   */
+  async function loadAnalyticsPreview() {
+    try {
+      const data = await analyticsService.getSummary({ period: 'last_7_days' });
+      if (!data) return;
+
+      const studyVal = document.getElementById('dashWeekStudyVal');
+      const studySub = document.getElementById('dashWeekStudySub');
+      if (studyVal && data.learning) {
+        studyVal.textContent = `${data.learning.study_hours} hrs`;
+        if (studySub) studySub.textContent = `${data.learning.sessions} sessions this week`;
+      }
+
+      const codingVal = document.getElementById('dashWeekCodingVal');
+      const codingSub = document.getElementById('dashWeekCodingSub');
+      if (codingVal && data.coding) {
+        codingVal.textContent = `${data.coding.problems_solved} probs`;
+        if (codingSub) codingSub.textContent = `${data.coding.coding_hours} hrs across ${data.coding.days_active} days`;
+      }
+
+      const prodVal = document.getElementById('dashWeekProductivityVal');
+      const prodSub = document.getElementById('dashWeekProductivitySub');
+      if (prodVal && data.tasks && data.habits) {
+        prodVal.textContent = `${data.tasks.completion_rate}%`;
+        if (prodSub) prodSub.textContent = `${data.tasks.completed} tasks • ${data.habits.completed} habits`;
+      }
+
+      const weightVal = document.getElementById('dashWeekWeightVal');
+      const weightSub = document.getElementById('dashWeekWeightSub');
+      if (weightVal && data.weight && data.nutrition) {
+        weightVal.textContent = data.weight.ending_weight_kg ? `${data.weight.ending_weight_kg} kg` : `${Math.round(data.nutrition.calories_consumed || 0)} kcal`;
+        if (weightSub) {
+          weightSub.textContent = data.weight.change_kg !== null
+            ? `${data.weight.change_kg > 0 ? '+' : ''}${data.weight.change_kg} kg • ${Math.round(data.nutrition.calories_consumed || 0)} kcal`
+            : `${Math.round(data.nutrition.calories_consumed || 0)} kcal logged`;
+        }
+      }
+    } catch (err) {
+      console.warn('Could not load analytics preview:', err);
     }
   }
 
