@@ -379,7 +379,7 @@ async function runNutritionTestSuite() {
     // Test 23: Create meal with nested items in a single request
     const nestedMealPayload = {
       meal_type: 'lunch',
-      consumed_at: `${todayStr} 12:45:00`,
+      consumed_at: `${todayStr} 07:00:00`,
       notes: 'Quick lunch session',
       items: [
         { food_id: seededFood.id, quantity: 150 },

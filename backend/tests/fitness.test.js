@@ -179,7 +179,7 @@ async function runFitnessTestSuite() {
       title: '   ',
       workout_type: 'strength',
       duration_minutes: 45,
-      performed_at: `${todayStr} 10:00:00`
+      performed_at: `${todayStr} 06:00:00`
     }, token1);
     recordResult(3, 'Empty workout title rejected with 400', emptyTitleRes.statusCode === 400, emptyTitleRes.statusCode);
 
@@ -188,7 +188,7 @@ async function runFitnessTestSuite() {
       title: 'Zumba Class',
       workout_type: 'zumba_invalid',
       duration_minutes: 45,
-      performed_at: `${todayStr} 10:00:00`
+      performed_at: `${todayStr} 06:00:00`
     }, token1);
     recordResult(4, 'Invalid workout_type rejected with 400', invalidTypeRes.statusCode === 400, invalidTypeRes.statusCode);
 
@@ -197,7 +197,7 @@ async function runFitnessTestSuite() {
       title: 'Negative Duration Run',
       workout_type: 'cardio',
       duration_minutes: -30,
-      performed_at: `${todayStr} 10:00:00`
+      performed_at: `${todayStr} 06:00:00`
     }, token1);
     recordResult(5, 'Negative duration rejected with 400', negDurRes.statusCode === 400, negDurRes.statusCode);
 
@@ -268,7 +268,7 @@ async function runFitnessTestSuite() {
       title: 'Chest Day Hypertrophy',
       workout_type: 'strength',
       duration_minutes: 65,
-      performed_at: `${todayStr} 11:00:00`,
+      performed_at: `${todayStr} 06:00:00`,
       exercises: [
         {
           exercise_id: benchPressId,
@@ -298,7 +298,7 @@ async function runFitnessTestSuite() {
       title: 'Phantom Exercise Workout',
       workout_type: 'strength',
       duration_minutes: 40,
-      performed_at: `${todayStr} 12:00:00`,
+      performed_at: `${todayStr} 06:00:00`,
       exercises: [
         {
           exercise_id: 999999,
@@ -313,7 +313,7 @@ async function runFitnessTestSuite() {
       title: 'Negative Reps Workout',
       workout_type: 'strength',
       duration_minutes: 40,
-      performed_at: `${todayStr} 12:00:00`,
+      performed_at: `${todayStr} 06:00:00`,
       exercises: [
         {
           exercise_id: benchPressId,
@@ -328,7 +328,7 @@ async function runFitnessTestSuite() {
       title: 'Negative Weight Workout',
       workout_type: 'strength',
       duration_minutes: 40,
-      performed_at: `${todayStr} 12:00:00`,
+      performed_at: `${todayStr} 06:00:00`,
       exercises: [
         {
           exercise_id: benchPressId,
@@ -343,7 +343,7 @@ async function runFitnessTestSuite() {
       title: 'Bad RPE Workout',
       workout_type: 'strength',
       duration_minutes: 40,
-      performed_at: `${todayStr} 12:00:00`,
+      performed_at: `${todayStr} 06:00:00`,
       exercises: [
         {
           exercise_id: benchPressId,

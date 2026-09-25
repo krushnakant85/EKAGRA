@@ -13,6 +13,8 @@ const habitRoutes = require('./habit.routes');
 const goalRoutes = require('./goal.routes');
 const fitnessRoutes = require('./fitness.routes');
 const nutritionRoutes = require('./nutrition.routes');
+const weightRoutes = require('./weight.routes');
+const weightCaloriesRoutes = require('./weightCalories.routes');
 
 const router = express.Router();
 
@@ -28,6 +30,8 @@ router.use('/habits', habitRoutes);
 router.use('/goals', goalRoutes);
 router.use('/fitness', fitnessRoutes);
 router.use('/nutrition', nutritionRoutes);
+router.use('/weight', weightRoutes);
+router.use('/weight-calories', weightCaloriesRoutes);
 
 
 

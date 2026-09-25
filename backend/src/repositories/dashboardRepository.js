@@ -9,7 +9,7 @@ const pool = require('../config/database');
 const getDashboardSummaryData = async (userId, targetDate) => {
   // 1. Fetch user basic info
   const userQuery = `
-    SELECT id, full_name, email 
+    SELECT id, full_name, email, target_calories_daily 
     FROM users 
     WHERE id = ? 
     LIMIT 1;
@@ -75,6 +75,15 @@ const getDashboardSummaryData = async (userId, targetDate) => {
     WHERE user_id = ? AND DATE(consumed_at) = ?;
   `;
 
+  // 9. Current weight from latest daily metrics
+  const weightQuery = `
+    SELECT weight_kg
+    FROM daily_metrics
+    WHERE user_id = ? AND weight_kg IS NOT NULL
+    ORDER BY metric_date DESC, id DESC
+    LIMIT 1;
+  `;
+
   // Execute queries concurrently using connection pool
   const [
     [userRows],
@@ -84,7 +93,8 @@ const getDashboardSummaryData = async (userId, targetDate) => {
     [habitRows],
     [workoutRows],
     [stepRows],
-    [mealRows]
+    [mealRows],
+    [weightRows]
   ] = await Promise.all([
     pool.query(userQuery, [userId]),
     pool.query(studyQuery, [userId, targetDate]),
@@ -93,7 +103,8 @@ const getDashboardSummaryData = async (userId, targetDate) => {
     pool.query(habitsQuery, [userId, targetDate]),
     pool.query(workoutsQuery, [userId, targetDate]),
     pool.query(stepsQuery, [userId, targetDate]),
-    pool.query(mealsQuery, [userId, targetDate])
+    pool.query(mealsQuery, [userId, targetDate]),
+    pool.query(weightQuery, [userId])
   ]);
 
   return {
@@ -105,7 +116,8 @@ const getDashboardSummaryData = async (userId, targetDate) => {
     completedHabits: Number(habitRows[0]?.completed_habits || 0),
     workouts: Number(workoutRows[0]?.total_workouts || 0),
     steps: Number(stepRows[0]?.steps || 0),
-    caloriesConsumed: Number(mealRows[0]?.total_calories || 0)
+    caloriesConsumed: Number(mealRows[0]?.total_calories || 0),
+    currentWeight: weightRows.length > 0 && weightRows[0].weight_kg !== null ? Number(weightRows[0].weight_kg) : null
   };
 };
 

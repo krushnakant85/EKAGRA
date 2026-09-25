@@ -53,7 +53,9 @@ const getDashboardSummary = async (userId) => {
       completed_habits: data.completedHabits,
       workouts: data.workouts,
       steps: data.steps,
-      calories_consumed: Math.round(data.caloriesConsumed)
+      calories_consumed: Math.round(data.caloriesConsumed),
+      current_weight: data.currentWeight,
+      calorie_target: data.user.target_calories_daily !== null ? Number(data.user.target_calories_daily) : null
     }
   };
 };
