@@ -82,17 +82,10 @@ router.get('/test/database', async (req, res) => {
       message: 'Unexpected response from database query'
     });
   } catch (error) {
+    console.error('Database connection test failed:', error.message);
     return res.status(HTTP_STATUS.SERVICE_UNAVAILABLE).json({
       success: false,
-      message: 'Database connection failed',
-      error: error.message,
-      configuredTarget: {
-        host: db.host,
-        port: db.port,
-        database: db.database,
-        user: db.user
-      },
-      hint: 'Please ensure MySQL service is running and configure DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, and DB_NAME in backend/.env if needed.'
+      message: 'Database connection failed'
     });
   }
 });

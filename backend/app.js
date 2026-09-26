@@ -2,11 +2,29 @@ const express = require('express');
 const cors = require('cors');
 const apiRoutes = require('./src/routes');
 const { HTTP_STATUS } = require('./src/config/constants');
+const { cors: corsConfig, nodeEnv } = require('./src/config/environment');
 
 const app = express();
 
+// Configurable, Restrictive CORS middleware
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow requests with no origin (server-to-server, curl, development tools)
+    if (!origin) {
+      return callback(null, true);
+    }
+    const normalizedOrigin = origin.replace(/\/+$/, '');
+    if (corsConfig.allowedOrigins && corsConfig.allowedOrigins.includes(normalizedOrigin)) {
+      return callback(null, true);
+    }
+    const corsError = new Error('CORS origin not allowed');
+    corsError.status = HTTP_STATUS.FORBIDDEN;
+    return callback(corsError);
+  }
+};
+
 // Middlewares
-app.use(cors());
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -29,13 +47,25 @@ app.use((req, res, next) => {
   });
 });
 
-// Global Error Handler
+// Global Error Handler - Environment-aware sanitization
 app.use((err, req, res, next) => {
-  console.error('Unhandled Server Error:', err);
-  const status = err.status || HTTP_STATUS.INTERNAL_SERVER_ERROR;
+  const status = err.status || err.statusCode || HTTP_STATUS.INTERNAL_SERVER_ERROR;
+  const isProduction = (process.env.NODE_ENV || nodeEnv) === 'production';
+
+  if (status >= 500) {
+    console.error('Unhandled Server Error:', err);
+  } else {
+    console.warn(`Client Error (${status}):`, err.message);
+  }
+
+  const message =
+    isProduction && status === HTTP_STATUS.INTERNAL_SERVER_ERROR
+      ? 'Internal Server Error'
+      : err.message || 'Internal Server Error';
+
   return res.status(status).json({
     success: false,
-    message: err.message || 'Internal Server Error'
+    message
   });
 });
 
