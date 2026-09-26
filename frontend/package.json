@@ -1,0 +1,12 @@
+{
+  "name": "student-life-os-frontend",
+  "version": "1.0.0",
+  "description": "Frontend development server for Student Life OS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test.js"
+  },
+  "license": "ISC"
+}

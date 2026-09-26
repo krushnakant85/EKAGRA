@@ -1,9 +1,19 @@
 const path = require('path');
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
+const nodeEnv = process.env.NODE_ENV || 'development';
+const DEV_DEFAULT_JWT_SECRET = 'student_life_os_dev_secret_key_change_in_production';
+
+// Production safety check: Require secure JWT secret in production mode
+if (nodeEnv === 'production') {
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET.trim() === '' || process.env.JWT_SECRET === DEV_DEFAULT_JWT_SECRET) {
+    throw new Error('FATAL SECURITY ERROR: A secure JWT_SECRET environment variable must be configured in production mode.');
+  }
+}
+
 module.exports = {
   port: parseInt(process.env.PORT || '5001', 10),
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   cors: {
     allowedOrigins: process.env.ALLOWED_ORIGINS
       ? process.env.ALLOWED_ORIGINS.split(',').map((origin) => origin.trim().replace(/\/+$/, '')).filter(Boolean)
@@ -22,7 +32,7 @@ module.exports = {
     keepAliveInitialDelay: 0
   },
   jwt: {
-    secret: process.env.JWT_SECRET || 'student_life_os_dev_secret_key_change_in_production',
+    secret: process.env.JWT_SECRET || DEV_DEFAULT_JWT_SECRET,
     expiresIn: process.env.JWT_EXPIRES_IN || '7d'
   },
   javaEngine: {

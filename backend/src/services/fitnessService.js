@@ -1,6 +1,7 @@
 const fitnessRepository = require('../repositories/fitnessRepository');
 const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
+const { validateId } = require('../utils/validation.util');
 
 const VALID_WORKOUT_TYPES = ['strength', 'cardio', 'calisthenics', 'sports'];
 
@@ -258,7 +259,8 @@ class FitnessService {
    * Get single workout details by ID with strict ownership check
    */
   async getWorkoutById(id, userId) {
-    const raw = await fitnessRepository.findRawWorkoutById(id);
+    const workoutId = validateId(id, 'workout ID');
+    const raw = await fitnessRepository.findRawWorkoutById(workoutId);
     if (!raw) {
       const error = new Error('Workout not found');
       error.statusCode = HTTP_STATUS.NOT_FOUND;
@@ -271,14 +273,15 @@ class FitnessService {
       throw error;
     }
 
-    return fitnessRepository.getWorkoutDetail(id, userId);
+    return fitnessRepository.getWorkoutDetail(workoutId, userId);
   }
 
   /**
    * Update workout details and sets
    */
   async updateWorkout(id, userId, updates) {
-    const raw = await fitnessRepository.findRawWorkoutById(id);
+    const workoutId = validateId(id, 'workout ID');
+    const raw = await fitnessRepository.findRawWorkoutById(workoutId);
     if (!raw) {
       const error = new Error('Workout not found');
       error.statusCode = HTTP_STATUS.NOT_FOUND;
@@ -469,7 +472,8 @@ class FitnessService {
    * Delete workout with strict ownership verification
    */
   async deleteWorkout(id, userId) {
-    const raw = await fitnessRepository.findRawWorkoutById(id);
+    const workoutId = validateId(id, 'workout ID');
+    const raw = await fitnessRepository.findRawWorkoutById(workoutId);
     if (!raw) {
       const error = new Error('Workout not found');
       error.statusCode = HTTP_STATUS.NOT_FOUND;
@@ -482,9 +486,9 @@ class FitnessService {
       throw error;
     }
 
-    const deleted = await fitnessRepository.deleteWorkout(id, userId);
+    const deleted = await fitnessRepository.deleteWorkout(workoutId, userId);
     if (deleted) {
-      await timelineService.deleteTimelineByReference(userId, 'workout', id);
+      await timelineService.deleteTimelineByReference(userId, 'workout', workoutId);
     }
     return deleted;
   }
@@ -505,7 +509,8 @@ class FitnessService {
   }
 
   async getExerciseById(id, userId = null) {
-    const exercise = await fitnessRepository.findExerciseById(id, userId);
+    const exerciseId = validateId(id, 'exercise ID');
+    const exercise = await fitnessRepository.findExerciseById(exerciseId, userId);
     if (!exercise) {
       const error = new Error('Exercise not found');
       error.statusCode = HTTP_STATUS.NOT_FOUND;
@@ -554,7 +559,8 @@ class FitnessService {
   }
 
   async getExerciseProgression(userId, exerciseId, query = {}) {
-    const exercise = await fitnessRepository.findExerciseById(exerciseId, userId);
+    const validExerciseId = validateId(exerciseId, 'exercise ID');
+    const exercise = await fitnessRepository.findExerciseById(validExerciseId, userId);
     if (!exercise) {
       const error = new Error('Exercise not found');
       error.statusCode = HTTP_STATUS.NOT_FOUND;

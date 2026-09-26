@@ -109,3 +109,31 @@ Automated test suite located at `backend/tests/aiAssistant.test.js`:
 - Operates deterministically without live API charges or keys.
 - Run via: `node .\backend\tests\aiAssistant.test.js`
 
+## Development Setup & Server Commands
+
+### 1. Backend API Server (Port 5001)
+- **URL**: `http://localhost:5001`
+- **Start Command**:
+  ```bash
+  cd backend
+  npm run dev
+  ```
+
+### 2. Frontend Development Server (Port 3000)
+- **URL**: `http://localhost:3000`
+- **Features**: Native Node.js server with clean URL routing (`/login`, `/profile`, `/learning`, `/coding`, `/tasks-habits`, `/goals`, `/fitness`, `/nutrition`, `/weight-calories`, `/analytics`, `/timeline`, `/ai-assistant`) and direct `.html` support.
+- **Start Command**:
+  ```bash
+  cd frontend
+  npm run dev
+  ```
+
+### 3. Java SE Calculation Engine (Port 8081)
+- **URL**: `http://localhost:8081`
+- **Start Command**:
+  ```bash
+  cd java-engine
+  java -cp bin com.studentlifeos.engine.EngineServer
+  ```
+
+

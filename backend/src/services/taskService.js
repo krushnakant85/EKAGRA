@@ -1,6 +1,7 @@
 const taskRepository = require('../repositories/taskRepository');
 const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
+const { validateId } = require('../utils/validation.util');
 
 const VALID_PRIORITIES = ['low', 'medium', 'high'];
 const VALID_CATEGORIES = ['academic', 'coding', 'fitness', 'personal', 'admin'];
@@ -145,7 +146,8 @@ class TaskService {
    * @returns {Promise<object>}
    */
   async getTaskById(id, userId) {
-    const rawTask = await taskRepository.findRawById(id);
+    const taskId = validateId(id, 'task ID');
+    const rawTask = await taskRepository.findRawById(taskId);
     if (!rawTask) {
       const error = new Error('Task not found');
       error.statusCode = HTTP_STATUS.NOT_FOUND;

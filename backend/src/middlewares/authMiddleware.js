@@ -9,7 +9,7 @@ const authMiddleware = (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (!authHeader || typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
       return sendError(
         res,
         'Authentication required. Please provide a valid Bearer token.',
@@ -17,7 +17,7 @@ const authMiddleware = (req, res, next) => {
       );
     }
 
-    const token = authHeader.split(' ')[1];
+    const token = authHeader.slice(7).trim();
 
     if (!token) {
       return sendError(
@@ -29,7 +29,14 @@ const authMiddleware = (req, res, next) => {
 
     const decoded = verifyToken(token);
 
-    if (!decoded || !decoded.userId) {
+    if (
+      !decoded ||
+      typeof decoded !== 'object' ||
+      decoded.userId === undefined ||
+      decoded.userId === null ||
+      !Number.isInteger(Number(decoded.userId)) ||
+      Number(decoded.userId) <= 0
+    ) {
       return sendError(
         res,
         'Invalid authentication token payload',
@@ -39,7 +46,7 @@ const authMiddleware = (req, res, next) => {
 
     // Attach authenticated user information to request
     req.user = {
-      id: decoded.userId
+      id: Number(decoded.userId)
     };
 
     next();

@@ -3,6 +3,7 @@ const nutritionRepo = require('../repositories/nutritionRepository');
 const nutritionCalc = require('./nutritionCalculator.service');
 const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
+const { isValidIntegerId } = require('../utils/validation.util');
 
 const VALID_MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack'];
 const VALID_SERVING_UNITS = ['g', 'ml', 'piece', 'scoop', 'cup'];
@@ -98,10 +99,10 @@ class NutritionService {
    * Fetch single food by ID
    */
   async getFoodById(foodId, userId) {
-    const id = Number(foodId);
-    if (isNaN(id) || id <= 0) {
+    if (!isValidIntegerId(foodId)) {
       this._throwError('Invalid food ID');
     }
+    const id = Number(foodId);
 
     const food = await nutritionRepo.getFoodById(id, userId);
     if (!food) {
@@ -320,10 +321,10 @@ class NutritionService {
    * Get meal details by ID (with items)
    */
   async getMealById(mealId, userId) {
-    const id = Number(mealId);
-    if (isNaN(id) || id <= 0) {
+    if (!isValidIntegerId(mealId)) {
       this._throwError('Invalid meal ID');
     }
+    const id = Number(mealId);
 
     const meal = await nutritionRepo.getMealWithItems(id);
     if (!meal) {
@@ -449,10 +450,10 @@ class NutritionService {
    */
   async updateMealItem(mealId, itemId, userId, updateData) {
     const meal = await this.getMealById(mealId, userId);
-    const itId = Number(itemId);
-    if (isNaN(itId) || itId <= 0) {
+    if (!isValidIntegerId(itemId)) {
       this._throwError('Invalid item ID');
     }
+    const itId = Number(itemId);
 
     const existingItem = await nutritionRepo.getMealItemById(itId);
     if (!existingItem || existingItem.meal_id !== meal.id) {
@@ -519,10 +520,10 @@ class NutritionService {
    */
   async deleteMealItem(mealId, itemId, userId) {
     const meal = await this.getMealById(mealId, userId);
-    const itId = Number(itemId);
-    if (isNaN(itId) || itId <= 0) {
+    if (!isValidIntegerId(itemId)) {
       this._throwError('Invalid item ID');
     }
+    const itId = Number(itemId);
 
     const existingItem = await nutritionRepo.getMealItemById(itId);
     if (!existingItem || existingItem.meal_id !== meal.id) {

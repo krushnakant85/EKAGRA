@@ -5,6 +5,7 @@ const FallbackProvider = require('./ai/fallbackProvider');
 const GeminiProvider = require('./ai/geminiProvider');
 const { ai: aiConfig } = require('../config/environment');
 const { HTTP_STATUS } = require('../config/constants');
+const { isValidIntegerId } = require('../utils/validation.util');
 
 /**
  * AI Service Facade & Orchestrator
@@ -77,10 +78,10 @@ class AIService {
     let isNewConversation = false;
 
     if (conversation_id !== undefined && conversation_id !== null && String(conversation_id).trim() !== '') {
-      const convId = Number(conversation_id);
-      if (isNaN(convId) || convId <= 0) {
+      if (!isValidIntegerId(conversation_id)) {
         this._throwError('Invalid conversation_id', HTTP_STATUS.BAD_REQUEST);
       }
+      const convId = Number(conversation_id);
 
       conversation = await aiRepo.findConversationById(convId);
       if (!conversation) {
@@ -168,10 +169,10 @@ class AIService {
    * Get single conversation with message history
    */
   async getConversation(userId, conversationId) {
-    const convId = Number(conversationId);
-    if (isNaN(convId) || convId <= 0) {
+    if (!isValidIntegerId(conversationId)) {
       this._throwError('Invalid conversation ID', HTTP_STATUS.BAD_REQUEST);
     }
+    const convId = Number(conversationId);
 
     const conv = await aiRepo.findConversationById(convId);
     if (!conv) {
@@ -193,10 +194,10 @@ class AIService {
    * Delete a conversation
    */
   async deleteConversation(userId, conversationId) {
-    const convId = Number(conversationId);
-    if (isNaN(convId) || convId <= 0) {
+    if (!isValidIntegerId(conversationId)) {
       this._throwError('Invalid conversation ID', HTTP_STATUS.BAD_REQUEST);
     }
+    const convId = Number(conversationId);
 
     const conv = await aiRepo.findConversationById(convId);
     if (!conv) {

@@ -92,6 +92,14 @@ class AnalyticsService {
         error.statusCode = HTTP_STATUS.BAD_REQUEST;
         throw error;
       }
+      const sDate = new Date(s + 'T00:00:00');
+      const eDate = new Date(e + 'T00:00:00');
+      const diffDays = Math.round((eDate - sDate) / (1000 * 60 * 60 * 24));
+      if (diffDays > 366) {
+        const error = new Error('Custom date range cannot exceed 366 days');
+        error.statusCode = HTTP_STATUS.BAD_REQUEST;
+        throw error;
+      }
       return {
         start_date: s,
         end_date: e,

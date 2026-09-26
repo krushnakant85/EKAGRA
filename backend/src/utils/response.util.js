@@ -1,4 +1,5 @@
 const { HTTP_STATUS } = require('../config/constants');
+const { nodeEnv } = require('../config/environment');
 
 /**
  * Send a standardized success JSON response
@@ -23,13 +24,25 @@ const sendSuccess = (res, data = null, message = 'Success', statusCode = HTTP_ST
  * @param {any} error - Optional detailed error or validation errors
  */
 const sendError = (res, message = 'An error occurred', statusCode = HTTP_STATUS.INTERNAL_SERVER_ERROR, error = null) => {
+  const isProduction = (process.env.NODE_ENV || nodeEnv) === 'production';
+
+  let safeMessage = message;
+  if (isProduction && statusCode >= HTTP_STATUS.INTERNAL_SERVER_ERROR) {
+    safeMessage = 'Internal Server Error';
+  }
+
   const response = {
     success: false,
-    message
+    message: safeMessage
   };
 
+  // Only expose error details in non-production or for safe client-side validation errors
   if (error !== null) {
-    response.error = error;
+    if (!isProduction) {
+      response.error = error;
+    } else if (statusCode < HTTP_STATUS.INTERNAL_SERVER_ERROR && typeof error === 'object' && !error.stack && !error.sql) {
+      response.error = error;
+    }
   }
 
   return res.status(statusCode).json(response);

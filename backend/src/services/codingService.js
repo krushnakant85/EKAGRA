@@ -1,6 +1,7 @@
 const codingRepository = require('../repositories/codingRepository');
 const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
+const { isValidIntegerId } = require('../utils/validation.util');
 
 /**
  * Validate YYYY-MM-DD date string
@@ -171,12 +172,12 @@ class CodingService {
    * Get single coding log by ID
    */
   async getLogById(id, userId) {
-    const logId = Number(id);
-    if (!logId || isNaN(logId) || logId <= 0) {
+    if (!isValidIntegerId(id)) {
       const error = new Error('Invalid coding log ID');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
+    const logId = Number(id);
 
     const log = await codingRepository.getLogByIdAndUserId(logId, userId);
     if (!log) {
@@ -198,12 +199,12 @@ class CodingService {
    * Update an existing coding log
    */
   async updateLog(id, userId, input) {
-    const logId = Number(id);
-    if (!logId || isNaN(logId) || logId <= 0) {
+    if (!isValidIntegerId(id)) {
       const error = new Error('Invalid coding log ID');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
+    const logId = Number(id);
 
     if (!input || typeof input !== 'object') {
       const error = new Error('Invalid request payload');
@@ -338,12 +339,12 @@ class CodingService {
    * Delete a coding log
    */
   async deleteLog(id, userId) {
-    const logId = Number(id);
-    if (!logId || isNaN(logId) || logId <= 0) {
+    if (!isValidIntegerId(id)) {
       const error = new Error('Invalid coding log ID');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
+    const logId = Number(id);
 
     const existing = await codingRepository.getLogByIdAndUserId(logId, userId);
     if (!existing) {

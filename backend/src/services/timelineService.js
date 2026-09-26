@@ -1,5 +1,6 @@
 const timelineRepo = require('../repositories/timelineRepository');
 const { HTTP_STATUS } = require('../config/constants');
+const { isValidIntegerId } = require('../utils/validation.util');
 
 const VALID_ACTIVITY_TYPES = [
   'study',
@@ -142,10 +143,10 @@ class TimelineService {
    * Get single timeline event by ID with ownership check
    */
   async getTimelineEvent(id, userId) {
-    const eventId = Number(id);
-    if (isNaN(eventId) || eventId <= 0) {
+    if (!isValidIntegerId(id)) {
       this._throwError('Invalid timeline event ID', HTTP_STATUS.BAD_REQUEST);
     }
+    const eventId = Number(id);
 
     const event = await timelineRepo.findEventById(eventId, userId);
     if (!event) {
@@ -160,10 +161,10 @@ class TimelineService {
    * CRITICAL: Deleting timeline event does NOT delete source activity!
    */
   async deleteTimelineEvent(id, userId) {
-    const eventId = Number(id);
-    if (isNaN(eventId) || eventId <= 0) {
+    if (!isValidIntegerId(id)) {
       this._throwError('Invalid timeline event ID', HTTP_STATUS.BAD_REQUEST);
     }
+    const eventId = Number(id);
 
     const event = await timelineRepo.findEventById(eventId, userId);
     if (!event) {

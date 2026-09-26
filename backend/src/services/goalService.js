@@ -2,6 +2,7 @@ const goalRepository = require('../repositories/goalRepository');
 const goalProgressService = require('./goalProgressService');
 const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
+const { validateId } = require('../utils/validation.util');
 
 const VALID_CATEGORIES = ['academic', 'coding', 'fitness', 'nutrition', 'habit', 'general'];
 const VALID_TRACKING_TYPES = ['automatic', 'manual'];
@@ -255,7 +256,8 @@ class GoalService {
    * @returns {Promise<object>}
    */
   async getGoalById(id, userId) {
-    const rawGoal = await goalRepository.findRawById(id);
+    const goalId = validateId(id, 'goal ID');
+    const rawGoal = await goalRepository.findRawById(goalId);
     if (!rawGoal) {
       const error = new Error('Goal not found');
       error.statusCode = HTTP_STATUS.NOT_FOUND;

@@ -60,12 +60,29 @@ const getLatestWeightByUserId = async (userId) => {
  * @returns {Promise<boolean>}
  */
 const updateProfile = async (userId, fieldsToUpdate) => {
+  const ALLOWED_COLUMNS = [
+    'full_name',
+    'age',
+    'gender',
+    'height_cm',
+    'target_weight_kg',
+    'activity_level',
+    'university',
+    'major',
+    'current_semester',
+    'target_study_hours_daily',
+    'target_steps_daily',
+    'target_calories_daily',
+    'target_water_ml_daily'
+  ];
   const setClauses = [];
   const values = [];
 
   for (const [column, value] of Object.entries(fieldsToUpdate)) {
-    setClauses.push(`${column} = ?`);
-    values.push(value);
+    if (ALLOWED_COLUMNS.includes(column)) {
+      setClauses.push(`${column} = ?`);
+      values.push(value);
+    }
   }
 
   if (setClauses.length === 0) {

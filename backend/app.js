@@ -6,6 +6,18 @@ const { cors: corsConfig, nodeEnv } = require('./src/config/environment');
 
 const app = express();
 
+// Security: Disable Express fingerprinting
+app.disable('x-powered-by');
+
+// Security: Standard lightweight HTTP security headers (no external dependency)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  next();
+});
+
 // Configurable, Restrictive CORS middleware
 const corsOptions = {
   origin: (origin, callback) => {
@@ -23,10 +35,10 @@ const corsOptions = {
   }
 };
 
-// Middlewares
+// Middlewares with conservative request body size limits
 app.use(cors(corsOptions));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 // Mount API router
 app.use('/api', apiRoutes);
@@ -58,10 +70,15 @@ app.use((err, req, res, next) => {
     console.warn(`Client Error (${status}):`, err.message);
   }
 
-  const message =
-    isProduction && status === HTTP_STATUS.INTERNAL_SERVER_ERROR
-      ? 'Internal Server Error'
-      : err.message || 'Internal Server Error';
+  // Handle entity too large (status 413)
+  let message;
+  if (status === 413 || err.type === 'entity.too.large') {
+    message = 'Request payload too large';
+  } else if (isProduction && status === HTTP_STATUS.INTERNAL_SERVER_ERROR) {
+    message = 'Internal Server Error';
+  } else {
+    message = err.message || 'Internal Server Error';
+  }
 
   return res.status(status).json({
     success: false,

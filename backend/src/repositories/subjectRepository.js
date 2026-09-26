@@ -117,12 +117,15 @@ const getSubjectById = async (id) => {
  * @returns {Promise<object|null>} Updated subject
  */
 const updateSubject = async (id, userId, fieldsToUpdate) => {
+  const ALLOWED_COLUMNS = ['name', 'code', 'color_hex', 'target_hours_per_week'];
   const setClauses = [];
   const values = [];
 
   for (const [column, value] of Object.entries(fieldsToUpdate)) {
-    setClauses.push(`${column} = ?`);
-    values.push(value);
+    if (ALLOWED_COLUMNS.includes(column)) {
+      setClauses.push(`${column} = ?`);
+      values.push(value);
+    }
   }
 
   if (setClauses.length === 0) {

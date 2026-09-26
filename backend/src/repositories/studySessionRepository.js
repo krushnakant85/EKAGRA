@@ -450,12 +450,27 @@ const autoRecoverStaleSessions = async (userId = null, staleThresholdSeconds = 3
  * @returns {Promise<object|null>} Updated session
  */
 const updateSession = async (id, userId, fieldsToUpdate) => {
+  const ALLOWED_COLUMNS = [
+    'subject_id',
+    'session_type',
+    'topic_tag',
+    'notes',
+    'status',
+    'duration_minutes',
+    'paused_duration_minutes',
+    'start_time',
+    'end_time',
+    'last_heartbeat_at',
+    'productivity_rating'
+  ];
   const setClauses = [];
   const values = [];
 
   for (const [column, value] of Object.entries(fieldsToUpdate)) {
-    setClauses.push(`${column} = ?`);
-    values.push(value);
+    if (ALLOWED_COLUMNS.includes(column)) {
+      setClauses.push(`${column} = ?`);
+      values.push(value);
+    }
   }
 
   if (setClauses.length === 0) {

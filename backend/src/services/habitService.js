@@ -1,6 +1,7 @@
 const habitRepository = require('../repositories/habitRepository');
 const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
+const { validateId } = require('../utils/validation.util');
 
 const VALID_FREQUENCIES = ['daily', 'weekdays', 'weekly'];
 
@@ -107,7 +108,8 @@ class HabitService {
    * @returns {Promise<object>}
    */
   async getHabitById(id, userId) {
-    const rawHabit = await habitRepository.findRawById(id);
+    const habitId = validateId(id, 'habit ID');
+    const rawHabit = await habitRepository.findRawById(habitId);
     if (!rawHabit) {
       const error = new Error('Habit not found');
       error.statusCode = HTTP_STATUS.NOT_FOUND;

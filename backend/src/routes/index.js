@@ -1,7 +1,7 @@
 const express = require('express');
 const pool = require('../config/database');
 const { HTTP_STATUS } = require('../config/constants');
-const { db } = require('../config/environment');
+const { db, nodeEnv } = require('../config/environment');
 const authRoutes = require('./auth.routes');
 const dashboardRoutes = require('./dashboard.routes');
 const profileRoutes = require('./profile.routes');
@@ -47,6 +47,19 @@ router.use('/ai', aiRoutes);
  * @desc    Test whether the Student Life OS API is running
  * @access  Public
  */
+/**
+ * @route   GET /api/health
+ * @desc    API Health check endpoint
+ * @access  Public
+ */
+router.get('/health', (req, res) => {
+  return res.status(HTTP_STATUS.OK).json({
+    success: true,
+    status: 'healthy',
+    timestamp: new Date().toISOString()
+  });
+});
+
 router.get('/test', (req, res) => {
   return res.status(HTTP_STATUS.OK).json({
     success: true,
@@ -65,15 +78,20 @@ router.get('/test/database', async (req, res) => {
     const isConnected = rows && rows.length > 0 && rows[0].connected === 1;
 
     if (isConnected) {
+      const isProduction = (process.env.NODE_ENV || nodeEnv) === 'production';
+      const responseData = {
+        connected: 1
+      };
+      if (!isProduction) {
+        responseData.database = db.database;
+        responseData.host = db.host;
+        responseData.port = db.port;
+      }
+
       return res.status(HTTP_STATUS.OK).json({
         success: true,
         message: 'Database connection successful',
-        data: {
-          connected: 1,
-          database: db.database,
-          host: db.host,
-          port: db.port
-        }
+        data: responseData
       });
     }
 
