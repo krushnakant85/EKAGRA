@@ -22,6 +22,14 @@ module.exports = {
   },
   javaEngine: {
     url: process.env.JAVA_ENGINE_URL || 'http://localhost:8081'
+  },
+  ai: {
+    provider: process.env.AI_PROVIDER || 'gemini',
+    geminiApiKey: process.env.GEMINI_API_KEY || '',
+    model: process.env.AI_MODEL || 'gemini-1.5-flash',
+    maxMessageLength: parseInt(process.env.MAX_AI_MESSAGE_LENGTH || '4000', 10),
+    maxHistoryMessages: parseInt(process.env.MAX_AI_HISTORY_MESSAGES || '15', 10)
   }
 };
+
 
