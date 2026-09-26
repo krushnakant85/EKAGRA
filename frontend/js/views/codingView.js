@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // DOM Elements - Header & User
   const userDisplayName = document.getElementById('userDisplayName');
   const userAvatarInitials = document.getElementById('userAvatarInitials');
-  const logoutBtn = document.getElementById('logoutBtn');
+  const logoutBtn = document.getElementById('logoutBtn') || document.getElementById('logout-btn');
 
   // DOM Elements - Streak & Hero
   const currentStreakDisplay = document.getElementById('currentStreakDisplay');
@@ -250,9 +250,11 @@ document.addEventListener('DOMContentLoaded', () => {
       userAvatarInitials.textContent = initials || 'ST';
     }
 
-    logoutBtn.addEventListener('click', () => {
-      authService.logout();
-    });
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', () => {
+        authService.logout();
+      });
+    }
 
     // Initialize form date to today only once when initially opened
     if (logDate && !state.selectedLogDate) {

@@ -18,6 +18,7 @@ class AIAssistantView {
     this.btnNewChatEl = null;
     this.chatTitleEl = null;
     this.emptyStateEl = null;
+    this.logoutBtnEl = null;
   }
 
   /**
@@ -26,7 +27,7 @@ class AIAssistantView {
   async init() {
     // 1. Auth Guard
     if (!authService.isAuthenticated()) {
-      window.location.href = 'index.html';
+      window.location.href = 'login.html';
       return;
     }
 
@@ -45,9 +46,17 @@ class AIAssistantView {
     this.btnNewChatEl = document.getElementById('btn-new-chat');
     this.chatTitleEl = document.getElementById('active-chat-title');
     this.emptyStateEl = document.getElementById('ai-empty-state');
+    this.logoutBtnEl = document.getElementById('logoutBtn') || document.getElementById('logout-btn');
   }
 
   _bindEvents() {
+    // Logout button
+    if (this.logoutBtnEl) {
+      this.logoutBtnEl.addEventListener('click', () => {
+        authService.logout();
+      });
+    }
+
     // New chat button
     if (this.btnNewChatEl) {
       this.btnNewChatEl.addEventListener('click', () => this.startNewChat());

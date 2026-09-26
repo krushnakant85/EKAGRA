@@ -42,7 +42,7 @@ class AnalyticsView {
       userAvatarEl.textContent = (user.full_name ? user.full_name[0] : (user.email ? user.email[0] : 'S')).toUpperCase();
     }
 
-    const logoutBtn = document.getElementById('logoutBtn');
+    const logoutBtn = document.getElementById('logoutBtn') || document.getElementById('logout-btn');
     if (logoutBtn) {
       logoutBtn.addEventListener('click', () => authService.logout());
     }

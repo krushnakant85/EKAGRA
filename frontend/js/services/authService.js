@@ -2,6 +2,59 @@ import { apiClient } from '../core/apiClient.js';
 import { TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from '../core/config.js';
 
 /**
+ * Safely decode a JWT payload without verifying cryptographic signature.
+ * Note: Client-side decoding only checks structural validity and claims (e.g. exp).
+ * The server remains the authoritative cryptographic verification boundary.
+ *
+ * @param {string} token
+ * @returns {object|null} Parsed payload object or null if malformed
+ */
+export function decodeJwtPayload(token) {
+  if (!token || typeof token !== 'string') return null;
+
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+
+  try {
+    let base64Url = parts[1];
+    if (!base64Url) return null;
+
+    // Convert Base64URL to standard Base64
+    let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    while (base64.length % 4 !== 0) {
+      base64 += '=';
+    }
+
+    // Decode base64 string safely across browser and Node.js test environments
+    let jsonStr;
+    if (typeof atob === 'function') {
+      try {
+        jsonStr = decodeURIComponent(
+          atob(base64)
+            .split('')
+            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+            .join('')
+        );
+      } catch {
+        jsonStr = atob(base64);
+      }
+    } else if (typeof Buffer !== 'undefined') {
+      jsonStr = Buffer.from(base64, 'base64').toString('utf8');
+    } else {
+      return null;
+    }
+
+    const payload = JSON.parse(jsonStr);
+    if (!payload || typeof payload !== 'object') {
+      return null;
+    }
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Authentication Service
  * Manages user registration, login, logout, and token lifecycle
  */
@@ -61,11 +114,35 @@ class AuthService {
   }
 
   /**
-   * Check if user is currently authenticated
+   * Check if user is currently authenticated with a structurally valid, unexpired token.
+   * Note: Client-side decoding validates expiration only; the backend remains the
+   * authoritative cryptographic security boundary.
    * @returns {boolean}
    */
   isAuthenticated() {
-    return !!this.getToken();
+    const token = this.getToken();
+    if (!token) {
+      return false;
+    }
+
+    const payload = decodeJwtPayload(token);
+    if (!payload) {
+      // Token is malformed or cannot be parsed; clear local state
+      this.clearSession();
+      return false;
+    }
+
+    // Standard JWT exp claim check (exp is in seconds)
+    if (typeof payload.exp === 'number') {
+      const nowInSeconds = Math.floor(Date.now() / 1000);
+      if (nowInSeconds >= payload.exp) {
+        // Token has expired; clean up session state
+        this.clearSession();
+        return false;
+      }
+    }
+
+    return true;
   }
 
   /**
