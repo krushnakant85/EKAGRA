@@ -1,6 +1,9 @@
+const pool = require('../config/database');
 const weightCaloriesRepo = require('../repositories/weightCaloriesRepository');
+const timelineRepo = require('../repositories/timelineRepository');
 const calorieService = require('./calorieService');
 const goalProgressService = require('./goalProgressService');
+const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
 
 class WeightCaloriesService {
@@ -110,6 +113,11 @@ class WeightCaloriesService {
     // Sync weight goals
     await this._syncWeightGoals(userId);
 
+    // Log timeline event (idempotent / updates if exists)
+    const rawRow = await weightCaloriesRepo.getRawMetricRow(userId, validDate);
+    const metricId = rawRow?.id || null;
+    await timelineRepo.upsertWeightEvent(userId, metricId, validDate, validWeight);
+
     return record;
   }
 
@@ -165,6 +173,11 @@ class WeightCaloriesService {
     // Sync weight goals
     await this._syncWeightGoals(userId);
 
+    // Refresh timeline event
+    const rawRow = await weightCaloriesRepo.getRawMetricRow(userId, validDate);
+    const metricId = rawRow?.id || null;
+    await timelineRepo.upsertWeightEvent(userId, metricId, validDate, validWeight);
+
     return {
       date: validDate,
       weight_kg: validWeight
@@ -181,6 +194,12 @@ class WeightCaloriesService {
     if (!existing) {
       this._throwError(`No weight record found for date ${validDate}`, HTTP_STATUS.NOT_FOUND);
     }
+
+    const rawRow = await weightCaloriesRepo.getRawMetricRow(userId, validDate);
+    await pool.query(
+      'DELETE FROM activity_timeline WHERE user_id = ? AND activity_type = "weight" AND (reference_id = ? OR DATE(timestamp) = ?)',
+      [userId, rawRow?.id || 0, validDate]
+    ).catch(() => {});
 
     await weightCaloriesRepo.deleteWeightRecord(userId, validDate);
 

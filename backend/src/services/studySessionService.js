@@ -1,5 +1,6 @@
 const studySessionRepository = require('../repositories/studySessionRepository');
 const subjectRepository = require('../repositories/subjectRepository');
+const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
 
 const VALID_SESSION_TYPES = ['pomodoro', 'manual_timer', 'quick_entry'];
@@ -162,7 +163,23 @@ class StudySessionService {
       rating
     };
 
-    return studySessionRepository.createSession(userId, sessionData);
+    const created = await studySessionRepository.createSession(userId, sessionData);
+
+    if (created && created.status === 'completed') {
+      const subjectName = created.subject_name || (subjectId ? (await subjectRepository.getSubjectById(subjectId))?.name : null) || 'General';
+      const dur = created.duration_minutes || 0;
+      await timelineService.logActivityEvent({
+        userId,
+        activityType: 'study',
+        referenceId: created.id,
+        eventAction: 'completed',
+        title: `Study Session — ${subjectName}`,
+        summary: `Studied ${subjectName} for ${dur} minute${dur === 1 ? '' : 's'}`,
+        timestamp: created.ended_at || created.end_time || new Date()
+      });
+    }
+
+    return created;
   }
 
   /**
@@ -368,7 +385,23 @@ class StudySessionService {
       fieldsToUpdate.productivity_rating = rNum;
     }
 
-    return studySessionRepository.updateSession(sessionId, userId, fieldsToUpdate);
+    const updated = await studySessionRepository.updateSession(sessionId, userId, fieldsToUpdate);
+
+    if (updated && updated.status === 'completed') {
+      const subjectName = updated.subject_name || (session.subject_id ? (await subjectRepository.getSubjectById(session.subject_id))?.name : null) || 'General';
+      const dur = updated.duration_minutes || 0;
+      await timelineService.logActivityEvent({
+        userId,
+        activityType: 'study',
+        referenceId: updated.id,
+        eventAction: 'completed',
+        title: `Study Session — ${subjectName}`,
+        summary: `Studied ${subjectName} for ${dur} minute${dur === 1 ? '' : 's'}`,
+        timestamp: updated.ended_at || updated.end_time || effectiveEndDate
+      });
+    }
+
+    return updated;
   }
 
   /**
@@ -725,7 +758,11 @@ class StudySessionService {
       throw error;
     }
 
-    return studySessionRepository.deleteSession(sessionId, userId);
+    const deleted = await studySessionRepository.deleteSession(sessionId, userId);
+    if (deleted) {
+      await timelineService.deleteTimelineByReference(userId, 'study', sessionId);
+    }
+    return deleted;
   }
 }
 

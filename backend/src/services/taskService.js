@@ -1,4 +1,5 @@
 const taskRepository = require('../repositories/taskRepository');
+const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
 
 const VALID_PRIORITIES = ['low', 'medium', 'high'];
@@ -235,7 +236,23 @@ class TaskService {
       }
     }
 
-    return taskRepository.update(id, userId, dataToUpdate);
+    const updatedTask = await taskRepository.update(id, userId, dataToUpdate);
+
+    if (dataToUpdate.status === 'completed' && updatedTask) {
+      const cat = updatedTask.category ? updatedTask.category.charAt(0).toUpperCase() + updatedTask.category.slice(1) : 'General';
+      const prio = updatedTask.priority ? updatedTask.priority.charAt(0).toUpperCase() + updatedTask.priority.slice(1) : 'Medium';
+      await timelineService.logActivityEvent({
+        userId,
+        activityType: 'task',
+        referenceId: updatedTask.id,
+        eventAction: 'completed',
+        title: `Task Completed — ${updatedTask.title}`,
+        summary: `${cat} task completed • Priority: ${prio}`,
+        timestamp: updatedTask.completed_at || new Date()
+      });
+    }
+
+    return updatedTask;
   }
 
   /**
@@ -246,7 +263,11 @@ class TaskService {
    */
   async deleteTask(id, userId) {
     await this.getTaskById(id, userId);
-    return taskRepository.delete(id, userId);
+    const deleted = await taskRepository.delete(id, userId);
+    if (deleted) {
+      await timelineService.deleteTimelineByReference(userId, 'task', id);
+    }
+    return deleted;
   }
 
   /**
@@ -265,7 +286,23 @@ class TaskService {
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
-    return taskRepository.setStatus(id, userId, 'completed', new Date());
+    const completed = await taskRepository.setStatus(id, userId, 'completed', new Date());
+
+    if (completed) {
+      const cat = completed.category ? completed.category.charAt(0).toUpperCase() + completed.category.slice(1) : 'General';
+      const prio = completed.priority ? completed.priority.charAt(0).toUpperCase() + completed.priority.slice(1) : 'Medium';
+      await timelineService.logActivityEvent({
+        userId,
+        activityType: 'task',
+        referenceId: completed.id,
+        eventAction: 'completed',
+        title: `Task Completed — ${completed.title}`,
+        summary: `${cat} task completed • Priority: ${prio}`,
+        timestamp: completed.completed_at || new Date()
+      });
+    }
+
+    return completed;
   }
 
   /**

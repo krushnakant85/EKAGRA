@@ -1,6 +1,7 @@
 const pool = require('../config/database');
 const nutritionRepo = require('../repositories/nutritionRepository');
 const nutritionCalc = require('./nutritionCalculator.service');
+const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
 
 const VALID_MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack'];
@@ -14,6 +15,29 @@ class NutritionService {
     const error = new Error(message);
     error.statusCode = statusCode;
     throw error;
+  }
+
+  /**
+   * Helper: sync meal with activity timeline
+   */
+  async _syncMealTimeline(userId, meal) {
+    if (!meal) return;
+    try {
+      const mType = meal.meal_type ? meal.meal_type.charAt(0).toUpperCase() + meal.meal_type.slice(1) : 'Meal';
+      const cal = Math.round(Number(meal.total_calories || 0));
+      const pro = Math.round(Number(meal.total_protein_g || 0));
+      await timelineService.logActivityEvent({
+        userId,
+        activityType: 'meal',
+        referenceId: meal.id,
+        eventAction: 'recorded',
+        title: `Meal — ${mType}`,
+        summary: `${cal} kcal • ${pro}g protein`,
+        timestamp: meal.consumed_at || new Date()
+      });
+    } catch (e) {
+      // non-blocking
+    }
   }
 
   /**
@@ -274,7 +298,9 @@ class NutritionService {
 
       await connection.commit();
 
-      return await nutritionRepo.getMealWithItems(mealId);
+      const createdMeal = await nutritionRepo.getMealWithItems(mealId);
+      await this._syncMealTimeline(userId, createdMeal);
+      return createdMeal;
     } catch (err) {
       await connection.rollback();
       throw err;
@@ -347,6 +373,7 @@ class NutritionService {
   async deleteMeal(mealId, userId) {
     const meal = await this.getMealById(mealId, userId);
     await nutritionRepo.deleteMeal(meal.id);
+    await timelineService.deleteTimelineByReference(userId, 'meal', meal.id);
     return { id: meal.id, deleted: true };
   }
 
@@ -406,7 +433,9 @@ class NutritionService {
 
       await connection.commit();
 
-      return await nutritionRepo.getMealWithItems(meal.id);
+      const updatedMeal = await nutritionRepo.getMealWithItems(meal.id);
+      await this._syncMealTimeline(userId, updatedMeal);
+      return updatedMeal;
     } catch (err) {
       await connection.rollback();
       throw err;
@@ -474,7 +503,9 @@ class NutritionService {
 
       await connection.commit();
 
-      return await nutritionRepo.getMealWithItems(meal.id);
+      const updatedMeal = await nutritionRepo.getMealWithItems(meal.id);
+      await this._syncMealTimeline(userId, updatedMeal);
+      return updatedMeal;
     } catch (err) {
       await connection.rollback();
       throw err;
@@ -510,7 +541,9 @@ class NutritionService {
 
       await connection.commit();
 
-      return await nutritionRepo.getMealWithItems(meal.id);
+      const updatedMeal = await nutritionRepo.getMealWithItems(meal.id);
+      await this._syncMealTimeline(userId, updatedMeal);
+      return updatedMeal;
     } catch (err) {
       await connection.rollback();
       throw err;

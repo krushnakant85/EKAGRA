@@ -1,4 +1,5 @@
 const codingRepository = require('../repositories/codingRepository');
+const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
 
 /**
@@ -139,7 +140,24 @@ class CodingService {
       notes
     };
 
-    return codingRepository.createLog(userId, logData);
+    const created = await codingRepository.createLog(userId, logData);
+
+    if (created) {
+      const probs = created.problems_solved || problemsSolved;
+      const topic = created.topic_tag ? ` • ${created.topic_tag}` : (topicTag ? ` • ${topicTag}` : '');
+      const summary = `${platform}${topic} • ${probs} problem${probs === 1 ? '' : 's'} • ${codingMinutes} min`;
+      await timelineService.logActivityEvent({
+        userId,
+        activityType: 'coding',
+        referenceId: created.id,
+        eventAction: 'recorded',
+        title: `Coding — ${probs} problem${probs === 1 ? '' : 's'}`,
+        summary,
+        timestamp: created.created_at || `${loggedDate} 12:00:00`
+      });
+    }
+
+    return created;
   }
 
   /**
@@ -341,6 +359,7 @@ class CodingService {
     }
 
     await codingRepository.deleteLog(logId, userId);
+    await timelineService.deleteTimelineByReference(userId, 'coding', logId);
     return { id: logId };
   }
 

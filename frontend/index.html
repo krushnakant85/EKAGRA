@@ -96,6 +96,13 @@
           </svg>
           <span>Analytics</span>
         </a>
+        <a href="timeline.html" class="nav-link-btn" id="nav-timeline">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>Timeline</span>
+        </a>
         <a href="profile.html" class="nav-link-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -304,6 +311,24 @@
             <div class="stat-value" id="dashWeekWeightVal">-- kg</div>
             <div class="stat-sub" id="dashWeekWeightSub">Scale weight & calories</div>
           </article>
+        </div>
+      </section>
+
+      <!-- Recent Activity Section (Module 11 Timeline Integration) -->
+      <section aria-labelledby="recentActivityHeading" style="margin-top: 2rem;">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h2 id="recentActivityHeading" class="section-title">Recent Activity</h2>
+            <span class="text-muted text-sm">Chronological history across your tracked modules</span>
+          </div>
+          <a href="timeline.html" class="btn btn-secondary btn-sm" id="btn-view-full-timeline" style="display: inline-flex; align-items: center; gap: 0.35rem;">
+            <span>View Full Timeline</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </a>
+        </div>
+
+        <div id="dashboardRecentActivityList" class="recent-activity-container" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.625rem;">
+          <div style="color: var(--text-muted); padding: 1rem; text-align: center;">Loading recent activity...</div>
         </div>
       </section>
     </div>

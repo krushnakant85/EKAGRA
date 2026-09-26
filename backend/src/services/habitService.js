@@ -1,4 +1,5 @@
 const habitRepository = require('../repositories/habitRepository');
+const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
 
 const VALID_FREQUENCIES = ['daily', 'weekdays', 'weekly'];
@@ -218,7 +219,7 @@ class HabitService {
    * @returns {Promise<object>}
    */
   async logHabit(id, userId, { log_date, notes } = {}) {
-    await this.getHabitById(id, userId);
+    const habit = await this.getHabitById(id, userId);
 
     const todayDate = getTodayDateString();
     const targetDate = log_date ? log_date.trim() : todayDate;
@@ -249,6 +250,19 @@ class HabitService {
     }
 
     const createdLog = await habitRepository.createLog(id, userId, targetDate, 'completed', notes || null);
+
+    if (createdLog) {
+      await timelineService.logActivityEvent({
+        userId,
+        activityType: 'habit',
+        referenceId: createdLog.id,
+        eventAction: 'completed',
+        title: `Habit Completed — ${habit.title}`,
+        summary: `Daily habit logged as completed for ${targetDate}`,
+        timestamp: createdLog.created_at || `${targetDate} 08:00:00`
+      });
+    }
+
     return createdLog;
   }
 

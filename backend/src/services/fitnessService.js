@@ -1,4 +1,5 @@
 const fitnessRepository = require('../repositories/fitnessRepository');
+const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
 
 const VALID_WORKOUT_TYPES = ['strength', 'cardio', 'calisthenics', 'sports'];
@@ -204,7 +205,24 @@ class FitnessService {
       }
 
       await connection.commit();
-      return this.getWorkoutById(created.id, userId);
+      const workoutDetail = await this.getWorkoutById(created.id, userId);
+      const workout = workoutDetail?.workout || workoutDetail;
+
+      if (workout && workout.id) {
+        const wType = workout.workout_type ? workout.workout_type.charAt(0).toUpperCase() + workout.workout_type.slice(1) : 'Workout';
+        const calStr = workout.calories_burned ? ` • ${workout.calories_burned} kcal` : '';
+        await timelineService.logActivityEvent({
+          userId,
+          activityType: 'workout',
+          referenceId: workout.id,
+          eventAction: 'completed',
+          title: `Workout — ${workout.title}`,
+          summary: `${wType} • ${workout.duration_minutes} min${calStr}`,
+          timestamp: workout.performed_at || new Date()
+        });
+      }
+
+      return workoutDetail;
     } catch (err) {
       await connection.rollback();
       throw err;
@@ -464,7 +482,11 @@ class FitnessService {
       throw error;
     }
 
-    return fitnessRepository.deleteWorkout(id, userId);
+    const deleted = await fitnessRepository.deleteWorkout(id, userId);
+    if (deleted) {
+      await timelineService.deleteTimelineByReference(userId, 'workout', id);
+    }
+    return deleted;
   }
 
   /**

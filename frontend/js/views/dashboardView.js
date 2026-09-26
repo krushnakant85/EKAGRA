@@ -1,6 +1,7 @@
 import { authService } from '../services/authService.js';
 import { dashboardService } from '../services/dashboardService.js';
 import { analyticsService } from '../services/analyticsService.js';
+import { timelineService } from '../services/timelineService.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Authentication Guard: Redirect to login if unauthenticated
@@ -122,6 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Asynchronously populate Analytics & Trends preview cards (non-blocking)
       loadAnalyticsPreview();
+      loadRecentActivities();
 
     } catch (error) {
       console.error('Error loading dashboard summary:', error);
@@ -177,6 +179,85 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     } catch (err) {
       console.warn('Could not load analytics preview:', err);
+    }
+  }
+
+  /**
+   * Helper: format relative time
+   */
+  function formatTimeAgo(timestamp) {
+    if (!timestamp) return '';
+    const now = Date.now();
+    const time = new Date(timestamp).getTime();
+    const diffSec = Math.max(0, Math.floor((now - time) / 1000));
+
+    if (diffSec < 60) return 'Just now';
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin} min ago`;
+    const diffHours = Math.floor(diffMin / 60);
+    if (diffHours < 24) return `${diffHours} hr${diffHours === 1 ? '' : 's'} ago`;
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays === 1) return 'Yesterday';
+    if (diffDays < 7) return `${diffDays} days ago`;
+    return new Date(timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' });
+  }
+
+  function getActivityIcon(type) {
+    const icons = {
+      study: '📚',
+      coding: '💻',
+      task: '✅',
+      habit: '🔥',
+      workout: '💪',
+      meal: '🥗',
+      weight: '⚖️',
+      goal: '🎯',
+      system: '⚙️'
+    };
+    return icons[type] || '📌';
+  }
+
+  /**
+   * Fetch and display compact 5 recent activity events
+   */
+  async function loadRecentActivities() {
+    const container = document.getElementById('dashboardRecentActivityList');
+    if (!container) return;
+
+    try {
+      const data = await timelineService.getTimeline({ limit: 5 });
+      const items = data?.items || [];
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div style="background: rgba(18, 22, 37, 0.5); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 1.5rem; text-align: center; color: var(--text-muted);">
+            No recent activities found. Track your study, coding, workouts, or meals to see them here!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map((item) => {
+        const icon = getActivityIcon(item.activity_type);
+        const timeAgo = formatTimeAgo(item.occurred_at || item.timestamp);
+        return `
+          <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(18, 22, 37, 0.65); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 0.875rem 1.25rem; backdrop-filter: blur(10px); transition: transform 0.15s ease;">
+            <div style="display: flex; align-items: center; gap: 0.875rem;">
+              <span style="font-size: 1.25rem;">${icon}</span>
+              <div>
+                <div style="font-size: 0.9375rem; font-weight: 600; color: #f8fafc;">${item.title}</div>
+                <div style="font-size: 0.8125rem; color: #94a3b8;">${item.summary || 'Completed'}</div>
+              </div>
+            </div>
+            <div style="font-size: 0.8125rem; color: #64748b; font-family: 'JetBrains Mono', monospace; white-space: nowrap;">
+              ${timeAgo}
+            </div>
+          </div>
+        `;
+      }).join('');
+    } catch (err) {
+      console.warn('Could not load recent activities for dashboard:', err);
+      container.innerHTML = '<div style="color: #64748b; font-size: 0.875rem; padding: 1rem; text-align: center;">Recent activity preview unavailable.</div>';
     }
   }
 

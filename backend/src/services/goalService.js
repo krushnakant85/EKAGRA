@@ -1,5 +1,6 @@
 const goalRepository = require('../repositories/goalRepository');
 const goalProgressService = require('./goalProgressService');
+const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
 
 const VALID_CATEGORIES = ['academic', 'coding', 'fitness', 'nutrition', 'habit', 'general'];
@@ -215,7 +216,22 @@ class GoalService {
       status: 'active'
     });
 
-    return this.enrichGoalWithProgress(created, userId);
+    const enriched = await this.enrichGoalWithProgress(created, userId);
+
+    if (created) {
+      const cat = goalCategory.charAt(0).toUpperCase() + goalCategory.slice(1);
+      await timelineService.logActivityEvent({
+        userId,
+        activityType: 'goal',
+        referenceId: created.id,
+        eventAction: 'created',
+        title: `Goal Created — ${created.title}`,
+        summary: `Target: ${created.target_value} ${goalUnit} (${cat})`,
+        timestamp: created.created_at || new Date()
+      });
+    }
+
+    return enriched;
   }
 
   /**
@@ -358,7 +374,11 @@ class GoalService {
    */
   async deleteGoal(id, userId) {
     await this.getGoalById(id, userId);
-    return goalRepository.delete(id, userId);
+    const deleted = await goalRepository.delete(id, userId);
+    if (deleted) {
+      await timelineService.deleteTimelineByReference(userId, 'goal', id);
+    }
+    return deleted;
   }
 
   /**
@@ -370,6 +390,19 @@ class GoalService {
   async completeGoal(id, userId) {
     await this.getGoalById(id, userId);
     const updated = await goalRepository.setStatus(id, userId, 'completed');
+
+    if (updated) {
+      await timelineService.logActivityEvent({
+        userId,
+        activityType: 'goal',
+        referenceId: updated.id,
+        eventAction: 'completed',
+        title: `Goal Completed — ${updated.title}`,
+        summary: `Successfully reached target of ${updated.target_value} ${updated.unit || ''}`.trim(),
+        timestamp: new Date()
+      });
+    }
+
     return this.enrichGoalWithProgress(updated, userId);
   }
 
@@ -382,6 +415,19 @@ class GoalService {
   async cancelGoal(id, userId) {
     await this.getGoalById(id, userId);
     const updated = await goalRepository.setStatus(id, userId, 'cancelled');
+
+    if (updated) {
+      await timelineService.logActivityEvent({
+        userId,
+        activityType: 'goal',
+        referenceId: updated.id,
+        eventAction: 'cancelled',
+        title: `Goal Cancelled — ${updated.title}`,
+        summary: `Goal was abandoned or cancelled`,
+        timestamp: new Date()
+      });
+    }
+
     return this.enrichGoalWithProgress(updated, userId);
   }
 
@@ -394,6 +440,19 @@ class GoalService {
   async reopenGoal(id, userId) {
     await this.getGoalById(id, userId);
     const updated = await goalRepository.setStatus(id, userId, 'active');
+
+    if (updated) {
+      await timelineService.logActivityEvent({
+        userId,
+        activityType: 'goal',
+        referenceId: updated.id,
+        eventAction: 'reopened',
+        title: `Goal Reopened — ${updated.title}`,
+        summary: `Goal reopened to active tracking`,
+        timestamp: new Date()
+      });
+    }
+
     return this.enrichGoalWithProgress(updated, userId);
   }
 
