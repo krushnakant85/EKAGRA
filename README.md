@@ -193,15 +193,22 @@ For databases that already contain application tables from prior manual developm
 
 ### 3. Java SE Calculation Engine (Port 8081)
 - **URL**: `http://localhost:8081`
-- **Build & Run**:
+- **Documentation**: [`java-engine/README.md`](java-engine/README.md)
+- **Build & Run via PowerShell**:
+  ```powershell
+  cd java-engine
+  .\build.ps1
+  .\run.ps1
+  ```
+- **Manual Build & Run**:
   ```bash
   cd java-engine
-  javac -d bin src/main/java/com/studentlifeos/engine/*.java src/main/java/com/studentlifeos/engine/calculator/*.java
-  java -cp bin com.studentlifeos.engine.EngineServer
+  javac -d out src/main/java/com/studentlifeos/engine/*.java src/main/java/com/studentlifeos/engine/calculator/*.java
+  java -cp out com.studentlifeos.engine.EngineServer
   ```
 
 ### 4. Running Automated Tests
-- **Backend Test Suites (16 Suites)**:
+- **Backend Test Suites (19 Suites)**:
   ```bash
   cd backend
   npm test
@@ -210,6 +217,11 @@ For databases that already contain application tables from prior manual developm
   ```bash
   cd frontend
   npm test
+  ```
+- **Java Engine Test Suites (Unit & Concurrency)**:
+  ```powershell
+  cd java-engine
+  .\test.ps1
   ```
 
 
