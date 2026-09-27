@@ -282,8 +282,8 @@ async function runSecurityTestSuite() {
     const workoutBId = createBWorkout.data?.data?.workout?.id || createBWorkout.data?.data?.id;
 
     const createBMeal = await requestJson('http://localhost:5001/api/nutrition/meals', 'POST', {
-      meal_type: 'lunch',
-      consumed_at: `${todayStr} 12:30:00`,
+      meal_type: 'breakfast',
+      consumed_at: `${todayStr} 07:30:00`,
       notes: 'User B Secret Meal'
     }, tokenB);
     const mealB = createBMeal.data?.data;

@@ -273,8 +273,7 @@ class WeightCaloriesView {
       if (deficitEl) deficitEl.textContent = c.moderate_deficit?.toLocaleString() || '--';
       if (surplusEl) surplusEl.textContent = c.moderate_surplus?.toLocaleString() || '--';
     } catch (err) {
-      // If profile incomplete, 400 is expected
-      console.log('Calorie estimate note:', err.message);
+      // Profile data not yet configured; calculation deferred until profile is completed
     }
   }
 
@@ -303,7 +302,7 @@ class WeightCaloriesView {
 
       this.highlightTargetCard(activeMode);
     } catch (err) {
-      console.log('Calorie targets note:', err.message);
+      // Targets not yet calculated; deferred until profile is configured
     }
   }
 

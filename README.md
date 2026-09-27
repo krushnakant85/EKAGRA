@@ -193,10 +193,23 @@ For databases that already contain application tables from prior manual developm
 
 ### 3. Java SE Calculation Engine (Port 8081)
 - **URL**: `http://localhost:8081`
-- **Start Command**:
+- **Build & Run**:
   ```bash
   cd java-engine
+  javac -d bin src/main/java/com/studentlifeos/engine/*.java src/main/java/com/studentlifeos/engine/calculator/*.java
   java -cp bin com.studentlifeos.engine.EngineServer
+  ```
+
+### 4. Running Automated Tests
+- **Backend Test Suites (16 Suites)**:
+  ```bash
+  cd backend
+  npm test
+  ```
+- **Frontend Server Routing Test Suite**:
+  ```bash
+  cd frontend
+  npm test
   ```
 
 

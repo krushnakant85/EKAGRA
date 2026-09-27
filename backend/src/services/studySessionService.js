@@ -2,6 +2,7 @@ const studySessionRepository = require('../repositories/studySessionRepository')
 const subjectRepository = require('../repositories/subjectRepository');
 const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
+const { isValidIntegerId } = require('../utils/validation.util');
 
 const VALID_SESSION_TYPES = ['pomodoro', 'manual_timer', 'quick_entry'];
 const VALID_STATUSES = ['active', 'paused', 'completed', 'interrupted', 'cancelled'];
@@ -190,12 +191,12 @@ class StudySessionService {
    * @returns {Promise<object>} Paused session
    */
   async pauseSession(id, userId, pauseType = 'manual') {
-    const sessionId = Number(id);
-    if (!sessionId || isNaN(sessionId) || sessionId <= 0) {
+    if (!isValidIntegerId(id)) {
       const error = new Error('Invalid session ID');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
+    const sessionId = Number(id);
 
     const session = await studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
     if (!session) {
@@ -246,12 +247,12 @@ class StudySessionService {
    * @returns {Promise<object>} Resumed session
    */
   async resumeSession(id, userId) {
-    const sessionId = Number(id);
-    if (!sessionId || isNaN(sessionId) || sessionId <= 0) {
+    if (!isValidIntegerId(id)) {
       const error = new Error('Invalid session ID');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
+    const sessionId = Number(id);
 
     const session = await studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
     if (!session) {
@@ -303,12 +304,12 @@ class StudySessionService {
    * @returns {Promise<object>} Completed session
    */
   async finishSession(id, userId, input = {}) {
-    const sessionId = Number(id);
-    if (!sessionId || isNaN(sessionId) || sessionId <= 0) {
+    if (!isValidIntegerId(id)) {
       const error = new Error('Invalid session ID');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
+    const sessionId = Number(id);
 
     const session = await studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
     if (!session) {
@@ -411,12 +412,12 @@ class StudySessionService {
    * @returns {Promise<object>} Cancelled session
    */
   async cancelSession(id, userId) {
-    const sessionId = Number(id);
-    if (!sessionId || isNaN(sessionId) || sessionId <= 0) {
+    if (!isValidIntegerId(id)) {
       const error = new Error('Invalid session ID');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
+    const sessionId = Number(id);
 
     const session = await studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
     if (!session) {
@@ -462,12 +463,12 @@ class StudySessionService {
    * @returns {Promise<object>} Heartbeat confirmation
    */
   async recordHeartbeat(id, userId) {
-    const sessionId = Number(id);
-    if (!sessionId || isNaN(sessionId) || sessionId <= 0) {
+    if (!isValidIntegerId(id)) {
       const error = new Error('Invalid session ID');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
+    const sessionId = Number(id);
 
     const session = await studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
     if (!session) {
@@ -527,12 +528,12 @@ class StudySessionService {
    * @returns {Promise<object>} Study session
    */
   async getSessionById(id, userId) {
-    const sessionId = Number(id);
-    if (!sessionId || isNaN(sessionId) || sessionId <= 0) {
+    if (!isValidIntegerId(id)) {
       const error = new Error('Invalid session ID');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
+    const sessionId = Number(id);
 
     await studySessionRepository.autoRecoverStaleSessions(userId, STALE_HEARTBEAT_THRESHOLD_SECONDS);
 
@@ -560,12 +561,12 @@ class StudySessionService {
    * @returns {Promise<object>} Updated study session
    */
   async updateSession(id, userId, input) {
-    const sessionId = Number(id);
-    if (!sessionId || isNaN(sessionId) || sessionId <= 0) {
+    if (!isValidIntegerId(id)) {
       const error = new Error('Invalid session ID');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
+    const sessionId = Number(id);
 
     if (!input || typeof input !== 'object') {
       const error = new Error('Invalid request payload');
@@ -738,12 +739,12 @@ class StudySessionService {
    * @returns {Promise<boolean>} True on success
    */
   async deleteSession(id, userId) {
-    const sessionId = Number(id);
-    if (!sessionId || isNaN(sessionId) || sessionId <= 0) {
+    if (!isValidIntegerId(id)) {
       const error = new Error('Invalid session ID');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
+    const sessionId = Number(id);
 
     const existing = await studySessionRepository.getSessionByIdAndUserId(sessionId, userId);
     if (!existing) {

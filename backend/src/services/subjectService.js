@@ -1,5 +1,6 @@
 const subjectRepository = require('../repositories/subjectRepository');
 const { HTTP_STATUS } = require('../config/constants');
+const { isValidIntegerId } = require('../utils/validation.util');
 
 /**
  * Service handling business logic and validation for Subjects
@@ -96,12 +97,12 @@ class SubjectService {
    * @returns {Promise<object>} Subject
    */
   async getSubjectById(id, userId) {
-    const subjectId = Number(id);
-    if (!subjectId || isNaN(subjectId) || subjectId <= 0) {
+    if (!isValidIntegerId(id)) {
       const error = new Error('Invalid subject ID');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
+    const subjectId = Number(id);
 
     const subject = await subjectRepository.getSubjectByIdAndUserId(subjectId, userId);
     if (!subject) {
@@ -129,12 +130,12 @@ class SubjectService {
    * @returns {Promise<object>} Updated subject
    */
   async updateSubject(id, userId, input) {
-    const subjectId = Number(id);
-    if (!subjectId || isNaN(subjectId) || subjectId <= 0) {
+    if (!isValidIntegerId(id)) {
       const error = new Error('Invalid subject ID');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
+    const subjectId = Number(id);
 
     if (!input || typeof input !== 'object') {
       const error = new Error('Invalid request payload');
@@ -239,12 +240,12 @@ class SubjectService {
    * @returns {Promise<boolean>} True on success
    */
   async deleteSubject(id, userId) {
-    const subjectId = Number(id);
-    if (!subjectId || isNaN(subjectId) || subjectId <= 0) {
+    if (!isValidIntegerId(id)) {
       const error = new Error('Invalid subject ID');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
+    const subjectId = Number(id);
 
     const existing = await subjectRepository.getSubjectByIdAndUserId(subjectId, userId);
     if (!existing) {

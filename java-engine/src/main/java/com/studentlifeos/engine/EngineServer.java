@@ -47,8 +47,12 @@ public class EngineServer {
 
         HttpServer server = HttpServer.create(new InetSocketAddress(port), 0);
         server.createContext("/calculate/calories", new CalorieCalculationHandler());
-        server.createContext("/health", new HealthCheckHandler());
-        server.setExecutor(null); // default executor
+        java.util.concurrent.ExecutorService threadPool = java.util.concurrent.Executors.newFixedThreadPool(4);
+        server.setExecutor(threadPool);
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            server.stop(0);
+            threadPool.shutdown();
+        }));
         server.start();
 
         System.out.println("=================================================");
