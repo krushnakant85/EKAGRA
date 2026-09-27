@@ -109,6 +109,69 @@ Automated test suite located at `backend/tests/aiAssistant.test.js`:
 - Operates deterministically without live API charges or keys.
 - Run via: `node .\backend\tests\aiAssistant.test.js`
 
+## Database Management & Migrations
+
+Student Life OS uses a deterministic, forward-only migration system with MySQL advisory locks, automatic base schema bootstrapping, and baseline tracking.
+
+Detailed developer documentation is available at [`docs/DATABASE_MIGRATIONS.md`](docs/DATABASE_MIGRATIONS.md).
+
+### Prerequisites
+- **MySQL 8.0+** running locally or via remote connection
+- **Node.js 18+**
+- Configured environment variables in `backend/.env` (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`)
+
+### Migration Commands (Run from `backend/`)
+```bash
+# Check status of all migrations (Applied vs Pending)
+npm run db:status
+
+# Execute all pending migrations
+npm run db:migrate
+
+# Baseline an existing database (records historical migrations as applied without DDL execution)
+npm run db:baseline
+```
+
+### Fresh Database Setup Workflow
+1. Create a fresh empty database in MySQL:
+   ```sql
+   CREATE DATABASE student_life_os CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+2. Configure credentials in `backend/.env`.
+3. Run migrations (automatically bootstraps `database/schema.sql` and executes all migrations):
+   ```bash
+   cd backend
+   npm run db:migrate
+   ```
+4. Verify migration status:
+   ```bash
+   npm run db:status
+   ```
+5. Populate reference exercise & food catalogs if desired:
+   ```bash
+   mysql -u root -p student_life_os < ../database/seed.sql
+   ```
+6. Start the application servers.
+
+### Existing Database Setup Workflow
+For databases that already contain application tables from prior manual development:
+1. Ensure `backend/.env` points to the existing database.
+2. Run baseline to safely record existing migrations in `schema_migrations`:
+   ```bash
+   cd backend
+   npm run db:baseline
+   ```
+3. Verify status:
+   ```bash
+   npm run db:status
+   ```
+
+### Historical Migration Numbering Gaps
+- `database/migrations/` starts at `002_add_profile_fields.sql` and has a gap at `012`.
+- **Missing `001`**: Represents the initial base schema originally loaded from `database/schema.sql`.
+- **Missing `012`**: Historical gap from Module 9 to 10 development.
+- **Rule**: Do **NOT** rename or renumber historical migrations. New migrations must use sequential numbering starting from **`016`** (e.g. `016_add_feature.sql`).
+
 ## Development Setup & Server Commands
 
 ### 1. Backend API Server (Port 5001)
