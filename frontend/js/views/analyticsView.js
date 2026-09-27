@@ -782,6 +782,11 @@ class AnalyticsView {
   // ==========================================================================
 
   renderComparison(comparison) {
+    if (!comparison) return;
+    const label = document.getElementById('comparisonPeriodLabel');
+    const tbody = document.getElementById('comparisonTbody');
+    if (!tbody) return;
+
     const currentP = comparison.current_period || comparison.current_week;
     const prevP = comparison.previous_period || comparison.previous_week;
     if (label && currentP && prevP) {

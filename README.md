@@ -42,7 +42,7 @@ Student Life OS comprises 12 core functional modules:
 ## 3. Technology Stack
 
 ### Core Technologies
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript (ES6+ Modules), modern responsive UI with shared mobile navigation drawer.
+- **Frontend**: HTML5, CSS3, Vanilla JavaScript (ES6+ Modules), modern responsive dark UI with centralized design system tokens (`variables.css`), modular components (navbar, buttons, forms, cards, tables, modals, alerts, empty-states, loading), and accessible mobile drawer navigation.
 - **Backend**: Node.js (18+), Express.js 4, RESTful JSON API.
 - **Database**: MySQL 8.0+ with InnoDB engine, utf8mb4 character set, normalized 3NF schema, and connection pooling (`mysql2/promise`).
 - **Calculation Engine**: Java SE 17+ independent lightweight daemon (`com.sun.net.httpserver`, `java.util.concurrent`).
@@ -52,7 +52,7 @@ Student Life OS comprises 12 core functional modules:
 To ensure high architectural transparency, low runtime overhead, and maintainability without framework churn, Student Life OS intentionally avoids:
 - React, Vue, Angular, or Svelte (native ES modules and semantic DOM are used).
 - TypeScript or Babel (modern vanilla JavaScript standard library is used).
-- TailwindCSS or CSS-in-JS (vanilla CSS custom properties and component stylesheets are used).
+- TailwindCSS or CSS-in-JS (vanilla CSS custom properties and modular component stylesheets are used).
 - Spring Boot or Jakarta EE (lightweight standard Java SE HttpServer is used).
 - MongoDB or Firebase (strictly relational MySQL 8+ with foreign key integrity is used).
 
@@ -115,8 +115,10 @@ Student-Life-OS/
 │
 ├── frontend/
 │   ├── css/
-│   │   ├── components/      # Navbar, buttons, forms, cards, modal styling
-│   │   └── pages/           # Page-specific stylesheets
+│   │   ├── components/      # Modular component styles (navbar, buttons, forms, cards, tables, modals, alerts, empty-states, loading)
+│   │   ├── pages/           # Page-specific stylesheets
+│   │   ├── main.css         # Central CSS foundation importing tokens and all components
+│   │   └── variables.css    # Central design system tokens (colors, fonts, radii, spacing, shadows)
 │   ├── js/
 │   │   ├── components/      # Shared navbar and reusable UI components
 │   │   ├── core/            # Client router, config, API client, local state
@@ -126,7 +128,7 @@ Student-Life-OS/
 │   ├── *.html               # Clean HTML pages (login, dashboard, learning, etc.)
 │   ├── package.json         # Frontend development server scripts
 │   ├── server.js            # Native static development server with clean routes (Port 3000)
-│   └── test.js              # Frontend server routing test suite
+│   └── test.js              # Frontend server routing and UI consistency test suite
 │
 ├── java-engine/
 │   ├── src/

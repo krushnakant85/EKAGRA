@@ -8,6 +8,7 @@
   --bg-secondary: #111827;
   --bg-card: rgba(17, 24, 39, 0.85);
   --bg-card-hover: rgba(31, 41, 55, 0.85);
+  --bg-card-glass: rgba(17, 24, 39, 0.75);
   --bg-input: #1a2234;
   --bg-input-focus: #1f293d;
 
@@ -25,6 +26,8 @@
   --color-error-bg: rgba(239, 68, 68, 0.12);
   --color-warning: #f59e0b;
   --color-warning-bg: rgba(245, 158, 11, 0.12);
+  --color-info: #0284c7;
+  --color-info-bg: rgba(2, 132, 199, 0.12);
 
   /* Typography Colors */
   --text-primary: #f8fafc;
@@ -32,10 +35,25 @@
   --text-muted: #64748b;
   --text-inverse: #0f172a;
 
+  /* Fonts */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Typography Sizing */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+
   /* Borders & Dividers */
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-focus: rgba(99, 102, 241, 0.6);
   --border-card: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.16);
 
   /* Shadows & Glass Effects */
   --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
@@ -45,12 +63,28 @@
   --backdrop-blur: blur(16px);
 
   /* Sizing & Radius */
+  --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
+  --radius-xl: 20px;
   --radius-full: 9999px;
+
+  /* Spacing */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+
+  /* Container Max Widths */
+  --container-max-width: 1200px;
+  --container-wide-max-width: 1400px;
 
   /* Transitions */
   --transition-fast: 150ms ease;
   --transition-normal: 250ms ease;
+  --transition-slow: 350ms ease;
 }

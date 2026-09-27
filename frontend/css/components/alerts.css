@@ -7,23 +7,36 @@
   border-radius: var(--radius-md);
   margin-bottom: 1.25rem;
   font-size: 0.875rem;
-  line-height: 1.4;
+  line-height: 1.45;
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
   animation: fadeIn 0.25s ease-out;
+  border: 1px solid transparent;
 }
 
 .alert-error {
   background-color: var(--color-error-bg);
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-color: rgba(239, 68, 68, 0.35);
   color: #fca5a5;
 }
 
 .alert-success {
   background-color: var(--color-success-bg);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  border-color: rgba(16, 185, 129, 0.35);
   color: #6ee7b7;
+}
+
+.alert-warning {
+  background-color: var(--color-warning-bg);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #fcd34d;
+}
+
+.alert-info {
+  background-color: var(--color-info-bg);
+  border-color: rgba(2, 132, 199, 0.35);
+  color: #7dd3fc;
 }
 
 .alert-icon {
@@ -37,6 +50,70 @@
   flex-grow: 1;
 }
 
-.alert-hidden {
+.alert-title {
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+  color: #ffffff;
+}
+
+.alert-close {
+  background: transparent;
+  border: none;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+  padding: 0.125rem 0.25rem;
+  line-height: 1;
+  font-size: 1.125rem;
+  transition: opacity var(--transition-fast);
+}
+
+.alert-close:hover {
+  opacity: 1;
+}
+
+.alert-hidden,
+.hidden {
   display: none !important;
+}
+
+/* Floating Toast Notifications Container */
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 1100;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 400px;
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  padding: 0.875rem 1.25rem;
+  border-radius: var(--radius-md);
+  background: #1e293b;
+  color: var(--text-primary);
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  animation: slideInRight 0.25s ease-out;
+}
+
+.toast-success {
+  border-left: 4px solid var(--color-success);
+}
+
+.toast-error {
+  border-left: 4px solid var(--color-error);
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
 }

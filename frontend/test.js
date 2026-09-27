@@ -144,6 +144,111 @@ async function runTests() {
       `(Status: ${traversalRes.statusCode})`
     );
 
+    // 6. UI & Design System Consistency Verification (Phase 2 Task 10)
+    console.log('\n--- UI & Design System Consistency Checks ---');
+    const fs = require('fs');
+    const path = require('path');
+
+    // 6a. Verify all 14 required frontend pages exist
+    const expectedPages = [
+      'index.html', 'login.html', 'register.html', 'profile.html',
+      'learning.html', 'coding.html', 'tasks-habits.html', 'goals.html',
+      'fitness.html', 'nutrition.html', 'weight-calories.html',
+      'analytics.html', 'timeline.html', 'ai-assistant.html'
+    ];
+    for (const page of expectedPages) {
+      const pagePath = path.join(__dirname, page);
+      assert(`Frontend page ${page} exists on disk`, fs.existsSync(pagePath));
+    }
+
+    // 6b. Verify core design system and component CSS files exist
+    const expectedCssFiles = [
+      'css/main.css',
+      'css/variables.css',
+      'css/components/navbar.css',
+      'css/components/buttons.css',
+      'css/components/forms.css',
+      'css/components/cards.css',
+      'css/components/tables.css',
+      'css/components/modals.css',
+      'css/components/alerts.css',
+      'css/components/empty-states.css',
+      'css/components/loading.css'
+    ];
+    for (const cssFile of expectedCssFiles) {
+      const cssPath = path.join(__dirname, cssFile);
+      assert(`Component stylesheet ${cssFile} exists`, fs.existsSync(cssPath));
+    }
+
+    // 6c. Verify design tokens in variables.css
+    const variablesContent = fs.readFileSync(path.join(__dirname, 'css/variables.css'), 'utf8');
+    const requiredTokens = [
+      '--bg-primary', '--bg-secondary', '--bg-card', '--accent-primary',
+      '--color-success', '--color-error', '--color-warning',
+      '--text-primary', '--text-secondary', '--text-muted',
+      '--border-card', '--shadow-md', '--radius-md'
+    ];
+    for (const token of requiredTokens) {
+      assert(`Design token ${token} defined in variables.css`, variablesContent.includes(token));
+    }
+
+    // 6d. Verify main.css imports all modular component styles
+    const mainCssContent = fs.readFileSync(path.join(__dirname, 'css/main.css'), 'utf8');
+    assert('main.css imports variables.css', mainCssContent.includes('variables.css'));
+    assert('main.css imports navbar.css', mainCssContent.includes('components/navbar.css'));
+    assert('main.css imports buttons.css', mainCssContent.includes('components/buttons.css'));
+    assert('main.css imports forms.css', mainCssContent.includes('components/forms.css'));
+    assert('main.css imports cards.css', mainCssContent.includes('components/cards.css'));
+    assert('main.css imports tables.css', mainCssContent.includes('components/tables.css'));
+    assert('main.css imports modals.css', mainCssContent.includes('components/modals.css'));
+    assert('main.css imports empty-states.css', mainCssContent.includes('components/empty-states.css'));
+    assert('main.css imports loading.css', mainCssContent.includes('components/loading.css'));
+
+    // 6e. Verify all 14 pages link css/main.css
+    for (const page of expectedPages) {
+      const pageHtml = fs.readFileSync(path.join(__dirname, page), 'utf8');
+      assert(`Page ${page} links css/main.css`, pageHtml.includes('css/main.css'));
+    }
+
+    // 6f. Verify all 12 authenticated pages include navbar.js
+    const authenticatedPages = expectedPages.filter(p => p !== 'login.html' && p !== 'register.html');
+    for (const page of authenticatedPages) {
+      const pageHtml = fs.readFileSync(path.join(__dirname, page), 'utf8');
+      assert(`Page ${page} includes navbar.js`, pageHtml.includes('js/components/navbar.js'));
+    }
+
+    // 6g. Verify navbar.js exports 12 items and mobile drawer logic
+    const navbarJsContent = fs.readFileSync(path.join(__dirname, 'js/components/navbar.js'), 'utf8');
+    assert('navbar.js defines NAV_ITEMS', navbarJsContent.includes('NAV_ITEMS = ['));
+    assert('navbar.js contains mobile navigation drawer markup', navbarJsContent.includes('mobile-nav'));
+    assert('navbar.js contains hamburger toggle button markup', navbarJsContent.includes('nav-toggle-btn'));
+
+    // 6h. Verify no hardcoded backend API URLs exist outside config.js
+    const jsDir = path.join(__dirname, 'js');
+    function scanJsFiles(dir, fileList = []) {
+      const entries = fs.readdirSync(dir, { withFileTypes: true });
+      for (const entry of entries) {
+        const fullPath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          scanJsFiles(fullPath, fileList);
+        } else if (entry.isFile() && entry.name.endsWith('.js')) {
+          fileList.push(fullPath);
+        }
+      }
+      return fileList;
+    }
+    const jsFiles = scanJsFiles(jsDir);
+    let hardcodedUrlsFound = 0;
+    for (const file of jsFiles) {
+      if (file.endsWith(path.join('js', 'core', 'config.js'))) continue;
+      const content = fs.readFileSync(file, 'utf8');
+      if (content.includes('http://localhost:5001') || content.includes('http://127.0.0.1:5001')) {
+        console.error(`Found hardcoded API URL in ${file}`);
+        hardcodedUrlsFound++;
+      }
+    }
+    assert('No hardcoded backend API URLs outside config.js', hardcodedUrlsFound === 0);
+
   } catch (err) {
     console.error('Unexpected test error:', err);
     failed++;

@@ -1,16 +1,8 @@
 /* =============================================================================
-   Student Life OS - Dashboard Styles
+   Student Life OS - Dashboard Page Styles
    ============================================================================= */
 
-/* Note: Shared navbar styles are decoupled into css/components/navbar.css */
-
-
-/* Main Dashboard Content */
-.main-content {
-  padding: 2.5rem 1.5rem 4rem;
-  max-width: 1200px;
-  margin: 0 auto;
-}
+/* Main Content Container inherited from main.css */
 
 /* Welcome Hero Card */
 .welcome-card {
@@ -45,7 +37,7 @@
 }
 
 .welcome-title {
-  font-size: 1.75rem;
+  font-size: 1.875rem;
   margin-bottom: 0.375rem;
   letter-spacing: -0.02em;
 }
@@ -76,15 +68,17 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1.25rem;
+  gap: 1rem;
+  flex-wrap: wrap;
 }
 
 .section-title {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
-/* 8-Card Summary Grid */
+/* Summary Grid & Stat Cards handled in cards.css with backwards compatibility here */
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -103,7 +97,7 @@
   }
 }
 
-/* Summary Metric Cards */
+/* Stat Cards */
 .stat-card {
   background: var(--bg-card);
   backdrop-filter: var(--backdrop-blur);
@@ -138,8 +132,8 @@
 }
 
 .stat-icon {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
@@ -152,7 +146,7 @@
 .stat-value {
   font-size: 1.85rem;
   font-weight: 700;
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--font-heading, 'Outfit', sans-serif);
   color: var(--text-primary);
   line-height: 1.15;
 }
@@ -163,7 +157,31 @@
   margin-top: 0.375rem;
 }
 
-/* Loading State Container */
+/* Recent Activity Cards */
+.recent-activity-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.recent-activity-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.875rem 1.25rem;
+  backdrop-filter: var(--backdrop-blur);
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.recent-activity-item:hover {
+  border-color: var(--border-focus);
+  transform: translateX(2px);
+}
+
+/* Loading & Error States */
 .dashboard-loading {
   display: flex;
   flex-direction: column;
@@ -174,16 +192,6 @@
   text-align: center;
 }
 
-.loading-spinner {
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 3px solid rgba(99, 102, 241, 0.2);
-  border-top-color: var(--accent-primary);
-  border-radius: 50%;
-  animation: spin 0.85s linear infinite;
-}
-
-/* Error State Container */
 .dashboard-error {
   background: var(--bg-card);
   border: 1px solid rgba(239, 68, 68, 0.3);
@@ -216,8 +224,4 @@
   font-size: 0.9375rem;
   max-width: 450px;
   margin: 0 auto 1.5rem;
-}
-
-.hidden {
-  display: none !important;
 }

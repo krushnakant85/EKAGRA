@@ -1,0 +1,193 @@
+/* =============================================================================
+   Student Life OS - Reusable Modal & Dialog Components
+   ============================================================================= */
+
+/* Modal Backdrop / Overlay */
+.modal-overlay,
+.modal-backdrop,
+.timeline-modal-backdrop,
+.learning-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(6, 10, 20, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  overflow-y: auto;
+  animation: modalFadeIn 0.2s ease-out;
+}
+
+/* Modal Window / Dialog Container */
+.modal-window,
+.modal-dialog,
+.timeline-modal,
+.learning-modal {
+  background: #111827;
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.65);
+  max-width: 580px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  animation: modalSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(99, 102, 241, 0.3) transparent;
+}
+
+.modal-window::-webkit-scrollbar,
+.modal-dialog::-webkit-scrollbar,
+.timeline-modal::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-window::-webkit-scrollbar-thumb,
+.modal-dialog::-webkit-scrollbar-thumb,
+.timeline-modal::-webkit-scrollbar-thumb {
+  background: rgba(99, 102, 241, 0.3);
+  border-radius: var(--radius-full);
+}
+
+/* Modal Header */
+.modal-header,
+.learning-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.modal-title,
+.modal-header h3,
+.learning-modal-header h3 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+/* Modal Close Button */
+.modal-close-btn,
+.btn-close-modal,
+.modal-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  line-height: 1;
+  transition: all var(--transition-fast);
+  padding: 0;
+}
+
+.modal-close-btn:hover,
+.btn-close-modal:hover,
+.modal-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+.modal-close-btn:focus-visible,
+.btn-close-modal:focus-visible {
+  outline: 2px solid var(--accent-primary);
+}
+
+/* Modal Body */
+.modal-body,
+.modal-content,
+.modal-form {
+  padding: 1.5rem;
+  flex: 1;
+}
+
+/* Modal Footer / Actions */
+.modal-actions,
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(0, 0, 0, 0.15);
+  border-bottom-left-radius: var(--radius-lg);
+  border-bottom-right-radius: var(--radius-lg);
+}
+
+/* Keyframes */
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Mobile Responsive Modal */
+@media (max-width: 640px) {
+  .modal-overlay,
+  .timeline-modal-backdrop,
+  .learning-modal-overlay {
+    padding: 0.75rem;
+    align-items: flex-end;
+  }
+
+  .modal-window,
+  .modal-dialog,
+  .timeline-modal,
+  .learning-modal {
+    max-height: 92vh;
+    border-bottom-left-radius: var(--radius-md);
+    border-bottom-right-radius: var(--radius-md);
+  }
+
+  .modal-header,
+  .modal-body,
+  .modal-actions,
+  .modal-footer {
+    padding: 1rem 1.25rem;
+  }
+
+  .modal-actions,
+  .modal-footer {
+    flex-direction: column-reverse;
+    width: 100%;
+  }
+
+  .modal-actions .btn,
+  .modal-footer .btn,
+  .modal-actions button,
+  .modal-footer button {
+    width: 100%;
+  }
+}
