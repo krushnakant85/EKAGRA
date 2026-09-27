@@ -1,227 +1,515 @@
 # Student Life OS
 
-A centralized personal growth and activity tracking platform for college students.
+> **Track your life. Build your goals. Measure your growth.**
 
-## Architecture & Technology Stack
+A centralized personal growth and activity tracking platform engineered specifically for college students balancing academics, coding practice, physical fitness, nutrition, habits, and personal wellness.
 
-- **Frontend**: HTML5, CSS3, Vanilla JavaScript (ES6+ Modules)
-- **Backend**: Node.js + Express.js
-- **Database**: MySQL
-- **Calculation & Analytics Engine**: Java SE (Independent Lightweight Daemon)
-- **Version Control**: Git + GitHub
+---
 
-## Project Structure
+## 1. Overview
 
+College students frequently struggle with fragmented productivity tooling—using separate timers for studying, spreadsheets for coding problems, fitness apps for workouts, calorie counters for meals, and generic to-do lists for tasks. This fragmentation creates data silos, cognitive overload, and prevents students from seeing how their daily habits connect to their long-term goals.
+
+**Student Life OS** unifies these domains into a single cohesive platform. Rather than serving as a basic to-do list, it establishes a continuous self-improvement feedback loop:
+
+```text
+Track Activities  ──>  Plan & Set Goals  ──>  Measure Daily Progress  ──>  Analyze Trends  ──>  Refine & Improve
 ```
+
+By connecting daily tracking directly with measurable goals and multi-module analytics, Student Life OS empowers students to make data-driven improvements in both their academic performance and personal well-being.
+
+---
+
+## 2. Features & Modules
+
+Student Life OS comprises 12 core functional modules:
+
+1. **Authentication & Profile**: Student registration and authentication with secure JWT tokens, bcrypt password hashing, and comprehensive profile attributes (university, major, semester, physiological metrics, and custom daily targets).
+2. **Dashboard**: Central real-time overview displaying today's study duration, coding time, problems solved, completed tasks and habits, workouts, steps, calorie consumption, latest recorded weight, and daily goal targets.
+3. **Learning Tracker**: Subject catalog and study session tracker supporting Pomodoro intervals, manual timers, and quick entries with pause tracking, live heartbeats, and automatic stale session recovery.
+4. **Coding Tracker**: Dedicated practice logger tracking platforms (LeetCode, Codeforces, HackerRank, etc.), problems solved categorized by difficulty (easy, medium, hard), algorithmic topics, and time spent.
+5. **Tasks & Habits**: Priority-based task management with due dates and completion states; recurring habit tracking with frequency targets, daily check-ins, and streak calculations.
+6. **Goal Management**: Multi-category goal tracking (academic, coding, fitness, nutrition, habit) supporting automatic activity linkage (e.g., auto-updating progress from study or coding hours) and manual checkpoints with milestones.
+7. **Fitness Tracker**: Workout logging with exercise catalogs, muscle group categorization, set/rep/weight tracking, and Rate of Perceived Exertion (RPE) scoring.
+8. **Nutrition Tracker**: Daily meal tracking (breakfast, lunch, dinner, snacks) with integrated food catalog lookup, calorie rollups, and macronutrient breakdowns (protein, carbs, fat, fiber).
+9. **Weight & Calorie Management**: Daily weigh-ins, historical weight charts, BMR and TDEE calculations, and dynamic caloric target recommendations (maintenance, moderate deficit, moderate surplus) powered by the Java SE Calculation Engine.
+10. **Analytics & Reports**: Comprehensive weekly and monthly aggregation reports, category productivity breakdowns, weighted productivity score calculations, and trend analysis.
+11. **Personal Activity Timeline**: Unified chronological activity stream collating study sessions, coding practice, completed tasks, workouts, and nutrition logs across the platform with date filtering and pagination.
+12. **AI Personal Assistant**: Context-aware personal assistant embedded directly into the platform; strictly grounded in the user's personal tracking data across all modules; features dual-mode architecture (Google Gemini API with automatic graceful degradation to a deterministic rules engine).
+
+---
+
+## 3. Technology Stack
+
+### Core Technologies
+- **Frontend**: HTML5, CSS3, Vanilla JavaScript (ES6+ Modules), modern responsive UI with shared mobile navigation drawer.
+- **Backend**: Node.js (18+), Express.js 4, RESTful JSON API.
+- **Database**: MySQL 8.0+ with InnoDB engine, utf8mb4 character set, normalized 3NF schema, and connection pooling (`mysql2/promise`).
+- **Calculation Engine**: Java SE 17+ independent lightweight daemon (`com.sun.net.httpserver`, `java.util.concurrent`).
+- **Version Control & Scripts**: Git, GitHub, native PowerShell automation scripts (`build.ps1`, `run.ps1`, `test.ps1`).
+
+### Technologies Intentionally NOT Used
+To ensure high architectural transparency, low runtime overhead, and maintainability without framework churn, Student Life OS intentionally avoids:
+- React, Vue, Angular, or Svelte (native ES modules and semantic DOM are used).
+- TypeScript or Babel (modern vanilla JavaScript standard library is used).
+- TailwindCSS or CSS-in-JS (vanilla CSS custom properties and component stylesheets are used).
+- Spring Boot or Jakarta EE (lightweight standard Java SE HttpServer is used).
+- MongoDB or Firebase (strictly relational MySQL 8+ with foreign key integrity is used).
+
+---
+
+## 4. Architecture
+
+Student Life OS separates client presentation, business orchestration, relational storage, and heavy numeric calculations into distinct tiers:
+
+```text
++-----------------------------------------------------------------------+
+|                         Frontend (Port 3000)                          |
+|         Vanilla JavaScript ES Modules + Responsive Semantic HTML/CSS  |
++-----------------------------------------------------------------------+
+                                    |
+                          HTTP / REST API (JSON)
+                                    v
++-----------------------------------------------------------------------+
+|                     Backend API Server (Port 5001)                    |
+|                         Node.js + Express.js                          |
+|   [Routes]  ──>  [Controllers]  ──>  [Services]  ──>  [Repositories]   |
++-----------------------------------------------------------------------+
+                |                                       |
+     SQL / Prepared Statements                     HTTP / JSON
+                v                                       v
++-------------------------------+       +-------------------------------+
+|       MySQL 8+ Database       |       |  Java SE Calculation Engine   |
+|          (Port 3306)          |       |          (Port 8081)          |
+|  Normalized 3NF + Migrations  |       |   Mifflin-St Jeor BMR / TDEE  |
++-------------------------------+       +-------------------------------+
+```
+
+### Architectural Layer Responsibilities
+- **Frontend**: Handles user interactions, local session tokens, responsive drawer navigation, and renders view components without build-step transpilation.
+- **Backend Routes & Controllers**: Validate incoming HTTP requests, parse query/body payloads, and enforce JWT authentication.
+- **Backend Services**: Encapsulate cross-module business rules, activity scoring algorithms, and AI context routing.
+- **Backend Repositories**: Execute parameterized SQL queries via `mysql2/promise` connection pools; manage data persistence and transactions.
+- **Java Engine**: Provides deterministic physiological and metabolic calculations (Mifflin-St Jeor formula) in an isolated process to prevent CPU-bound blocking of the Node.js event loop.
+
+---
+
+## 5. Repository Structure
+
+```text
 Student-Life-OS/
 ├── backend/
-│   └── src/
-│       ├── config/          # Database, environment, and app configuration
-│       ├── routes/          # Express route definitions
-│       ├── controllers/     # HTTP request handlers
-│       ├── services/        # Business logic and cross-module workflows
-│       ├── repositories/    # MySQL query layers and prepared statements
-│       ├── middlewares/     # Authentication, validation, and error middlewares
-│       └── utils/           # Shared utility functions
+│   ├── src/
+│   │   ├── config/          # Database connection, environment variables, constants
+│   │   ├── controllers/     # HTTP request handlers and response dispatchers
+│   │   ├── middlewares/     # Authentication, body limits, security, error handling
+│   │   ├── repositories/    # MySQL data access layer with parameterized SQL
+│   │   ├── routes/          # Express route declarations and endpoint mounting
+│   │   ├── services/        # Business logic, analytics rollups, AI provider abstraction
+│   │   └── utils/           # Centralized validation, JWT helpers, password hashing
+│   ├── scripts/             # Migration runner, status inspector, baseline utility
+│   ├── tests/               # 19 automated test suites and master test runner
+│   ├── package.json         # Backend scripts and dependencies
+│   ├── server.js            # Backend application entry point (Port 5001)
+│   └── .env.example         # Environment template
 │
 ├── frontend/
 │   ├── css/
-│   │   ├── components/      # Reusable UI component styling
-│   │   └── pages/           # View-specific stylesheets
-│   └── js/
-│       ├── core/            # Router, state store, and API client
-│       ├── services/        # Client-side API integration services
-│       ├── components/      # Modular UI components
-│       ├── views/           # Page view controllers
-│       └── utils/           # Formatters, DOM helpers, date utilities
+│   │   ├── components/      # Navbar, buttons, forms, cards, modal styling
+│   │   └── pages/           # Page-specific stylesheets
+│   ├── js/
+│   │   ├── components/      # Shared navbar and reusable UI components
+│   │   ├── core/            # Client router, config, API client, local state
+│   │   ├── services/        # Client-side API integration services
+│   │   ├── views/           # Page view controllers and DOM binding logic
+│   │   └── utils/           # Formatters, DOM helpers, date utilities
+│   ├── *.html               # Clean HTML pages (login, dashboard, learning, etc.)
+│   ├── package.json         # Frontend development server scripts
+│   ├── server.js            # Native static development server with clean routes (Port 3000)
+│   └── test.js              # Frontend server routing test suite
 │
 ├── java-engine/
-│   └── src/
-│       └── main/
-│           └── java/
-│               └── com/
-│                   └── studentlifeos/
-│                       └── engine/   # Core algorithms, aggregation & analytics
+│   ├── src/
+│   │   ├── main/java/com/studentlifeos/engine/
+│   │   │   ├── EngineServer.java           # HttpServer daemon, bounded thread pool, lifecycle
+│   │   │   └── calculator/
+│   │   │       ├── CalorieCalculator.java  # Mifflin-St Jeor equations and boundary validation
+│   │   │       └── CalorieResult.java      # Immutable result model and JSON serialization
+│   │   └── test/java/com/studentlifeos/engine/
+│   │       ├── calculator/CalorieCalculatorTest.java  # Pure Java unit test suite
+│   │       └── test/EngineConcurrencyTest.java        # Multi-threaded resilience test
+│   ├── build.ps1            # Standardized PowerShell compilation script
+│   ├── run.ps1              # Standardized PowerShell runner script
+│   ├── test.ps1             # Java unit and concurrency test runner
+│   └── README.md            # Dedicated Java Calculation Engine documentation
 │
-├── database/                # Schema definitions, migrations, and seeds
-├── docs/                    # Architecture diagrams and specifications
-└── README.md
+├── database/
+│   ├── migrations/          # Incremental, forward-only SQL migration files
+│   ├── schema.sql           # Baseline database bootstrap schema
+│   └── seed.sql             # Reference food, muscle group, and exercise catalogs
+│
+├── docs/
+│   ├── DATABASE_MIGRATIONS.md  # Migration guide, advisory locks, and numbering policy
+│   └── TESTING.md              # Detailed test catalog and execution instructions
+│
+└── README.md                # Master repository documentation (this file)
 ```
 
-## Module 12 — AI Personal Assistant
+---
 
-### Purpose
-The AI Personal Assistant is a context-aware assistant embedded directly into Student Life OS. Unlike generic chatbots, it is strictly grounded in the user's personal tracking data across all platform modules (study sessions, coding logs, tasks, habits, workouts, nutrition, weight, goals, timeline, and analytics). It never hallucinates personal metrics and clearly separates measured facts from planning suggestions.
+## 6. Requirements
 
-### Architecture & Provider Abstraction
+Before installing, ensure the following software is installed on your development machine:
+
+- **Node.js**: Version `18.x` or newer (LTS recommended)
+- **npm**: Version `9.x` or newer
+- **MySQL Server**: Version `8.0` or newer (running on port `3306`)
+- **Java SE Development Kit (JDK)**: Version `17` or newer (`javac` and `java` in system `PATH`)
+- **Git**: Version `2.30` or newer
+- **PowerShell**: Version `5.1` or newer (Windows) or standard bash terminal
+
+---
+
+## 7. Installation
+
+### Step 1: Clone the Repository
+Clone the repository using your Git remote:
+```bash
+git clone <repository-url>
+cd Student-Life-OS
 ```
-                  AIService
-                      ↓
-              AIProvider Interface
-             /                    \
-   GeminiProvider           FallbackProvider
- (Google Gemini API)     (Deterministic Rules Engine)
-             \                    /
-              ContextService + PromptService
+
+### Step 2: Install Backend Dependencies
+```bash
+cd backend
+npm install
 ```
-- **`AIProvider`**: Pluggable interface defining `generateResponse({ prompt, systemPrompt, conversationHistory, context })`.
-- **`GeminiProvider`**: Direct REST integration with Google Generative Language API (`gemini-1.5-flash`), with automatic graceful degradation to the FallbackProvider if API key is not configured or in case of network/API limits.
-- **`FallbackProvider`**: Comprehensive deterministic rules engine that generates structured, factual responses and actionable suggestions from live Student Life OS data with zero API key or external dependency.
-- **`ContextService`**: Context router that detects user query intents and selectively queries existing platform services (`dashboardService`, `analyticsService`, `taskService`, etc.) to build a bounded, user-isolated context object.
-- **`PromptService`**: Enforces strict grounding rules, separates data from suggestions, prevents data hallucination, and prepares bounded conversation histories.
 
-### Fallback Mode
-When no API key is provided, the platform operates seamlessly using the `FallbackProvider`. Common student questions (daily summaries, weekly reviews, pending tasks, goal progress, study/coding logs, workout/nutrition summaries, and daily planning) receive deterministic, structured responses.
-
-### Environment Configuration
-Configure in `backend/.env`:
-```env
-AI_PROVIDER=gemini
-GEMINI_API_KEY=
-AI_MODEL=gemini-1.5-flash
-MAX_AI_MESSAGE_LENGTH=4000
-MAX_AI_HISTORY_MESSAGES=15
+### Step 3: Frontend Setup
+The frontend uses native Node.js standard libraries and resolves Express from the parent backend `node_modules`. No external dependencies or separate `npm install` are required:
+```bash
+cd ../frontend
+# Ready immediately; no npm install needed
 ```
-*(No secrets are exposed to the frontend or committed to source control).*
 
-### API Endpoints
-All endpoints require a valid JWT Bearer token:
-- `POST /api/ai/chat`: Send a message and receive an assistant response (auto-creates or continues a conversation).
-- `GET /api/ai/conversations`: List authenticated user's conversations.
-- `GET /api/ai/conversations/:id`: Retrieve conversation details and chronological message history.
-- `DELETE /api/ai/conversations/:id`: Delete conversation and its messages (enforces ownership).
-- `POST /api/ai/summary/daily`: Generate factual daily summary grounded in today's activities.
-- `POST /api/ai/summary/weekly`: Generate weekly performance review with comparison against previous week.
+### Step 4: Configure the Database
+1. Open your MySQL client and create a fresh database:
+   ```sql
+   CREATE DATABASE student_life_os CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+2. Create and configure your environment file in `backend/.env`:
+   ```bash
+   cd ../backend
+   cp .env.example .env
+   ```
+3. Edit `backend/.env` with your MySQL credentials (`DB_USER`, `DB_PASSWORD`).
+4. Execute the automated migration runner to bootstrap tables:
+   ```bash
+   npm run db:migrate
+   ```
+5. Verify that all 13 migrations are applied:
+   ```bash
+   npm run db:status
+   ```
+6. Optionally populate reference exercise and food catalogs:
+   ```bash
+   mysql -u root -p student_life_os < ../database/seed.sql
+   ```
 
-### Conversation Storage
-- **`ai_conversations`**: Stores conversation metadata (`id`, `user_id`, `title`, `created_at`, `updated_at`). FK to `users(id)` ON DELETE CASCADE.
-- **`ai_messages`**: Stores message items (`id`, `conversation_id`, `role`, `content`, `created_at`). FK to `ai_conversations(id)` ON DELETE CASCADE.
-- Indexed by `user_id`, `conversation_id`, and `created_at`. No sensitive keys or duplicate analytics records are stored.
+---
 
-### Security Model
-- Strictly enforces `req.user.id === conversation.user_id` on all endpoints.
-- Client-supplied `user_id` overrides are strictly forbidden.
-- Cross-user data retrieval is completely prevented.
+## 8. Environment Configuration
 
-### Testing
-Automated test suite located at `backend/tests/aiAssistant.test.js`:
-- Covers 28 verification scenarios.
-- Operates deterministically without live API charges or keys.
-- Run via: `node .\backend\tests\aiAssistant.test.js`
+All backend environment settings are centralized in `backend/.env`. A template is provided at [`backend/.env.example`](backend/.env.example):
 
-## Database Management & Migrations
+| Variable | Default Value | Description |
+| :--- | :--- | :--- |
+| `PORT` | `5001` | Port for the Node.js API server |
+| `NODE_ENV` | `development` | Runtime environment (`development` or `production`) |
+| `ALLOWED_ORIGINS` | `http://localhost:3000` | Comma-separated list of allowed CORS client origins |
+| `DB_HOST` | `localhost` | MySQL host address |
+| `DB_PORT` | `3306` | MySQL port |
+| `DB_USER` | `root` | MySQL username |
+| `DB_PASSWORD` | `your_mysql_password_here` | MySQL user password |
+| `DB_NAME` | `student_life_os` | Target database name |
+| `JWT_SECRET` | *(Random Secret)* | Secret key used for signing JWT tokens |
+| `JWT_EXPIRES_IN` | `7d` | Token expiration duration |
+| `JAVA_ENGINE_URL` | `http://localhost:8081` | Base URL of the Java Calculation Engine |
+| `AI_PROVIDER` | `gemini` | Primary AI provider (`gemini` or `fallback`) |
+| `GEMINI_API_KEY` | *(Empty / Optional)* | Google Gemini API key (defaults gracefully to Fallback if blank) |
+| `AI_MODEL` | `gemini-1.5-flash` | Gemini model identifier |
+| `MAX_AI_MESSAGE_LENGTH` | `4000` | Maximum character length for incoming chat messages |
+| `MAX_AI_HISTORY_MESSAGES`| `15` | Maximum conversation messages passed for context grounding |
 
-Student Life OS uses a deterministic, forward-only migration system with MySQL advisory locks, automatic base schema bootstrapping, and baseline tracking.
+### Java Engine Environment Configuration
+- `JAVA_ENGINE_PORT`: Optional environment variable to override the Java Calculation Engine default port (`8081`). Can also be passed as a command-line argument (`.\run.ps1 8085`).
 
-Detailed developer documentation is available at [`docs/DATABASE_MIGRATIONS.md`](docs/DATABASE_MIGRATIONS.md).
+> **SECURITY NOTE**: `.env` is git-ignored and must **never** be committed to source control. Never store production credentials or API keys in repository files.
 
-### Prerequisites
-- **MySQL 8.0+** running locally or via remote connection
-- **Node.js 18+**
-- Configured environment variables in `backend/.env` (`DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`)
+---
+
+## 9. Database Migrations
+
+Student Life OS uses a deterministic, forward-only migration system featuring MySQL advisory locking (`GET_LOCK`), baseline tracking, and SHA-256 checksum verification.
+
+Detailed migration policies are documented in [`docs/DATABASE_MIGRATIONS.md`](docs/DATABASE_MIGRATIONS.md).
 
 ### Migration Commands (Run from `backend/`)
 ```bash
 # Check status of all migrations (Applied vs Pending)
 npm run db:status
 
-# Execute all pending migrations
+# Execute all pending migrations deterministically
 npm run db:migrate
 
-# Baseline an existing database (records historical migrations as applied without DDL execution)
+# Baseline an existing database (records existing migrations as applied without DDL re-execution)
 npm run db:baseline
 ```
 
-### Fresh Database Setup Workflow
-1. Create a fresh empty database in MySQL:
-   ```sql
-   CREATE DATABASE student_life_os CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-   ```
-2. Configure credentials in `backend/.env`.
-3. Run migrations (automatically bootstraps `database/schema.sql` and executes all migrations):
-   ```bash
-   cd backend
-   npm run db:migrate
-   ```
-4. Verify migration status:
-   ```bash
-   npm run db:status
-   ```
-5. Populate reference exercise & food catalogs if desired:
-   ```bash
-   mysql -u root -p student_life_os < ../database/seed.sql
-   ```
-6. Start the application servers.
+- **Forward-Only**: Because MySQL DDL statements trigger implicit commits and cannot be rolled back in transactions, schema changes are strictly forward-only.
+- **Idempotency**: Running `npm run db:migrate` repeatedly is completely safe; already-applied migrations are skipped.
+- **Advisory Locks**: Prevents race conditions during concurrent deployments.
 
-### Existing Database Setup Workflow
-For databases that already contain application tables from prior manual development:
-1. Ensure `backend/.env` points to the existing database.
-2. Run baseline to safely record existing migrations in `schema_migrations`:
-   ```bash
-   cd backend
-   npm run db:baseline
-   ```
-3. Verify status:
-   ```bash
-   npm run db:status
-   ```
+---
 
-### Historical Migration Numbering Gaps
-- `database/migrations/` starts at `002_add_profile_fields.sql` and has a gap at `012`.
-- **Missing `001`**: Represents the initial base schema originally loaded from `database/schema.sql`.
-- **Missing `012`**: Historical gap from Module 9 to 10 development.
-- **Rule**: Do **NOT** rename or renumber historical migrations. New migrations must use sequential numbering starting from **`016`** (e.g. `016_add_feature.sql`).
+## 10. Running the Application
 
-## Development Setup & Server Commands
+Student Life OS requires three lightweight processes during local development:
 
 ### 1. Backend API Server (Port 5001)
-- **URL**: `http://localhost:5001`
-- **Start Command**:
-  ```bash
-  cd backend
-  npm run dev
-  ```
+```bash
+cd backend
+npm run dev
+```
+- **Base URL**: `http://localhost:5001`
+- **Why Port 5001?**: macOS Monterey and newer bind port 5000 to the native AirPlay/Control Center receiver. Using port 5001 avoids port collision out-of-the-box across all operating systems.
 
 ### 2. Frontend Development Server (Port 3000)
-- **URL**: `http://localhost:3000`
-- **Features**: Native Node.js server with clean URL routing (`/login`, `/profile`, `/learning`, `/coding`, `/tasks-habits`, `/goals`, `/fitness`, `/nutrition`, `/weight-calories`, `/analytics`, `/timeline`, `/ai-assistant`) and direct `.html` support.
-- **Start Command**:
-  ```bash
-  cd frontend
-  npm run dev
-  ```
+```bash
+cd frontend
+npm run dev
+```
+- **Base URL**: `http://localhost:3000`
+- **Features**: Native static server providing clean routing, MIME resolution, and directory traversal protection.
 
 ### 3. Java SE Calculation Engine (Port 8081)
-- **URL**: `http://localhost:8081`
-- **Documentation**: [`java-engine/README.md`](java-engine/README.md)
-- **Build & Run via PowerShell**:
+```powershell
+cd java-engine
+.\run.ps1
+```
+Or manually using `java`:
+```bash
+cd java-engine
+javac -d out src/main/java/com/studentlifeos/engine/*.java src/main/java/com/studentlifeos/engine/calculator/*.java
+java -cp out com.studentlifeos.engine.EngineServer
+```
+- **Base URL**: `http://localhost:8081`
+
+---
+
+## 11. Frontend Routes
+
+The frontend server provides clean, extension-free URL routing alongside direct `.html` support:
+
+| Clean Route | Target File | Purpose |
+| :--- | :--- | :--- |
+| `/` or `/dashboard` | `index.html` | Today's command center & metrics overview |
+| `/login` | `login.html` | Student login page |
+| `/register` | `register.html` | Student registration & onboarding |
+| `/profile` | `profile.html` | Personal profile, academic details, and physiological targets |
+| `/learning` | `learning.html` | Subject management and Pomodoro/timer study sessions |
+| `/coding` | `coding.html` | Coding practice logger and problem counters |
+| `/tasks-habits` | `tasks-habits.html` | Task tracking and recurring habit check-ins |
+| `/goals` | `goals.html` | Automatic and manual goal management with milestones |
+| `/fitness` | `fitness.html` | Workout logger with exercise catalog and set/rep tracking |
+| `/nutrition` | `nutrition.html` | Meal logger with nutritional catalog and macro breakdowns |
+| `/weight-calories` | `weight-calories.html` | Weigh-in logs, BMR/TDEE estimates, and calorie targets |
+| `/analytics` | `analytics.html` | Weekly/monthly productivity reports and score breakdowns |
+| `/timeline` | `timeline.html` | Unified chronological activity feed across all modules |
+| `/ai-assistant` | `ai-assistant.html` | Context-aware, data-grounded AI chat assistant |
+
+---
+
+## 12. Backend API Overview
+
+All protected endpoints require an `Authorization: Bearer <token>` header:
+
+| Endpoint Group | Base Route | Auth Required | Description |
+| :--- | :--- | :---: | :--- |
+| **Authentication** | `/api/auth` | Mixed | Registration (`/register`), Login (`/login`), and Profile fetch (`/me`) |
+| **Dashboard** | `/api/dashboard` | Yes | Real-time today's summary metrics (`/summary`) |
+| **Profile** | `/api/profile` | Yes | Get profile (`GET /`), update profile (`PUT /`), update weight (`PUT /weight`) |
+| **Learning** | `/api/learning` | Yes | Subjects (`/subjects`) and study sessions (`/sessions`) |
+| **Coding** | `/api/coding` | Yes | Coding logs (`/logs`) and problem stats (`/stats`) |
+| **Tasks** | `/api/tasks` | Yes | Task CRUD and status transitions |
+| **Habits** | `/api/habits` | Yes | Habit definitions and daily check-in logs (`/logs`) |
+| **Goals** | `/api/goals` | Yes | Goal tracking, automatic progress syncing, and milestones |
+| **Fitness** | `/api/fitness` | Yes | Workouts, exercise catalog, set records, and volume stats |
+| **Nutrition** | `/api/nutrition` | Yes | Meals, food catalog lookup, and daily macro totals |
+| **Weight & Calories** | `/api/weight-calories` | Yes | Weigh-in entries, Java-powered calorie estimates (`/estimate`), and target selection |
+| **Analytics** | `/api/analytics` | Yes | Weekly/monthly productivity rollups and category scores |
+| **Timeline** | `/api/timeline` | Yes | Consolidated multi-module activity event feed with pagination |
+| **AI Assistant** | `/api/ai` | Yes | Chat conversations (`/chat`, `/conversations`), daily summaries, and weekly reviews |
+| **Health & Diagnostics** | `/api/test` | No | API liveness check (`GET /api/test`, `GET /api/test`) |
+
+---
+
+## 13. Java SE Calculation Engine
+
+The Java Calculation Engine is an independent daemon providing strictly typed, deterministic numeric calculations using the Mifflin-St Jeor formula. Complete documentation is located at [`java-engine/README.md`](java-engine/README.md).
+
+### Endpoints
+- **`GET /health`**: Lightweight health check returning `{"status":"healthy","service":"student-life-os-java-engine"}`.
+- **`POST /calculate/calories`**: Computes BMR, TDEE, and targets from user physiological metrics:
+  ```json
+  // Request
+  {
+    "age": 22,
+    "gender": "male",
+    "height_cm": 178,
+    "weight_kg": 75,
+    "activity_level": "moderate"
+  }
+
+  // Response (200 OK)
+  {
+    "success": true,
+    "data": {
+      "bmr": 1758,
+      "tdee": 2724,
+      "maintenance_calories": 2724,
+      "moderate_deficit_calories": 2424,
+      "moderate_surplus_calories": 3024
+    }
+  }
+  ```
+
+---
+
+## 14. Testing
+
+Student Life OS features complete automated regression testing across all modules without third-party test runners. For detailed suite listings and individual execution commands, refer to [`docs/TESTING.md`](docs/TESTING.md).
+
+### 1. Run Master Backend Test Suite (19 Suites)
+```bash
+cd backend
+npm test
+```
+The consolidated test runner automatically discovers all `*.test.js` files and executes:
+- `aiAssistant.test.js`
+- `analytics.test.js`
+- `authentication.test.js`
+- `backendSecurity.test.js`
+- `codingTracker.test.js`
+- `dashboard.test.js`
+- `deploymentSecurity.test.js`
+- `fitness.test.js`
+- `frontendAuthSession.test.js`
+- `frontendServerRouting.test.js`
+- `goals.test.js`
+- `migrationRunner.test.js`
+- `navigationResponsive.test.js`
+- `nutrition.test.js`
+- `profile.test.js`
+- `studySessions.test.js`
+- `tasksHabits.test.js`
+- `timeline.test.js`
+- `weightCalories.test.js`
+
+### 2. Run Frontend Routing Test Suite
+```bash
+cd frontend
+npm test
+```
+
+### 3. Run Java Calculation Engine Tests
+```powershell
+cd java-engine
+.\test.ps1
+```
+Executes 34 unit tests in `CalorieCalculatorTest` and 10 multi-threaded concurrency/resilience assertions in `EngineConcurrencyTest`.
+
+---
+
+## 15. Security
+
+Student Life OS incorporates layered security controls throughout the frontend, backend, database, and calculation tiers:
+
+- **JWT Authentication & Expiration**: Signed tokens with configured expiration (`7d`). The frontend client validates payload expiration timestamps and automatically clears expired sessions.
+- **Password Protection**: Passwords hashed using `bcryptjs` with salt rounds. Plaintext passwords and `password_hash` fields are strictly excluded from all user-facing responses.
+- **Resource Ownership & IDOR Protection**: Every protected endpoint enforces `req.user.id === resource.user_id` at the service and repository layers. Cross-user data mutation or retrieval is rejected.
+- **Parameterized SQL**: All database operations use prepared statements with placeholder parameters (`?`) via `mysql2/promise`, neutralizing SQL injection vectors.
+- **Security Headers & Technology Cloaking**: Helmet middleware configures security headers; `X-Powered-By` headers are explicitly disabled across both Express backend and frontend servers.
+- **CORS Protection**: Access restricted to configured trusted origins (`ALLOWED_ORIGINS`).
+- **Payload Size Limits**: Request body size capped at `64 KB` across both Node.js and Java engine servers to prevent memory exhaustion and DoS attacks.
+- **Production Error Sanitization**: Database schemas, raw SQL queries, and stack traces are suppressed in production mode.
+- **Grounded AI Data Protection**: The AI Assistant operates on bounded, user-isolated context objects. It enforces strict grounding rules to separate measured data from suggestions and does not expose API keys or server configuration.
+
+---
+
+## 16. Development Workflow
+
+Maintain code quality and stability by following the standard development cycle:
+
+```text
+1. Make targeted changes  ──>  2. Run Tests (npm test)  ──>  3. Verify Java (test.ps1)  ──>  4. Check Diff Hygiene
+```
+
+### Verification Commands
+```bash
+# 1. Run all 19 backend test suites
+cd backend
+npm test
+
+# 2. Run Java unit and concurrency suites
+cd ../java-engine
+.\test.ps1
+
+# 3. Check for whitespace errors or conflict markers
+git diff --check
+
+# 4. Review changed files
+git status
+git diff --stat
+```
+
+---
+
+## 17. Troubleshooting
+
+### Port Already in Use (Windows)
+If port `5001`, `3000`, or `8081` is occupied:
+```powershell
+# Identify process ID using the port
+Get-NetTCPConnection -LocalPort 5001 -ErrorAction SilentlyContinue | Select-Object LocalPort, OwningProcess
+
+# Terminate the lingering process
+Stop-Process -Id <process-id> -Force
+```
+
+### Database Connection Failure
+- Ensure MySQL 8+ service is running (`Get-Service MySQL*` or `services.msc`).
+- Check that credentials in `backend/.env` match your MySQL setup.
+- Verify the database exists:
+  ```sql
+  CREATE DATABASE IF NOT EXISTS student_life_os;
+  ```
+- Run `npm run db:status` from `backend/` to verify migration state.
+
+### Java Engine Unavailable (`HTTP 503`)
+- If the backend returns `Calculation engine is currently unavailable`, verify the Java daemon is running on port `8081`:
+  ```powershell
+  curl http://localhost:8081/health
+  ```
+- If not running, compile and start the engine:
   ```powershell
   cd java-engine
-  .\build.ps1
   .\run.ps1
   ```
-- **Manual Build & Run**:
-  ```bash
-  cd java-engine
-  javac -d out src/main/java/com/studentlifeos/engine/*.java src/main/java/com/studentlifeos/engine/calculator/*.java
-  java -cp out com.studentlifeos.engine.EngineServer
-  ```
+- Check that `JAVA_ENGINE_URL` in `backend/.env` points to `http://localhost:8081`.
 
-### 4. Running Automated Tests
-- **Backend Test Suites (19 Suites)**:
-  ```bash
-  cd backend
-  npm test
-  ```
-- **Frontend Server Routing Test Suite**:
-  ```bash
-  cd frontend
-  npm test
-  ```
-- **Java Engine Test Suites (Unit & Concurrency)**:
-  ```powershell
-  cd java-engine
-  .\test.ps1
-  ```
-
+### Frontend Cannot Connect to Backend
+- Confirm the backend server is running on `http://localhost:5001` by visiting `http://localhost:5001/api/test`.
+- Verify `ALLOWED_ORIGINS` in `backend/.env` includes `http://localhost:3000`.
+- Verify `API_BASE_URL` in `frontend/js/core/config.js` resolves to `http://localhost:5001/api`.
 
