@@ -22,7 +22,7 @@ By connecting daily tracking directly with measurable goals and multi-module ana
 
 ## 2. Features & Modules
 
-Student Life OS comprises 12 core functional modules:
+Student Life OS comprises 11 core functional modules:
 
 1. **Authentication & Profile**: Student registration and authentication with secure JWT tokens, bcrypt password hashing, and comprehensive profile attributes (university, major, semester, physiological metrics, and custom daily targets).
 2. **Dashboard**: Central real-time overview displaying today's study duration, coding time, problems solved, completed tasks and habits, workouts, steps, calorie consumption, latest recorded weight, and daily goal targets.
@@ -35,7 +35,6 @@ Student Life OS comprises 12 core functional modules:
 9. **Weight & Calorie Management**: Daily weigh-ins, historical weight charts, BMR and TDEE calculations, and dynamic caloric target recommendations (maintenance, moderate deficit, moderate surplus) powered by the Java SE Calculation Engine.
 10. **Analytics & Reports**: Comprehensive weekly and monthly aggregation reports, category productivity breakdowns, weighted productivity score calculations, and trend analysis.
 11. **Personal Activity Timeline**: Unified chronological activity stream collating study sessions, coding practice, completed tasks, workouts, and nutrition logs across the platform with date filtering and pagination.
-12. **AI Personal Assistant**: Context-aware personal assistant embedded directly into the platform; strictly grounded in the user's personal tracking data across all modules; features dual-mode architecture (Google Gemini API with automatic graceful degradation to a deterministic rules engine).
 
 ---
 
@@ -88,7 +87,7 @@ Student Life OS separates client presentation, business orchestration, relationa
 ### Architectural Layer Responsibilities
 - **Frontend**: Handles user interactions, local session tokens, responsive drawer navigation, and renders view components without build-step transpilation.
 - **Backend Routes & Controllers**: Validate incoming HTTP requests, parse query/body payloads, and enforce JWT authentication.
-- **Backend Services**: Encapsulate cross-module business rules, activity scoring algorithms, and AI context routing.
+- **Backend Services**: Encapsulate cross-module business rules and activity scoring algorithms.
 - **Backend Repositories**: Execute parameterized SQL queries via `mysql2/promise` connection pools; manage data persistence and transactions.
 - **Java Engine**: Provides deterministic physiological and metabolic calculations (Mifflin-St Jeor formula) in an isolated process to prevent CPU-bound blocking of the Node.js event loop.
 
@@ -105,10 +104,10 @@ Student-Life-OS/
 │   │   ├── middlewares/     # Authentication, body limits, security, error handling
 │   │   ├── repositories/    # MySQL data access layer with parameterized SQL
 │   │   ├── routes/          # Express route declarations and endpoint mounting
-│   │   ├── services/        # Business logic, analytics rollups, AI provider abstraction
+│   │   ├── services/        # Business logic and analytics rollups
 │   │   └── utils/           # Centralized validation, JWT helpers, password hashing
 │   ├── scripts/             # Migration runner, status inspector, baseline utility
-│   ├── tests/               # 19 automated test suites and master test runner
+│   ├── tests/               # 18 automated test suites and master test runner
 │   ├── package.json         # Backend scripts and dependencies
 │   ├── server.js            # Backend application entry point (Port 5001)
 │   └── .env.example         # Environment template
@@ -237,11 +236,6 @@ All backend environment settings are centralized in `backend/.env`. A template i
 | `JWT_SECRET` | *(Random Secret)* | Secret key used for signing JWT tokens |
 | `JWT_EXPIRES_IN` | `7d` | Token expiration duration |
 | `JAVA_ENGINE_URL` | `http://localhost:8081` | Base URL of the Java Calculation Engine |
-| `AI_PROVIDER` | `gemini` | Primary AI provider (`gemini` or `fallback`) |
-| `GEMINI_API_KEY` | *(Empty / Optional)* | Google Gemini API key (defaults gracefully to Fallback if blank) |
-| `AI_MODEL` | `gemini-1.5-flash` | Gemini model identifier |
-| `MAX_AI_MESSAGE_LENGTH` | `4000` | Maximum character length for incoming chat messages |
-| `MAX_AI_HISTORY_MESSAGES`| `15` | Maximum conversation messages passed for context grounding |
 
 ### Java Engine Environment Configuration
 - `JAVA_ENGINE_PORT`: Optional environment variable to override the Java Calculation Engine default port (`8081`). Can also be passed as a command-line argument (`.\run.ps1 8085`).
@@ -328,7 +322,6 @@ The frontend server provides clean, extension-free URL routing alongside direct 
 | `/weight-calories` | `weight-calories.html` | Weigh-in logs, BMR/TDEE estimates, and calorie targets |
 | `/analytics` | `analytics.html` | Weekly/monthly productivity reports and score breakdowns |
 | `/timeline` | `timeline.html` | Unified chronological activity feed across all modules |
-| `/ai-assistant` | `ai-assistant.html` | Context-aware, data-grounded AI chat assistant |
 
 ---
 
@@ -351,7 +344,6 @@ All protected endpoints require an `Authorization: Bearer <token>` header:
 | **Weight & Calories** | `/api/weight-calories` | Yes | Weigh-in entries, Java-powered calorie estimates (`/estimate`), and target selection |
 | **Analytics** | `/api/analytics` | Yes | Weekly/monthly productivity rollups and category scores |
 | **Timeline** | `/api/timeline` | Yes | Consolidated multi-module activity event feed with pagination |
-| **AI Assistant** | `/api/ai` | Yes | Chat conversations (`/chat`, `/conversations`), daily summaries, and weekly reviews |
 | **Health & Diagnostics** | `/api/test` | No | API liveness check (`GET /api/test`, `GET /api/test`) |
 
 ---
@@ -392,13 +384,12 @@ The Java Calculation Engine is an independent daemon providing strictly typed, d
 
 Student Life OS features complete automated regression testing across all modules without third-party test runners. For detailed suite listings and individual execution commands, refer to [`docs/TESTING.md`](docs/TESTING.md).
 
-### 1. Run Master Backend Test Suite (19 Suites)
+### 1. Run Master Backend Test Suite (18 Suites)
 ```bash
 cd backend
 npm test
 ```
 The consolidated test runner automatically discovers all `*.test.js` files and executes:
-- `aiAssistant.test.js`
 - `analytics.test.js`
 - `authentication.test.js`
 - `backendSecurity.test.js`
@@ -445,7 +436,6 @@ Student Life OS incorporates layered security controls throughout the frontend, 
 - **CORS Protection**: Access restricted to configured trusted origins (`ALLOWED_ORIGINS`).
 - **Payload Size Limits**: Request body size capped at `64 KB` across both Node.js and Java engine servers to prevent memory exhaustion and DoS attacks.
 - **Production Error Sanitization**: Database schemas, raw SQL queries, and stack traces are suppressed in production mode.
-- **Grounded AI Data Protection**: The AI Assistant operates on bounded, user-isolated context objects. It enforces strict grounding rules to separate measured data from suggestions and does not expose API keys or server configuration.
 
 ---
 

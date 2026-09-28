@@ -1,90 +1,87 @@
 /* =============================================================================
-   Student Life OS - Design Tokens & Theme Variables
+   Student Life OS - Theme Variable Bridge & Compatibility Layer
+   References frontend/css/tokens.css as the single source of truth
    ============================================================================= */
 
+@import url('./tokens.css');
+
 :root {
-  /* Color Palette - Modern Dark Theme */
-  --bg-primary: #0a0e17;
-  --bg-secondary: #111827;
-  --bg-card: rgba(17, 24, 39, 0.85);
-  --bg-card-hover: rgba(31, 41, 55, 0.85);
-  --bg-card-glass: rgba(17, 24, 39, 0.75);
-  --bg-input: #1a2234;
-  --bg-input-focus: #1f293d;
+  /* Backward-compatible alias tokens mapped directly to design tokens */
+  --bg-primary: var(--bg);
+  --bg-secondary: var(--bg);
+  --bg-card: var(--surface);
+  --bg-card-hover: var(--surface-raised);
+  --bg-card-glass: var(--surface);
+  --bg-input: var(--surface-raised);
+  --bg-input-focus: var(--surface-raised);
 
-  /* Accent Colors */
-  --accent-primary: #6366f1;
-  --accent-primary-hover: #4f46e5;
-  --accent-glow: rgba(99, 102, 241, 0.35);
-  --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
-  --accent-surface: rgba(99, 102, 241, 0.12);
+  /* Accent Mappings */
+  --accent-primary: var(--accent);
+  --accent-primary-hover: var(--accent-hover);
+  --accent-glow: rgba(108, 99, 255, 0.25);
+  --accent-surface: var(--accent-subtle);
 
-  /* Functional Colors */
-  --color-success: #10b981;
-  --color-success-bg: rgba(16, 185, 129, 0.12);
-  --color-error: #ef4444;
-  --color-error-bg: rgba(239, 68, 68, 0.12);
-  --color-warning: #f59e0b;
-  --color-warning-bg: rgba(245, 158, 11, 0.12);
-  --color-info: #0284c7;
-  --color-info-bg: rgba(2, 132, 199, 0.12);
+  /* Functional Roles */
+  --color-success: var(--success);
+  --color-success-bg: var(--success-subtle);
+  --color-error: var(--danger);
+  --color-error-bg: var(--danger-subtle);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-subtle);
+  --color-info: var(--accent);
+  --color-info-bg: var(--accent-subtle);
 
   /* Typography Colors */
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --text-inverse: #0f172a;
+  --text-primary: #ECEEF3;
+  --text-secondary: var(--text-secondary);
+  --text-muted: var(--text-secondary);
+  --text-tertiary: var(--text-tertiary);
+  --text-inverse: var(--bg);
 
   /* Fonts */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: var(--font-body);
+  --font-number: var(--font-numbers);
 
   /* Typography Sizing */
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.25rem;
-  --text-2xl: 1.5rem;
-  --text-3xl: 1.875rem;
-  --text-4xl: 2.25rem;
+  --text-xs: var(--type-12);
+  --text-sm: var(--type-14);
+  --text-base: var(--type-16);
+  --text-lg: var(--type-20);
+  --text-xl: var(--type-20);
+  --text-2xl: var(--type-28);
+  --text-3xl: var(--type-28);
+  --text-4xl: var(--type-36);
 
-  /* Borders & Dividers */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-focus: rgba(99, 102, 241, 0.6);
-  --border-card: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.16);
+  /* Borders & Dividers: 1px hairline border */
+  --border-subtle: var(--border);
+  --border-focus: var(--accent);
+  --border-card: var(--border);
+  --border-strong: #2a3344;
 
-  /* Shadows & Glass Effects */
-  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 25px var(--accent-glow);
-  --backdrop-blur: blur(16px);
+  /* Shadows: Strict NO drop shadows per design token spec */
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-glow: none;
+  --backdrop-blur: none;
 
   /* Sizing & Radius */
   --radius-xs: 4px;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-full: 9999px;
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-card);
+  --radius-lg: var(--radius-card);
+  --radius-xl: var(--radius-card);
 
   /* Spacing */
-  --space-2xs: 0.25rem;
-  --space-xs: 0.5rem;
-  --space-sm: 0.75rem;
-  --space-md: 1rem;
-  --space-lg: 1.5rem;
-  --space-xl: 2rem;
-  --space-2xl: 3rem;
+  --space-2xs: var(--space-4);
+  --space-xs: var(--space-8);
+  --space-sm: var(--space-12);
+  --space-md: var(--space-16);
+  --space-lg: var(--space-24);
+  --space-xl: var(--space-32);
+  --space-2xl: var(--space-48);
 
   /* Container Max Widths */
-  --container-max-width: 1200px;
-  --container-wide-max-width: 1400px;
-
-  /* Transitions */
-  --transition-fast: 150ms ease;
-  --transition-normal: 250ms ease;
-  --transition-slow: 350ms ease;
+  --container-max-width: var(--content-max-width);
+  --container-wide-max-width: var(--content-max-width);
 }

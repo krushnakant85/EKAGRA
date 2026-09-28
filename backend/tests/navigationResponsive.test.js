@@ -45,7 +45,7 @@ async function runTests() {
     }
   }
 
-  // 12 Authenticated application pages
+  // 11 Authenticated application pages
   const authenticatedPages = [
     'index.html',
     'profile.html',
@@ -57,8 +57,7 @@ async function runTests() {
     'nutrition.html',
     'weight-calories.html',
     'analytics.html',
-    'timeline.html',
-    'ai-assistant.html'
+    'timeline.html'
   ];
 
   // -----------------------------------------------------------
@@ -85,7 +84,7 @@ async function runTests() {
   }
   recordResult(
     1,
-    'Navbar component and styles exist on all 12 authenticated pages',
+    'Navbar component and styles exist on all 11 authenticated pages',
     allAuthPagesHaveNavbar
   );
 
@@ -157,7 +156,6 @@ async function runTests() {
     '/weight-calories',
     '/analytics',
     '/timeline',
-    '/ai-assistant',
     '/profile'
   ];
 
@@ -168,7 +166,7 @@ async function runTests() {
 
   recordResult(
     3,
-    'All 12 clean navigation routes are defined in NAV_ITEMS',
+    'All 11 clean navigation routes are defined in NAV_ITEMS',
     routesMatch,
     `Actual: ${JSON.stringify(actualRoutes)}`
   );
@@ -191,7 +189,6 @@ async function runTests() {
     { input: '/weight-calories', expected: '/weight-calories' },
     { input: '/analytics', expected: '/analytics' },
     { input: '/timeline', expected: '/timeline' },
-    { input: '/ai-assistant', expected: '/ai-assistant' },
     { input: '/profile', expected: '/profile' }
   ];
 
@@ -473,7 +470,7 @@ async function runTests() {
     typeof navbarModule.normalizePath === 'function' &&
     typeof navbarModule.getInitials === 'function' &&
     Array.isArray(navbarModule.NAV_ITEMS) &&
-    navbarModule.NAV_ITEMS.length === 12;
+    navbarModule.NAV_ITEMS.length === 11;
 
   recordResult(
     14,

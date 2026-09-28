@@ -101,21 +101,51 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // 2. Populate Date
-      if (dashboardDatePill) {
-        dashboardDatePill.textContent = `📅 ${formatFriendlyDate(data.date)}`;
+      const dateTextEl = document.getElementById('dashboardDateText');
+      if (dateTextEl) {
+        dateTextEl.textContent = formatFriendlyDate(data.date);
+      } else if (dashboardDatePill) {
+        dashboardDatePill.textContent = formatFriendlyDate(data.date);
       }
 
-      // 3. Populate 8 Summary Metric Cards
+      // 3. Populate 8 Summary Metric Cards with Zero-State Intelligence
       const summary = data.summary;
 
-      studyHoursVal.textContent = `${summary.study_hours} hrs`;
-      codingHoursVal.textContent = `${summary.coding_hours} hrs`;
-      codingProblemsVal.textContent = String(summary.coding_problems);
-      completedTasksVal.textContent = String(summary.completed_tasks);
-      completedHabitsVal.textContent = String(summary.completed_habits);
-      workoutsVal.textContent = String(summary.workouts);
-      stepsVal.textContent = Number(summary.steps).toLocaleString();
-      caloriesVal.textContent = `${Number(summary.calories_consumed).toLocaleString()} kcal`;
+      function setMetric(cardId, valEl, subId, rawVal, unit, zeroPrompt, activeSub, progressId, targetVal) {
+        const card = document.getElementById(cardId);
+        const sub = document.getElementById(subId);
+        const progress = progressId ? document.getElementById(progressId) : null;
+        const num = parseFloat(rawVal) || 0;
+
+        if (num === 0) {
+          if (card) card.classList.add('stat-empty');
+          if (valEl) valEl.textContent = unit ? `0 ${unit}` : '0';
+          if (sub) sub.textContent = zeroPrompt;
+          if (progress) progress.style.width = '0%';
+        } else {
+          if (card) card.classList.remove('stat-empty');
+          const formattedVal = unit === 'steps' ? Number(rawVal).toLocaleString() : (unit ? `${rawVal} ${unit}` : String(rawVal));
+          if (valEl) valEl.textContent = formattedVal;
+          if (sub) sub.textContent = activeSub;
+          if (progress && targetVal && targetVal > 0) {
+            const pct = Math.min(100, Math.round((num / targetVal) * 100));
+            progress.style.width = `${pct}%`;
+          }
+        }
+      }
+
+      const studyTarget = parseFloat(user.target_study_hours_daily) || 4;
+      const stepsTarget = parseInt(user.target_steps_daily, 10) || 8000;
+      const calorieTarget = parseInt(summary.calorie_target || user.target_calories_daily, 10) || 2200;
+
+      setMetric('cardStudyHours', studyHoursVal, 'studyHoursSub', summary.study_hours, 'hrs', 'Log your first session', 'Time studied today', 'studyHoursProgress', studyTarget);
+      setMetric('cardCodingHours', codingHoursVal, 'codingHoursSub', summary.coding_hours, 'hrs', 'Log development time', 'Development time');
+      setMetric('cardCodingProblems', codingProblemsVal, 'codingProblemsSub', summary.coding_problems, '', 'Solve your first problem', 'Problems solved');
+      setMetric('cardCompletedTasks', completedTasksVal, 'completedTasksSub', summary.completed_tasks, '', 'Complete a task today', 'Tasks finished today', 'tasksProgress', 5);
+      setMetric('cardCompletedHabits', completedHabitsVal, 'completedHabitsSub', summary.completed_habits, '', 'Check off daily habits', 'Habits checked off', 'habitsProgress', 4);
+      setMetric('cardWorkouts', workoutsVal, 'workoutsSub', summary.workouts, '', 'Record a training session', 'Training sessions');
+      setMetric('cardSteps', stepsVal, 'stepsSub', summary.steps, 'steps', 'Log steps to hit your goal', 'Pedometer step count', 'stepsProgress', stepsTarget);
+      setMetric('cardCalories', caloriesVal, 'caloriesSub', summary.calories_consumed, 'kcal', 'Log meals for nutrition', 'Dietary calories logged', 'caloriesProgress', calorieTarget);
 
       // Show content, hide loading
       loadingContainer.classList.add('hidden');
@@ -204,17 +234,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function getActivityIcon(type) {
     const icons = {
-      study: '📚',
-      coding: '💻',
-      task: '✅',
-      habit: '🔥',
-      workout: '💪',
-      meal: '🥗',
-      weight: '⚖️',
-      goal: '🎯',
-      system: '⚙️'
+      study: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>',
+      coding: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>',
+      task: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><polyline points="9 11 12 14 22 4"></polyline></svg>',
+      habit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>',
+      workout: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16M18 4v16M2 8h4M2 16h4M18 8h4M18 16h4M6 12h12"></path></svg>',
+      meal: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>',
+      weight: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>',
+      goal: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>',
+      system: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle></svg>'
     };
-    return icons[type] || '📌';
+    return icons[type] || '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"></circle></svg>';
   }
 
   /**
@@ -230,26 +260,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (items.length === 0) {
         container.innerHTML = `
-          <div style="background: rgba(18, 22, 37, 0.5); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 1.5rem; text-align: center; color: var(--text-muted);">
-            No recent activities found. Track your study, coding, workouts, or meals to see them here!
+          <div class="empty-state">
+            <div class="empty-state-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <h3 class="empty-state-title">No Recent Activity</h3>
+            <p class="empty-state-desc">Track your study, coding, workouts, or meals to see your chronological activity stream here.</p>
           </div>
         `;
         return;
       }
 
       container.innerHTML = items.map((item) => {
-        const icon = getActivityIcon(item.activity_type);
+        const iconSvg = getActivityIcon(item.activity_type);
         const timeAgo = formatTimeAgo(item.occurred_at || item.timestamp);
         return `
-          <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(18, 22, 37, 0.65); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 0.875rem 1.25rem; backdrop-filter: blur(10px); transition: transform 0.15s ease;">
-            <div style="display: flex; align-items: center; gap: 0.875rem;">
-              <span style="font-size: 1.25rem;">${icon}</span>
-              <div>
-                <div style="font-size: 0.9375rem; font-weight: 600; color: #f8fafc;">${item.title}</div>
-                <div style="font-size: 0.8125rem; color: #94a3b8;">${item.summary || 'Completed'}</div>
+          <div class="recent-activity-item">
+            <div class="recent-activity-main">
+              <div class="recent-activity-icon" aria-hidden="true">
+                ${iconSvg}
+              </div>
+              <div class="recent-activity-details">
+                <div class="recent-activity-title">${item.title}</div>
+                <div class="recent-activity-summary">${item.summary || 'Completed'}</div>
               </div>
             </div>
-            <div style="font-size: 0.8125rem; color: #64748b; font-family: 'JetBrains Mono', monospace; white-space: nowrap;">
+            <div class="recent-activity-time tabular-mono">
               ${timeAgo}
             </div>
           </div>
@@ -257,7 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }).join('');
     } catch (err) {
       console.warn('Could not load recent activities for dashboard:', err);
-      container.innerHTML = '<div style="color: #64748b; font-size: 0.875rem; padding: 1rem; text-align: center;">Recent activity preview unavailable.</div>';
+      container.innerHTML = '<div class="text-secondary text-sm text-center" style="padding: 1.5rem;">Recent activity preview unavailable.</div>';
     }
   }
 

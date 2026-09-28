@@ -1,0 +1,128 @@
+/* =============================================================================
+   Student Life OS - Status & Module Chips Component
+   Strict token styling: small pill, colored border + 12%-opacity fill + text
+   ============================================================================= */
+
+.chip,
+.status-chip,
+.module-chip,
+.status-pill,
+.badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: var(--type-12);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  background-color: var(--surface-raised);
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+/* Module Identity Chips */
+.chip-learning,
+[data-module="learning"].chip,
+.module-chip-learning {
+  border-color: rgba(139, 92, 246, 0.35);
+  background-color: rgba(139, 92, 246, 0.12);
+  color: var(--mod-learning);
+}
+
+.chip-coding,
+[data-module="coding"].chip,
+.module-chip-coding {
+  border-color: rgba(34, 211, 238, 0.35);
+  background-color: rgba(34, 211, 238, 0.12);
+  color: var(--mod-coding);
+}
+
+.chip-tasks,
+[data-module="tasks"].chip,
+.module-chip-tasks {
+  border-color: rgba(52, 211, 153, 0.35);
+  background-color: rgba(52, 211, 153, 0.12);
+  color: var(--mod-tasks);
+}
+
+.chip-fitness,
+[data-module="fitness"].chip,
+.module-chip-fitness {
+  border-color: rgba(251, 146, 60, 0.35);
+  background-color: rgba(251, 146, 60, 0.12);
+  color: var(--mod-fitness);
+}
+
+.chip-nutrition,
+[data-module="nutrition"].chip,
+.module-chip-nutrition {
+  border-color: rgba(244, 114, 182, 0.35);
+  background-color: rgba(244, 114, 182, 0.12);
+  color: var(--mod-nutrition);
+}
+
+.chip-weight,
+[data-module="weight"].chip,
+.module-chip-weight {
+  border-color: rgba(45, 212, 191, 0.35);
+  background-color: rgba(45, 212, 191, 0.12);
+  color: var(--mod-weight);
+}
+
+.chip-goals,
+[data-module="goals"].chip,
+.module-chip-goals {
+  border-color: rgba(251, 191, 36, 0.35);
+  background-color: rgba(251, 191, 36, 0.12);
+  color: var(--mod-goals);
+}
+
+.chip-analytics,
+[data-module="analytics"].chip,
+.module-chip-analytics {
+  border-color: rgba(108, 99, 255, 0.35);
+  background-color: rgba(108, 99, 255, 0.12);
+  color: var(--mod-analytics);
+}
+
+.chip-timeline,
+[data-module="timeline"].chip,
+.module-chip-timeline {
+  border-color: rgba(148, 163, 184, 0.35);
+  background-color: rgba(148, 163, 184, 0.12);
+  color: var(--mod-timeline);
+}
+
+/* Status Semantic Chips */
+.chip-success,
+.status-completed {
+  border-color: rgba(45, 212, 191, 0.35);
+  background-color: rgba(45, 212, 191, 0.12);
+  color: var(--success);
+}
+
+.chip-warning,
+.status-pending {
+  border-color: rgba(245, 165, 36, 0.35);
+  background-color: rgba(245, 165, 36, 0.12);
+  color: var(--warning);
+}
+
+.chip-danger,
+.status-overdue {
+  border-color: rgba(240, 83, 125, 0.35);
+  background-color: rgba(240, 83, 125, 0.12);
+  color: var(--danger);
+}

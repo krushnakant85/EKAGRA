@@ -1,31 +1,20 @@
 /* =============================================================================
    Student Life OS - Dashboard Page Styles
+   Mission Control Instrument Panel Aesthetic
    ============================================================================= */
 
-/* Main Content Container inherited from main.css */
-
-/* Welcome Hero Card */
+/* -----------------------------------------------------------------------------
+   Welcome Hero Card
+   ----------------------------------------------------------------------------- */
 .welcome-card {
-  background: var(--bg-card);
-  backdrop-filter: var(--backdrop-blur);
-  -webkit-backdrop-filter: var(--backdrop-blur);
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-lg);
-  padding: 2.25rem 2rem;
-  margin-bottom: 2rem;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card); /* 14px */
+  padding: var(--space-24);
+  margin-bottom: var(--space-24);
   position: relative;
   overflow: hidden;
-  box-shadow: var(--shadow-md);
-}
-
-.welcome-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  background: var(--accent-gradient);
+  box-shadow: none !important;
 }
 
 .welcome-header {
@@ -33,195 +22,313 @@
   justify-content: space-between;
   align-items: flex-start;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: var(--space-16);
 }
 
 .welcome-title {
-  font-size: 1.875rem;
-  margin-bottom: 0.375rem;
+  font-family: var(--font-heading);
+  font-size: var(--type-28);
+  font-weight: 600;
   letter-spacing: -0.02em;
+  margin-bottom: var(--space-4);
+  line-height: var(--leading-tight);
+  color: var(--text-primary);
 }
 
 .welcome-meta {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-12);
   flex-wrap: wrap;
 }
 
-.date-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.35rem 0.85rem;
-  border-radius: var(--radius-full);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  background: rgba(99, 102, 241, 0.15);
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  color: #a5b4fc;
+/* -----------------------------------------------------------------------------
+   Section Headings
+   ----------------------------------------------------------------------------- */
+.dashboard-section {
+  margin-top: var(--space-32);
 }
 
-/* Section Headings */
 .section-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.25rem;
-  gap: 1rem;
+  margin-bottom: var(--space-16);
+  gap: var(--space-16);
   flex-wrap: wrap;
 }
 
 .section-title {
-  font-size: 1.25rem;
+  font-family: var(--font-heading);
+  font-size: var(--type-20);
   font-weight: 600;
   letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin-bottom: 2px;
 }
 
-/* Summary Grid & Stat Cards handled in cards.css with backwards compatibility here */
+.section-subtitle {
+  font-size: var(--type-14);
+  color: var(--text-secondary);
+}
+
+/* -----------------------------------------------------------------------------
+   Summary Metric Grid & Stat Cards
+   ----------------------------------------------------------------------------- */
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1.25rem;
+  gap: var(--space-16);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1180px) {
   .summary-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 580px) {
+@media (max-width: 600px) {
   .summary-grid {
     grid-template-columns: 1fr;
   }
 }
 
-/* Stat Cards */
+/* Individual Stat Card - Strict Anatomy */
 .stat-card {
-  background: var(--bg-card);
-  backdrop-filter: var(--backdrop-blur);
-  -webkit-backdrop-filter: var(--backdrop-blur);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 1.35rem 1.25rem;
-  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card); /* 14px */
+  padding: var(--space-16);
   display: flex;
   flex-direction: column;
+  box-shadow: none !important;
+  transition: border-color var(--transition-fast);
 }
 
 .stat-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-focus);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  border-color: #2E384D;
+  box-shadow: none !important;
+  transform: none !important;
 }
 
 .stat-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-12);
 }
 
 .stat-label {
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-size: var(--type-11);
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
 }
 
+/* Neutral Muted Icon Badge */
 .stat-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-sm);
-  display: flex;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm); /* 8px */
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.125rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.stat-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* Page's Single Hero Metric: Study Hours on Dashboard */
+.stat-card.primary-metric .stat-icon,
+.stat-card.hero-metric .stat-icon {
+  color: var(--accent);
+  background-color: var(--accent-subtle);
+  border-color: rgba(108, 99, 255, 0.3);
 }
 
 .stat-value {
-  font-size: 1.85rem;
+  font-family: var(--font-numbers);
+  font-size: var(--type-28);
   font-weight: 700;
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  line-height: var(--leading-tight);
   color: var(--text-primary);
-  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: var(--space-4);
+  letter-spacing: -0.01em;
 }
 
 .stat-sub {
-  font-size: 0.8125rem;
-  color: var(--text-muted);
-  margin-top: 0.375rem;
+  font-size: var(--type-12);
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin-top: 2px;
 }
 
-/* Recent Activity Cards */
+/* Optional Thin Progress Bar */
+.stat-progress-track {
+  width: 100%;
+  height: 4px;
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  margin-top: var(--space-12);
+}
+
+.stat-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent);
+  transition: width var(--transition-fast);
+}
+
+/* Zero / Not-Started States */
+.stat-card.is-zero .stat-value,
+.stat-card.stat-empty .stat-value,
+.stat-value.stat-empty {
+  color: var(--text-tertiary);
+}
+
+.stat-card.is-zero .stat-sub,
+.stat-card.stat-empty .stat-sub,
+.stat-sub.stat-empty {
+  color: var(--text-tertiary);
+}
+
+/* -----------------------------------------------------------------------------
+   Recent Activity Stream (Timeline Integration)
+   ----------------------------------------------------------------------------- */
 .recent-activity-container {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-8);
 }
 
 .recent-activity-item {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 0.875rem 1.25rem;
-  backdrop-filter: var(--backdrop-blur);
-  transition: transform var(--transition-fast), border-color var(--transition-fast);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card); /* 14px */
+  padding: 12px 18px;
+  box-shadow: none !important;
+  transition: border-color var(--transition-fast);
 }
 
 .recent-activity-item:hover {
-  border-color: var(--border-focus);
-  transform: translateX(2px);
+  border-color: #2E384D;
+  transform: none !important;
 }
 
-/* Loading & Error States */
+.recent-activity-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.recent-activity-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm); /* 8px */
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.recent-activity-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.recent-activity-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.recent-activity-title {
+  font-family: var(--font-body);
+  font-size: var(--type-14);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.recent-activity-summary {
+  font-size: var(--type-12);
+  color: var(--text-secondary);
+}
+
+.recent-activity-time {
+  font-family: var(--font-mono);
+  font-size: var(--type-12);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* -----------------------------------------------------------------------------
+   Loading & Error States
+   ----------------------------------------------------------------------------- */
 .dashboard-loading {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 4rem 1.5rem;
-  gap: 1.25rem;
+  padding: var(--space-48) var(--space-24);
+  gap: var(--space-16);
   text-align: center;
 }
 
 .dashboard-error {
-  background: var(--bg-card);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  border-radius: var(--radius-lg);
-  padding: 2.5rem 2rem;
+  background-color: var(--surface);
+  border: 1px solid rgba(240, 83, 125, 0.3);
+  border-radius: var(--radius-card); /* 14px */
+  padding: var(--space-32) var(--space-24);
   text-align: center;
-  margin: 2rem 0;
+  margin: var(--space-24) 0;
+  box-shadow: none !important;
 }
 
 .dashboard-error-icon {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--color-error-bg);
-  color: var(--color-error);
+  background-color: var(--danger-subtle);
+  border: 1px solid rgba(240, 83, 125, 0.3);
+  color: var(--danger);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
-  margin-bottom: 1rem;
+  margin-bottom: var(--space-16);
 }
 
 .dashboard-error-title {
-  font-size: 1.25rem;
-  margin-bottom: 0.5rem;
+  font-family: var(--font-heading);
+  font-size: var(--type-20);
+  margin-bottom: var(--space-8);
+  color: var(--text-primary);
 }
 
 .dashboard-error-message {
   color: var(--text-secondary);
-  font-size: 0.9375rem;
-  max-width: 450px;
-  margin: 0 auto 1.5rem;
+  font-size: var(--type-14);
+  max-width: 420px;
+  margin: 0 auto var(--space-24);
+  line-height: var(--leading-normal);
 }

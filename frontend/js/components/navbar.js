@@ -1,87 +1,81 @@
 /**
  * Student Life OS - Reusable Frontend Navigation Component
+ * Step 2: Persistent Left Sidebar Navigation + Slim Top Bar
  * 
  * Provides consistent, accessible, and responsive navigation across all
  * authenticated application pages.
  * 
  * Supports:
+ * - Persistent left sidebar navigation (desktop)
+ * - Collapsible to icon-only on narrow laptop viewports (768px - 1024px)
+ * - Slim top bar with page title, date, and user account / sign-out controls
+ * - Mobile drawer navigation (<768px) with accessible dialog and keyboard trap
  * - Clean routes (no .html extensions in URLs)
  * - Automatic active page detection based on window.location.pathname
- * - Desktop horizontal navigation strip
- * - Mobile hamburger toggle with animated icon and accessible dialog drawer
- * - Keyboard navigation (Tab cycling, Enter/Space activation, Escape key dismiss)
- * - Backdrop overlay and background scroll locking
- * - User profile info and initials synchronization with authService
  * - Unified logout handling via existing authService.logout()
  */
 
 import { authService } from '../services/authService.js';
 
 /**
- * Clean navigation items configuration
+ * Clean navigation items configuration (11 modules)
  */
 export const NAV_ITEMS = [
   {
     path: '/',
     label: 'Dashboard',
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>`
   },
   {
     path: '/learning',
     label: 'Learning',
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`
   },
   {
     path: '/coding',
     label: 'Coding',
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`
   },
   {
     path: '/tasks-habits',
     label: 'Tasks & Habits',
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`
   },
   {
     path: '/goals',
     label: 'Goals',
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`
   },
   {
     path: '/fitness',
     label: 'Fitness',
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6.5 6.5h11"/><path d="M6 3v7"/><path d="M18 3v7"/><path d="M4 6.5h2"/><path d="M18 6.5h2"/><path d="M4 17.5h2"/><path d="M18 17.5h2"/><path d="M6 14v7"/><path d="M18 14v7"/><path d="M6.5 17.5h11"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6.5 6.5h11"/><path d="M6 3v7"/><path d="M18 3v7"/><path d="M4 6.5h2"/><path d="M18 6.5h2"/><path d="M4 17.5h2"/><path d="M18 17.5h2"/><path d="M6 14v7"/><path d="M18 14v7"/><path d="M6.5 17.5h11"/></svg>`
   },
   {
     path: '/nutrition',
     label: 'Nutrition',
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a9 9 0 0 1 9 9c0 4.97-4.03 9-9 9a9 9 0 0 1-9-9c0-4.97 4.03-9 9-9z"/><path d="M12 6v6l4 2"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 2a9 9 0 0 1 9 9c0 4.97-4.03 9-9 9a9 9 0 0 1-9-9c0-4.97 4.03-9 9-9z"/><path d="M12 6v6l4 2"/></svg>`
   },
   {
     path: '/weight-calories',
     label: 'Weight & Calories',
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/><path d="M8 3h8"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/><path d="M8 3h8"/></svg>`
   },
   {
     path: '/analytics',
     label: 'Analytics',
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`
   },
   {
     id: 'nav-timeline',
     path: '/timeline',
     label: 'Timeline',
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`
-  },
-  {
-    id: 'nav-ai-assistant',
-    path: '/ai-assistant',
-    label: 'AI Assistant',
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2 2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><rect x="4" y="8" width="16" height="12" rx="4"/><circle cx="9" cy="13" r="1.5"/><circle cx="15" cy="13" r="1.5"/><path d="M9 17h6"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`
   },
   {
     path: '/profile',
     label: 'Profile',
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
   }
 ];
 
@@ -121,7 +115,7 @@ export function getInitials(name) {
 }
 
 /**
- * Build HTML markup for the desktop and mobile navigation
+ * Build HTML markup for the persistent left sidebar, slim top bar, and mobile drawer
  * 
  * @param {string} currentPath
  * @returns {string}
@@ -129,16 +123,20 @@ export function getInitials(name) {
 export function buildNavbarMarkup(currentPath) {
   const normCurrent = normalizePath(currentPath);
 
-  // Desktop navigation links
+  // Determine current page title
+  const currentItem = NAV_ITEMS.find((item) => item.path === normCurrent);
+  const pageTitle = currentItem ? currentItem.label : 'Dashboard';
+
+  // Desktop sidebar navigation links
   const desktopLinksHtml = NAV_ITEMS.map((item) => {
     const isActive = normCurrent === item.path;
     const idAttr = item.id ? ` id="${item.id}"` : '';
     const activeClass = isActive ? ' active' : '';
     const currentAttr = isActive ? ' aria-current="page"' : '';
     return `
-      <a href="${item.path}" class="nav-link-btn${activeClass}"${idAttr}${currentAttr} data-nav-route="${item.path}">
-        ${item.icon}
-        <span>${item.label}</span>
+      <a href="${item.path}" class="nav-link-btn${activeClass}"${idAttr}${currentAttr} data-nav-route="${item.path}" title="${item.label}">
+        <span class="nav-link-icon" aria-hidden="true">${item.icon}</span>
+        <span class="nav-link-text">${item.label}</span>
       </a>
     `;
   }).join('');
@@ -150,37 +148,44 @@ export function buildNavbarMarkup(currentPath) {
     const currentAttr = isActive ? ' aria-current="page"' : '';
     return `
       <a href="${item.path}" class="mobile-nav-link${activeClass}"${currentAttr} data-nav-route="${item.path}">
-        ${item.icon}
-        <span>${item.label}</span>
+        <span class="nav-link-icon" aria-hidden="true">${item.icon}</span>
+        <span class="nav-link-text">${item.label}</span>
       </a>
     `;
   }).join('');
 
   return `
-    <div class="nav-container">
-      <!-- Brand Logo & Title -->
-      <a href="/" class="brand-link" aria-label="Student Life OS Dashboard">
-        <div class="brand-icon" aria-hidden="true">OS</div>
-        <span class="brand-title">Student Life OS</span>
-      </a>
+    <!-- Persistent Left Sidebar Navigation -->
+    <aside class="app-sidebar" id="appSidebar" aria-label="Main Navigation">
+      <div class="sidebar-brand-wrapper">
+        <a href="/" class="brand-link" aria-label="Student Life OS Dashboard">
+          <div class="brand-icon" aria-hidden="true">OS</div>
+          <span class="brand-title">Student Life OS</span>
+        </a>
+      </div>
 
-      <!-- Desktop User Tag & Logout + Mobile Menu Button -->
-      <div class="nav-user-actions">
-        <div class="user-tag" id="navUserTag">
-          <div class="user-avatar-badge" id="userAvatarInitials">--</div>
-          <span id="userDisplayName">Student</span>
+      <nav class="desktop-nav" aria-label="Sidebar Modules Navigation">
+        <div class="desktop-nav-scroll">
+          <div class="nav-section-label">Modules</div>
+          ${desktopLinksHtml}
         </div>
+      </nav>
 
-        <button id="logoutBtn" class="btn btn-secondary btn-sm nav-logout-btn" aria-label="Sign out of account" data-nav-logout>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-            <polyline points="16 17 21 12 16 7"/>
-            <line x1="21" y1="12" x2="9" y2="12"/>
-          </svg>
-          <span>Sign Out</span>
-        </button>
+      <div class="sidebar-footer">
+        <div class="sidebar-user-pill" id="sidebarUserPill">
+          <div class="user-avatar-badge" id="sidebarAvatarInitials">--</div>
+          <div class="sidebar-user-info">
+            <span class="sidebar-user-name" id="sidebarUserName">Student</span>
+            <span class="sidebar-user-status">Online</span>
+          </div>
+        </div>
+      </div>
+    </aside>
 
-        <!-- Mobile Hamburger Toggle Button -->
+    <!-- Slim Sticky Top Bar -->
+    <div class="app-topbar" id="appTopbar">
+      <div class="topbar-left">
+        <!-- Mobile hamburger toggle button -->
         <button type="button" class="nav-toggle-btn" id="navToggleBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNavMenu">
           <div class="nav-toggle-icon" aria-hidden="true">
             <span class="nav-toggle-bar"></span>
@@ -188,15 +193,42 @@ export function buildNavbarMarkup(currentPath) {
             <span class="nav-toggle-bar"></span>
           </div>
         </button>
+
+        <div class="topbar-page-meta">
+          <h1 class="topbar-page-title" id="topbarPageTitle">${pageTitle}</h1>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="topbar-date" id="topbarDateContainer">
+          <span class="date-pill" id="dashboardTopDate">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            Today
+          </span>
+        </div>
+
+        <div class="nav-user-actions">
+          <div class="user-tag" id="navUserTag">
+            <div class="user-avatar-badge" id="userAvatarInitials">--</div>
+            <span id="userDisplayName">Student</span>
+          </div>
+
+          <button id="logoutBtn" class="btn btn-secondary btn-sm nav-logout-btn" aria-label="Sign out of account" data-nav-logout>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            <span>Sign Out</span>
+          </button>
+        </div>
       </div>
     </div>
-
-    <!-- Desktop Navigation Sub-bar -->
-    <nav class="desktop-nav" aria-label="Main Navigation">
-      <div class="desktop-nav-scroll">
-        ${desktopLinksHtml}
-      </div>
-    </nav>
 
     <!-- Mobile Navigation Backdrop -->
     <div class="mobile-nav-backdrop" id="mobileNavBackdrop" aria-hidden="true"></div>
@@ -229,8 +261,8 @@ export function buildNavbarMarkup(currentPath) {
       </div>
 
       <div class="mobile-nav-footer">
-        <button type="button" id="mobileLogoutBtn" class="mobile-logout-btn" aria-label="Sign out of account" data-nav-logout>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <button type="button" id="mobileLogoutBtn" class="btn btn-secondary btn-sm mobile-logout-btn" aria-label="Sign out of account" data-nav-logout>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
             <polyline points="16 17 21 12 16 7"/>
             <line x1="21" y1="12" x2="9" y2="12"/>
@@ -294,11 +326,24 @@ export function populateUserData() {
     const desktopName = document.getElementById('userDisplayName');
     const mobileInitials = document.getElementById('mobileUserAvatarInitials');
     const mobileName = document.getElementById('mobileUserDisplayName');
+    const sidebarInitials = document.getElementById('sidebarAvatarInitials');
+    const sidebarName = document.getElementById('sidebarUserName');
 
     if (desktopInitials) desktopInitials.textContent = initials;
     if (desktopName) desktopName.textContent = name;
     if (mobileInitials) mobileInitials.textContent = initials;
     if (mobileName) mobileName.textContent = name;
+    if (sidebarInitials) sidebarInitials.textContent = initials;
+    if (sidebarName) sidebarName.textContent = name;
+
+    // Set today's date on topbar date pill if available
+    const topDateEl = document.getElementById('dashboardTopDate');
+    if (topDateEl && !topDateEl.dataset.initialized) {
+      const now = new Date();
+      const options = { weekday: 'short', month: 'short', day: 'numeric' };
+      topDateEl.textContent = now.toLocaleDateString(undefined, options);
+      topDateEl.dataset.initialized = 'true';
+    }
   } catch (err) {
     console.warn('Navbar user data sync error:', err);
   }

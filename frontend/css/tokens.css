@@ -1,0 +1,111 @@
+/* =============================================================================
+   Student Life OS - Design Tokens (Single Source of Truth)
+   frontend/css/tokens.css
+   ============================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root {
+  /* -------------------------------------------------------------------------
+     Color — Base Surfaces
+     ------------------------------------------------------------------------- */
+  --bg: #0B0E14;
+  --surface: #12161F;
+  --surface-raised: #171B26;
+  --border: #1E2430;
+  --text-primary: #ECEEF3;
+  --text-secondary: #99A2B3;
+  --text-tertiary: #5B6478;
+
+  /* -------------------------------------------------------------------------
+     Color — Brand & Semantic
+     ------------------------------------------------------------------------- */
+  --accent: #6C63FF;            /* primary actions, links, focus rings */
+  --accent-2: #8B5CF6;          /* gradient partner for --accent on primary CTAs */
+  --accent-hover: #5B52EE;
+  --accent-subtle: rgba(108, 99, 255, 0.12);
+  --accent-wash: rgba(108, 99, 255, 0.06);
+  --accent-gradient: linear-gradient(135deg, #6C63FF 0%, #8B5CF6 100%);
+
+  --success: #2DD4BF;
+  --success-subtle: rgba(45, 212, 191, 0.12);
+  --warning: #F5A524;
+  --warning-subtle: rgba(245, 165, 36, 0.12);
+  --danger: #F0537D;
+  --danger-hover: #D93B66;
+  --danger-subtle: rgba(240, 83, 125, 0.12);
+
+  /* -------------------------------------------------------------------------
+     Color — Module Identity
+     (use ONLY for: nav active icon, module tags/dots, that module's chart
+      series color, and that page's hero icon. NEVER for random stat-card
+      icon badges — those stay neutral, see Cards)
+     ------------------------------------------------------------------------- */
+  --mod-learning: #8B5CF6;   /* violet */
+  --mod-coding: #22D3EE;     /* cyan */
+  --mod-tasks: #34D399;      /* emerald */
+  --mod-fitness: #FB923C;    /* orange */
+  --mod-nutrition: #F472B6;  /* pink */
+  --mod-weight: #2DD4BF;     /* teal */
+  --mod-goals: #FBBF24;      /* amber */
+  --mod-analytics: #6C63FF;  /* same as --accent — aggregate view */
+  --mod-timeline: #94A3B8;   /* slate */
+
+  /* -------------------------------------------------------------------------
+     Typography
+     ------------------------------------------------------------------------- */
+  --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-numbers: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+
+  /* Strict Type Scale: 11 / 12 / 14 / 16 / 20 / 28 / 36 / 48px */
+  --type-11: 11px;
+  --type-12: 12px;
+  --type-14: 14px;
+  --type-16: 16px;
+  --type-20: 20px;
+  --type-28: 28px;
+  --type-36: 36px;
+  --type-48: 48px;
+
+  /* Line Heights */
+  --leading-tight: 1.15;
+  --leading-normal: 1.5;
+
+  /* -------------------------------------------------------------------------
+     Spacing & Shape (4px base grid: 4/8/12/16/24/32/48/64)
+     ------------------------------------------------------------------------- */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+
+  /* Radii */
+  --radius-card: 14px;       /* 14px consistent card radius */
+  --radius-btn: 8px;         /* 8px button radius */
+  --radius-input: 8px;       /* 8px input radius */
+  --radius-badge: 8px;       /* 8px badge radius */
+  --radius-sm: 8px;
+  --radius-pill: 999px;      /* 999px pill/chip radius */
+
+  /* Surface highlights (no drop shadows anywhere per design spec) */
+  --active-card-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+
+  /* Layout Sizing */
+  --sidebar-width: 240px;
+  --sidebar-width-collapsed: 72px;
+  --topbar-height: 60px;
+  --content-max-width: 1360px;
+
+  /* Motion Timing */
+  --transition-fast: 150ms ease;
+  --transition-normal: 220ms ease;
+
+  /* Tabular Figures */
+  font-variant-numeric: tabular-nums;
+}

@@ -1,13 +1,17 @@
 /* =============================================================================
    Student Life OS - Global Reset, Base Styles & Design Tokens Foundation
+   Single source of truth: frontend/css/tokens.css
    ============================================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import url('./tokens.css');
 @import url('./variables.css');
 @import url('./components/navbar.css');
 @import url('./components/buttons.css');
 @import url('./components/forms.css');
 @import url('./components/cards.css');
+@import url('./components/segmented-control.css');
+@import url('./components/chips.css');
 @import url('./components/tables.css');
 @import url('./components/modals.css');
 @import url('./components/alerts.css');
@@ -22,73 +26,86 @@
 
 html {
   scroll-behavior: smooth;
+  color-scheme: dark;
 }
 
 body {
-  font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
-  background-color: var(--bg-primary);
+  font-family: var(--font-body);
+  background-color: var(--bg);
   color: var(--text-primary);
-  line-height: 1.5;
+  line-height: var(--leading-normal);
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-image: 
-    radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.12) 0%, transparent 40%),
-    radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.1) 0%, transparent 40%);
-  background-attachment: fixed;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Headings */
+/* Headings: Space Grotesk (500/600/700) with tabular-nums enabled */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading, 'Outfit', sans-serif);
+  font-family: var(--font-heading);
   color: var(--text-primary);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
 }
 
-h1 { font-size: 2rem; letter-spacing: -0.025em; }
-h2 { font-size: 1.5rem; letter-spacing: -0.02em; }
-h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
-h4 { font-size: 1.125rem; }
+h1 { font-size: var(--type-28); letter-spacing: -0.02em; }
+h2 { font-size: var(--type-20); letter-spacing: -0.015em; }
+h3 { font-size: var(--type-16); letter-spacing: -0.01em; }
+h4 { font-size: var(--type-14); }
+h5 { font-size: var(--type-12); }
+h6 { font-size: var(--type-11); }
 
 /* Links */
 a {
-  color: var(--accent-primary);
+  color: var(--accent);
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
 a:hover {
-  color: var(--accent-primary-hover);
+  color: var(--accent-hover);
 }
 
-/* Accessible Keyboard Focus Rings */
+/* Accessibility: Visible 2px accent focus ring with 2px offset on all interactive elements */
 :focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 2px;
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px !important;
+}
+
+/* Dense Numeric Data ONLY: IBM Plex Mono / JetBrains Mono */
+.data-mono,
+.tabular-mono,
+.duration-cell,
+.timestamp-val,
+.mono-num {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Dark Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-primary);
+  background: var(--bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: var(--radius-full);
+  background: var(--border);
+  border-radius: var(--radius-pill);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-primary);
+  background: #2E384D;
 }
 
-/* Standardized Main Page Layout Containers */
+/* -----------------------------------------------------------------------------
+   Standard Page Layout Containers (Offset for Left Sidebar)
+   ----------------------------------------------------------------------------- */
 .container,
 .main-content,
 .page-container,
@@ -102,171 +119,13 @@ a:hover {
 .profile-container,
 .analytics-container,
 .weight-calories-container {
-  width: 100%;
-  max-width: var(--container-max-width);
-  margin: 0 auto;
-  padding: 2.25rem 1.5rem 4rem;
+  width: calc(100% - var(--sidebar-width));
+  margin-left: var(--sidebar-width);
+  max-width: var(--content-max-width);
+  padding: var(--space-24) var(--space-32) var(--space-48);
+  box-sizing: border-box;
 }
 
-.container-wide {
-  max-width: var(--container-wide-max-width);
-}
-
-/* Standard Hero / Welcome Card */
-.welcome-card,
-.page-hero,
-.goals-hero,
-.fitness-hero,
-.coding-hero,
-.learning-hero,
-.profile-header-card {
-  background: var(--bg-card);
-  backdrop-filter: var(--backdrop-blur);
-  -webkit-backdrop-filter: var(--backdrop-blur);
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-lg);
-  padding: 2rem 2rem;
-  margin-bottom: 2rem;
-  position: relative;
-  overflow: hidden;
-  box-shadow: var(--shadow-md);
-}
-
-.welcome-card::before,
-.page-hero::before,
-.goals-hero::before,
-.coding-hero::before,
-.learning-hero::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 4px;
-  background: var(--accent-gradient);
-}
-
-.welcome-header,
-.hero-header,
-.hero-title-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1.25rem;
-}
-
-.welcome-title,
-.hero-title,
-.hero-title-group h1 {
-  font-size: 1.875rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  margin-bottom: 0.35rem;
-  line-height: 1.2;
-}
-
-.welcome-meta,
-.hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.date-pill,
-.hero-date-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.35rem 0.85rem;
-  border-radius: var(--radius-full);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  background: rgba(99, 102, 241, 0.15);
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  color: #a5b4fc;
-}
-
-/* Section Headers */
-.section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1.25rem;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.section-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-/* Utility Helpers */
-.text-center { text-align: center; }
-.text-left { text-align: left; }
-.text-right { text-align: right; }
-
-.text-primary { color: var(--text-primary); }
-.text-secondary { color: var(--text-secondary); }
-.text-muted { color: var(--text-muted); }
-.text-success { color: var(--color-success); }
-.text-danger { color: var(--color-error); }
-.text-warning { color: var(--color-warning); }
-
-.text-xs { font-size: var(--text-xs); }
-.text-sm { font-size: var(--text-sm); }
-.text-base { font-size: var(--text-base); }
-.text-lg { font-size: var(--text-lg); }
-
-.font-medium { font-weight: 500; }
-.font-semibold { font-weight: 600; }
-.font-bold { font-weight: 700; }
-
-.flex { display: flex; }
-.flex-col { flex-direction: column; }
-.items-center { align-items: center; }
-.justify-between { justify-content: space-between; }
-.gap-1 { gap: 0.25rem; }
-.gap-2 { gap: 0.5rem; }
-.gap-3 { gap: 0.75rem; }
-.gap-4 { gap: 1rem; }
-
-.mt-1 { margin-top: 0.25rem; }
-.mt-2 { margin-top: 0.5rem; }
-.mt-3 { margin-top: 0.75rem; }
-.mt-4 { margin-top: 1rem; }
-.mt-6 { margin-top: 1.5rem; }
-.mt-8 { margin-top: 2rem; }
-
-.hidden { display: none !important; }
-
-/* Screen Reader Only Utility */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
-}
-
-/* Subtle Animation Helpers */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* Responsive adjustments */
 @media (max-width: 1024px) {
   .container,
   .main-content,
@@ -281,11 +140,13 @@ a:hover {
   .profile-container,
   .analytics-container,
   .weight-calories-container {
-    padding: 1.75rem 1.25rem 3.5rem;
+    width: calc(100% - var(--sidebar-width-collapsed));
+    margin-left: var(--sidebar-width-collapsed);
+    padding: var(--space-16) var(--space-24) var(--space-32);
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .container,
   .main-content,
   .page-container,
@@ -299,62 +160,160 @@ a:hover {
   .profile-container,
   .analytics-container,
   .weight-calories-container {
-    padding: 1.25rem 1rem 3rem;
-  }
-
-  .welcome-card,
-  .page-hero,
-  .goals-hero,
-  .fitness-hero,
-  .coding-hero,
-  .learning-hero {
-    padding: 1.5rem 1.25rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .welcome-title,
-  .hero-title,
-  .hero-title-group h1 {
-    font-size: 1.5rem;
-  }
-
-  .welcome-header,
-  .hero-header,
-  .hero-title-row {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .hero-actions,
-  .welcome-meta {
     width: 100%;
-  }
-
-  .hero-actions .btn {
-    flex: 1;
+    margin-left: 0;
+    padding: var(--space-16) var(--space-16) var(--space-32);
   }
 }
 
-@media (max-width: 380px) {
-  .container,
-  .main-content,
-  .page-container,
-  .goals-container,
-  .tasks-habits-container,
-  .fitness-container,
-  .nutrition-container,
-  .learning-container,
-  .coding-container,
-  .timeline-container,
-  .profile-container,
-  .analytics-container,
-  .weight-calories-container {
-    padding: 1rem 0.75rem 2.5rem;
-  }
+/* -----------------------------------------------------------------------------
+   Standard Hero / Welcome Card (Surface #12161F, 1px border #1E2430, 14px radius)
+   ----------------------------------------------------------------------------- */
+.welcome-card,
+.page-hero,
+.goals-hero,
+.fitness-hero,
+.coding-hero,
+.learning-hero,
+.profile-header-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card); /* 14px */
+  padding: var(--space-24);
+  margin-bottom: var(--space-24);
+  position: relative;
+  overflow: hidden;
+  box-shadow: none !important;
+}
 
-  .welcome-title,
-  .hero-title,
-  .hero-title-group h1 {
-    font-size: 1.35rem;
+.welcome-header,
+.hero-header,
+.hero-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+}
+
+.welcome-title,
+.hero-title,
+.hero-title-group h1 {
+  font-family: var(--font-heading);
+  font-size: var(--type-28);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-bottom: var(--space-4);
+  line-height: var(--leading-tight);
+}
+
+.welcome-meta,
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  flex-wrap: wrap;
+}
+
+.date-pill,
+.hero-date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: var(--type-12);
+  font-weight: 500;
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+/* Section Headers */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-16);
+  gap: var(--space-16);
+  flex-wrap: wrap;
+}
+
+.section-title {
+  font-family: var(--font-heading);
+  font-size: var(--type-20);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+/* -----------------------------------------------------------------------------
+   Standard Chart Style (Single approach across all charts)
+   ----------------------------------------------------------------------------- */
+.chart-container {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-card);
+}
+
+.chart-gridline {
+  stroke: var(--border);
+  stroke-width: 1px;
+}
+
+.chart-axis-label {
+  font-family: var(--font-body);
+  font-size: var(--type-11);
+  fill: var(--text-tertiary);
+  color: var(--text-tertiary);
+}
+
+/* -----------------------------------------------------------------------------
+   Utility Classes
+   ----------------------------------------------------------------------------- */
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+.text-primary { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-tertiary { color: var(--text-tertiary); }
+.text-muted { color: var(--text-secondary); }
+.text-success { color: var(--success); }
+.text-danger { color: var(--danger); }
+.text-warning { color: var(--warning); }
+
+.text-xs { font-size: var(--type-11); }
+.text-sm { font-size: var(--type-14); }
+.text-base { font-size: var(--type-16); }
+.text-lg { font-size: var(--type-20); }
+.text-xl { font-size: var(--type-28); }
+
+.font-bold { font-weight: 700; }
+.font-semibold { font-weight: 600; }
+.font-medium { font-weight: 500; }
+
+.hidden { display: none !important; }
+
+/* Subtle Fade In Animation */
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* -----------------------------------------------------------------------------
+   Accessibility & Reduced Motion
+   ----------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

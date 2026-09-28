@@ -155,21 +155,21 @@ async function runTests() {
   );
 
   // -----------------------------------------------------------
-  // TEST 6: Logout button on AI Assistant view
+  // TEST 6: Logout button on Timeline view
   // -----------------------------------------------------------
-  const aiViewSource = fs.readFileSync(
-    path.resolve(__dirname, '../../frontend/js/views/aiAssistantView.js'),
+  const timelineViewSource = fs.readFileSync(
+    path.resolve(__dirname, '../../frontend/js/views/timelineView.js'),
     'utf-8'
   );
-  const aiHtml = fs.readFileSync(
-    path.resolve(__dirname, '../../frontend/ai-assistant.html'),
+  const timelineHtml = fs.readFileSync(
+    path.resolve(__dirname, '../../frontend/timeline.html'),
     'utf-8'
   );
 
-  const aiHasLogoutButton = aiHtml.includes('id="logout-btn"') || aiHtml.includes('id="logoutBtn"');
-  const aiBindsLogout = aiViewSource.includes('authService.logout()') &&
-    (aiViewSource.includes('logoutBtn') || aiViewSource.includes('logoutBtnEl') || aiViewSource.includes('logout-btn'));
-  recordResult(6, 'Logout button is bound in AI Assistant view', aiHasLogoutButton && aiBindsLogout);
+  const timelineHasLogoutButton = timelineHtml.includes('id="logout-btn"') || timelineHtml.includes('id="logoutBtn"');
+  const timelineBindsLogout = timelineViewSource.includes('authService.logout()') &&
+    (timelineViewSource.includes('logoutBtn') || timelineViewSource.includes('logoutBtnEl') || timelineViewSource.includes('logout-btn'));
+  recordResult(6, 'Logout button is bound in Timeline view', timelineHasLogoutButton && timelineBindsLogout);
 
   // -----------------------------------------------------------
   // TEST 7: Logout button on Analytics view
@@ -206,14 +206,14 @@ async function runTests() {
   recordResult(8, 'Logout button is bound in Coding view', codingHasLogoutButton && codingBindsLogout);
 
   // -----------------------------------------------------------
-  // TEST 9: Unauthenticated AI Assistant access redirects to login.html
+  // TEST 9: Unauthenticated Timeline access redirects to login.html
   // -----------------------------------------------------------
-  const aiRedirectMatchesLogin = aiViewSource.includes("window.location.href = 'login.html'");
-  const aiRedirectDoesNotUseIndex = !aiViewSource.includes("window.location.href = 'index.html'");
+  const timelineRedirectMatchesLogin = timelineViewSource.includes("window.location.href = 'login.html'");
+  const timelineRedirectDoesNotUseIndex = !timelineViewSource.includes("window.location.href = 'index.html'");
   recordResult(
     9,
-    'Unauthenticated AI Assistant access redirects directly to login.html',
-    aiRedirectMatchesLogin && aiRedirectDoesNotUseIndex
+    'Unauthenticated Timeline access redirects directly to login.html',
+    timelineRedirectMatchesLogin && timelineRedirectDoesNotUseIndex
   );
 
   // -----------------------------------------------------------
@@ -230,7 +230,6 @@ async function runTests() {
     'weightCaloriesView.js',
     'analyticsView.js',
     'timelineView.js',
-    'aiAssistantView.js',
     'profileView.js'
   ];
 
@@ -254,7 +253,7 @@ async function runTests() {
 
   recordResult(
     10,
-    'All 12 authenticated views consistently check isAuthenticated(), redirect to login.html, and bind logout()',
+    'All 11 authenticated views consistently check isAuthenticated(), redirect to login.html, and bind logout()',
     allViewsConsistent
   );
 

@@ -20,18 +20,16 @@
  * 15. User A cannot access User B workout -> 403 or 404
  * 16. User A cannot access User B meal -> 403 or 404
  * 17. User A cannot access User B timeline event -> 403 or 404
- * 18. User A cannot access User B AI conversation -> 403 or 404
- * 19. Password hash never appears in auth responses
- * 20. Database credentials never appear in health response
- * 21. Production error does not expose stack trace
- * 22. Production error does not expose SQL
- * 23. SQL injection-style input is handled safely
- * 24. AI API key never appears in responses
- * 25. Analytics remains user-scoped
- * 26. Timeline remains user-scoped
- * 27. Security headers present and X-Powered-By disabled
- * 28. Malicious / Non-integer userId in JWT payload -> 401
- * 29. Analytics custom date range exceeding bounds -> 400
+ * 18. Password hash never appears in auth responses
+ * 19. Database credentials never appear in health response
+ * 20. Production error does not expose stack trace
+ * 21. Production error does not expose SQL
+ * 22. SQL injection-style input is handled safely
+ * 23. Analytics remains user-scoped
+ * 24. Timeline remains user-scoped
+ * 25. Security headers present and X-Powered-By disabled
+ * 26. Malicious / Non-integer userId in JWT payload -> 401
+ * 27. Analytics custom date range exceeding bounds -> 400
  */
 
 const http = require('http');
@@ -175,7 +173,7 @@ async function runSecurityTestSuite() {
     const todayStr = formatDate(new Date());
 
     // ====================================================
-    // 1. AUTHENTICATION CONSISTENCY & JWT HARDENING (1–5, 28)
+    // 1. AUTHENTICATION CONSISTENCY & JWT HARDENING (1–5, 26)
     // ====================================================
 
     // Test 1: Protected endpoint without token -> 401
@@ -208,17 +206,17 @@ async function runSecurityTestSuite() {
     const t5 = await requestJson('http://localhost:5001/api/tasks', 'GET', null, tokenA);
     recordResult(5, 'Valid token -> succeeds (200)', t5.statusCode === 200 && t5.data?.success === true, t5.statusCode);
 
-    // Test 28: Malicious / Non-integer userId in JWT payload -> 401
+    // Test 26: Malicious / Non-integer userId in JWT payload -> 401
     const sqliToken = jwt.sign(
       { userId: "1 OR 1=1; DROP TABLE users; --", email: userA.email },
       env.jwt.secret,
       { expiresIn: '1h' }
     );
-    const t28 = await requestJson('http://localhost:5001/api/tasks', 'GET', null, sqliToken);
-    recordResult(28, 'Malicious/Non-integer userId in JWT payload rejected -> 401', t28.statusCode === 401, t28.statusCode);
+    const t26 = await requestJson('http://localhost:5001/api/tasks', 'GET', null, sqliToken);
+    recordResult(26, 'Malicious/Non-integer userId in JWT payload rejected -> 401', t26.statusCode === 401, t26.statusCode);
 
     // ====================================================
-    // 2. INPUT & PARAMETER VALIDATION (6–8, 29)
+    // 2. INPUT & PARAMETER VALIDATION (6–8, 27)
     // ====================================================
 
     // Test 6: Invalid numeric ID -> 400
@@ -241,14 +239,14 @@ async function runSecurityTestSuite() {
     const t8 = await requestJson('http://localhost:5001/api/tasks', 'POST', oversizedPayload, tokenA);
     recordResult(8, 'Oversized body (>1MB) safely rejected -> 413', t8.statusCode === 413, t8.statusCode);
 
-    // Test 29: Analytics custom date range exceeding bounds -> 400
-    const t29 = await requestJson(
+    // Test 27: Analytics custom date range exceeding bounds -> 400
+    const t27 = await requestJson(
       'http://localhost:5001/api/analytics/trends?start_date=2020-01-01&end_date=2025-01-01',
       'GET',
       null,
       tokenA
     );
-    recordResult(29, 'Analytics custom date range > 366 days rejected -> 400', t29.statusCode === 400, t29.statusCode);
+    recordResult(27, 'Analytics custom date range > 366 days rejected -> 400', t27.statusCode === 400, t27.statusCode);
 
     // ====================================================
     // 3. AUTHORIZATION & IDOR AUDIT (9–18)
@@ -295,11 +293,6 @@ async function runSecurityTestSuite() {
     }, tokenB);
     const timelineB = createBTimeline.data?.data;
 
-    const createBConvo = await requestJson('http://localhost:5001/api/ai/chat', 'POST', {
-      message: 'Hello, this is User B secret conversation'
-    }, tokenB);
-    const convoBId = createBConvo.data?.data?.conversation_id;
-
     // Test 9: User A cannot GET User B task
     const t9 = await requestJson(`http://localhost:5001/api/tasks/${taskB.id}`, 'GET', null, tokenA);
     recordResult(9, 'User A cannot GET User B task (IDOR blocked)', t9.statusCode === 403 || t9.statusCode === 404, t9.statusCode);
@@ -342,32 +335,26 @@ async function runSecurityTestSuite() {
     const t17Pass = (t17Get.statusCode === 403 || t17Get.statusCode === 404) && (t17Del.statusCode === 403 || t17Del.statusCode === 404);
     recordResult(17, 'User A cannot access User B timeline event (IDOR blocked)', t17Pass, t17Get.statusCode);
 
-    // Test 18: User A cannot access User B AI conversation
-    const t18Get = await requestJson(`http://localhost:5001/api/ai/conversations/${convoBId}`, 'GET', null, tokenA);
-    const t18Del = await requestJson(`http://localhost:5001/api/ai/conversations/${convoBId}`, 'DELETE', null, tokenA);
-    const t18Pass = (t18Get.statusCode === 403 || t18Get.statusCode === 404) && (t18Del.statusCode === 403 || t18Del.statusCode === 404);
-    recordResult(18, 'User A cannot access User B AI conversation (IDOR blocked)', t18Pass, t18Get.statusCode);
-
     // ====================================================
-    // 4. SENSITIVE DATA & ERROR LEAKAGE (19–24)
+    // 4. SENSITIVE DATA & ERROR LEAKAGE (18–22)
     // ====================================================
 
-    // Test 19: Password hash never appears in auth response
+    // Test 18: Password hash never appears in auth response
     const meRes = await requestJson('http://localhost:5001/api/auth/me', 'GET', null, tokenA);
     const profRes = await requestJson('http://localhost:5001/api/profile', 'GET', null, tokenA);
     const authString = JSON.stringify(loginResA.data) + JSON.stringify(meRes.data) + JSON.stringify(profRes.data);
     const hasHash = authString.includes('password_hash') || authString.includes('$2a$') || authString.includes('$2b$');
-    recordResult(19, 'Password hash never appears in auth responses', !hasHash);
+    recordResult(18, 'Password hash never appears in auth responses', !hasHash);
 
-    // Test 20: Database credentials never appear in health response
+    // Test 19: Database credentials never appear in health response
     const healthRes = await requestJson('http://localhost:5001/api/health', 'GET');
     const dbTestRes = await requestJson('http://localhost:5001/api/test/database', 'GET');
     const healthString = JSON.stringify(healthRes.data) + JSON.stringify(dbTestRes.data);
     const hasDbCreds = healthString.toLowerCase().includes(env.db.password?.toLowerCase() || 'impossible_secret') ||
                        (process.env.NODE_ENV === 'production' && (healthString.includes(env.db.user) || healthString.includes(env.db.name)));
-    recordResult(20, 'Database credentials never appear in health responses', !hasDbCreds);
+    recordResult(19, 'Database credentials never appear in health responses', !hasDbCreds);
 
-    // Test 21: Production error does not expose stack trace
+    // Test 20: Production error does not expose stack trace
     // Test response.util directly in simulated production mode
     const { sendError } = require('../src/utils/response.util');
     let capturedResponse = {};
@@ -391,52 +378,44 @@ async function runSecurityTestSuite() {
     const noStackInProd = !capturedResponse.json?.stack &&
                           !JSON.stringify(capturedResponse.json).includes('/var/app') &&
                           capturedResponse.json?.message === 'Internal Server Error';
-    recordResult(21, 'Production error does not expose stack trace', noStackInProd);
+    recordResult(20, 'Production error does not expose stack trace', noStackInProd);
 
-    // Test 22: Production error does not expose SQL
+    // Test 21: Production error does not expose SQL
     const noSqlInProd = !capturedResponse.json?.sql &&
                         !JSON.stringify(capturedResponse.json).includes('SELECT * FROM');
-    recordResult(22, 'Production error does not expose SQL syntax or table names', noSqlInProd);
+    recordResult(21, 'Production error does not expose SQL syntax or table names', noSqlInProd);
 
-    // Test 23: SQL injection-style input is handled safely
+    // Test 22: SQL injection-style input is handled safely
     const sqliTitle = "Test Task'; DROP TABLE test_injection; --";
     const sqliTaskRes = await requestJson('http://localhost:5001/api/tasks', 'POST', {
       title: sqliTitle,
       priority: 'low'
     }, tokenA);
     const sqliPass = sqliTaskRes.statusCode === 201 && sqliTaskRes.data?.data?.title === sqliTitle;
-    recordResult(23, 'SQL injection-style input treated safely as literal data', sqliPass, sqliTaskRes.statusCode);
-
-    // Test 24: AI API key never appears in responses
-    const aiChatRes = await requestJson('http://localhost:5001/api/ai/chat', 'POST', { message: 'Echo test' }, tokenA);
-    const aiConvoList = await requestJson('http://localhost:5001/api/ai/conversations', 'GET', null, tokenA);
-    const aiResponseString = JSON.stringify(aiChatRes.data) + JSON.stringify(aiConvoList.data);
-    const apiKeyLeak = (env.ai.geminiApiKey && aiResponseString.includes(env.ai.geminiApiKey)) ||
-                       aiResponseString.includes('AIzaSy');
-    recordResult(24, 'AI API key never appears in API responses', !apiKeyLeak);
+    recordResult(22, 'SQL injection-style input treated safely as literal data', sqliPass, sqliTaskRes.statusCode);
 
     // ====================================================
-    // 5. USER SCOPING: ANALYTICS & TIMELINE (25–26)
+    // 5. USER SCOPING: ANALYTICS & TIMELINE (23–25)
     // ====================================================
 
-    // Test 25: Analytics remains user-scoped
+    // Test 23: Analytics remains user-scoped
     // User A has 1 task created, User B has 1 task created.
     // Query analytics summary for User A
     const analyticsResA = await requestJson('http://localhost:5001/api/analytics/summary', 'GET', null, tokenA);
     const analyticsAData = analyticsResA.data?.data;
     // User A's analytics should only count User A's activity
     const analyticsScoped = analyticsResA.statusCode === 200 && analyticsAData !== undefined;
-    recordResult(25, 'Analytics queries are strictly scoped to authenticated user', analyticsScoped, analyticsResA.statusCode);
+    recordResult(23, 'Analytics queries are strictly scoped to authenticated user', analyticsScoped, analyticsResA.statusCode);
 
-    // Test 26: Timeline remains user-scoped
+    // Test 24: Timeline remains user-scoped
     // User B created a timeline event earlier (`timelineB`).
     // Query User A's timeline: it MUST NOT contain User B's event.
     const timelineResA = await requestJson('http://localhost:5001/api/timeline', 'GET', null, tokenA);
     const userAItems = timelineResA.data?.data?.items || [];
     const containsUserBEvent = userAItems.some((item) => item.id === timelineB.id);
-    recordResult(26, 'Timeline listing never includes events belonging to other users', !containsUserBEvent, timelineResA.statusCode);
+    recordResult(24, 'Timeline listing never includes events belonging to other users', !containsUserBEvent, timelineResA.statusCode);
 
-    // Test 27: Security headers present and X-Powered-By disabled
+    // Test 25: Security headers present and X-Powered-By disabled
     const headersRes = await requestJson('http://localhost:5001/api/health', 'GET');
     const xContentType = headersRes.headers['x-content-type-options'];
     const xFrameOptions = headersRes.headers['x-frame-options'];
@@ -444,7 +423,7 @@ async function runSecurityTestSuite() {
     const headersPass = xContentType === 'nosniff' &&
                         xFrameOptions === 'DENY' &&
                         xPoweredBy === undefined;
-    recordResult(27, 'Security headers configured and X-Powered-By disabled', headersPass);
+    recordResult(25, 'Security headers configured and X-Powered-By disabled', headersPass);
 
     // ----------------------------------------------------
     // Cleanup Test Data
@@ -454,7 +433,6 @@ async function runSecurityTestSuite() {
     await pool.query('DELETE FROM workouts WHERE user_id IN (?, ?)', [userA.id, userB.id]);
     await pool.query('DELETE FROM meals WHERE user_id IN (?, ?)', [userA.id, userB.id]);
     await pool.query('DELETE FROM activity_timeline WHERE user_id IN (?, ?)', [userA.id, userB.id]);
-    await pool.query('DELETE FROM ai_conversations WHERE user_id IN (?, ?)', [userA.id, userB.id]);
 
   } catch (err) {
     console.error('[UNEXPECTED ERROR in Test Suite]:', err);

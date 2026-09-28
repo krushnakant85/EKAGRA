@@ -66,8 +66,7 @@ async function runTests() {
       { path: '/nutrition', titleSnippet: 'Nutrition' },
       { path: '/weight-calories', titleSnippet: 'Weight' },
       { path: '/analytics', titleSnippet: 'Analytics' },
-      { path: '/timeline', titleSnippet: 'Timeline' },
-      { path: '/ai-assistant', titleSnippet: 'AI' }
+      { path: '/timeline', titleSnippet: 'Timeline' }
     ];
 
     // 1. Verify all clean routes return 200 and relevant HTML
@@ -149,12 +148,12 @@ async function runTests() {
     const fs = require('fs');
     const path = require('path');
 
-    // 6a. Verify all 14 required frontend pages exist
+    // 6a. Verify all 13 required frontend pages exist
     const expectedPages = [
       'index.html', 'login.html', 'register.html', 'profile.html',
       'learning.html', 'coding.html', 'tasks-habits.html', 'goals.html',
       'fitness.html', 'nutrition.html', 'weight-calories.html',
-      'analytics.html', 'timeline.html', 'ai-assistant.html'
+      'analytics.html', 'timeline.html'
     ];
     for (const page of expectedPages) {
       const pagePath = path.join(__dirname, page);
@@ -204,20 +203,20 @@ async function runTests() {
     assert('main.css imports empty-states.css', mainCssContent.includes('components/empty-states.css'));
     assert('main.css imports loading.css', mainCssContent.includes('components/loading.css'));
 
-    // 6e. Verify all 14 pages link css/main.css
+    // 6e. Verify all 13 pages link css/main.css
     for (const page of expectedPages) {
       const pageHtml = fs.readFileSync(path.join(__dirname, page), 'utf8');
       assert(`Page ${page} links css/main.css`, pageHtml.includes('css/main.css'));
     }
 
-    // 6f. Verify all 12 authenticated pages include navbar.js
+    // 6f. Verify all 11 authenticated pages include navbar.js
     const authenticatedPages = expectedPages.filter(p => p !== 'login.html' && p !== 'register.html');
     for (const page of authenticatedPages) {
       const pageHtml = fs.readFileSync(path.join(__dirname, page), 'utf8');
       assert(`Page ${page} includes navbar.js`, pageHtml.includes('js/components/navbar.js'));
     }
 
-    // 6g. Verify navbar.js exports 12 items and mobile drawer logic
+    // 6g. Verify navbar.js exports 11 items and mobile drawer logic
     const navbarJsContent = fs.readFileSync(path.join(__dirname, 'js/components/navbar.js'), 'utf8');
     assert('navbar.js defines NAV_ITEMS', navbarJsContent.includes('NAV_ITEMS = ['));
     assert('navbar.js contains mobile navigation drawer markup', navbarJsContent.includes('mobile-nav'));

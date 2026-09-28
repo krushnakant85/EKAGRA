@@ -17,7 +17,6 @@ const weightRoutes = require('./weight.routes');
 const weightCaloriesRoutes = require('./weightCalories.routes');
 const analyticsRoutes = require('./analytics.routes');
 const timelineRoutes = require('./timeline.routes');
-const aiRoutes = require('./ai.routes');
 
 const router = express.Router();
 
@@ -37,7 +36,6 @@ router.use('/weight', weightRoutes);
 router.use('/weight-calories', weightCaloriesRoutes);
 router.use('/analytics', analyticsRoutes);
 router.use('/timeline', timelineRoutes);
-router.use('/ai', aiRoutes);
 
 
 

@@ -40,8 +40,7 @@ const cleanRoutes = {
   '/nutrition': 'nutrition.html',
   '/weight-calories': 'weight-calories.html',
   '/analytics': 'analytics.html',
-  '/timeline': 'timeline.html',
-  '/ai-assistant': 'ai-assistant.html'
+  '/timeline': 'timeline.html'
 };
 
 // Register explicit clean route handlers

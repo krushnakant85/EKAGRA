@@ -1,41 +1,44 @@
 /* =============================================================================
    Student Life OS - Cards & Metric Stat Components
+   Single source of truth token styling: 14px radius, 1px border, no drop shadows
    ============================================================================= */
 
-/* Base Card Component */
+/* -----------------------------------------------------------------------------
+   Base Card Component
+   ----------------------------------------------------------------------------- */
 .card,
 .content-card,
 .section-card {
-  background: var(--bg-card);
-  backdrop-filter: var(--backdrop-blur);
-  -webkit-backdrop-filter: var(--backdrop-blur);
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-lg);
-  padding: 1.5rem;
-  box-shadow: var(--shadow-md);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card); /* 14px */
+  padding: var(--space-24);
+  box-shadow: none !important;
   position: relative;
   overflow: hidden;
-  transition: transform var(--transition-normal), border-color var(--transition-normal), box-shadow var(--transition-normal);
+  transition: border-color var(--transition-fast);
 }
 
 .card:hover,
-.content-card:hover {
-  border-color: rgba(99, 102, 241, 0.35);
-  box-shadow: var(--shadow-lg);
+.content-card:hover,
+.section-card:hover {
+  border-color: #2E384D;
+  box-shadow: none !important;
+  transform: none !important; /* No scale or shadow lift */
 }
 
 .card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1.25rem;
-  gap: 1rem;
+  margin-bottom: var(--space-16);
+  gap: var(--space-16);
   flex-wrap: wrap;
 }
 
 .card-title {
   font-family: var(--font-heading);
-  font-size: 1.25rem;
+  font-size: var(--type-20);
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
@@ -43,9 +46,9 @@
 }
 
 .card-subtitle {
-  font-size: 0.875rem;
+  font-size: var(--type-14);
   color: var(--text-secondary);
-  margin-top: 0.25rem;
+  margin-top: var(--space-4);
 }
 
 .card-body {
@@ -53,136 +56,216 @@
 }
 
 .card-footer {
-  margin-top: 1.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border-subtle);
+  margin-top: var(--space-16);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-/* Stat & Summary Cards */
+/* -----------------------------------------------------------------------------
+   2. Stat Card (Fixed Anatomy: Icon -> Label -> Tabular Value -> Helper -> Progress)
+   ----------------------------------------------------------------------------- */
 .stat-card,
 .summary-card,
 .kpi-card,
 .metric-card {
-  background: var(--bg-card);
-  backdrop-filter: var(--backdrop-blur);
-  -webkit-backdrop-filter: var(--backdrop-blur);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 1.25rem;
-  transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card); /* 14px */
+  padding: var(--space-16);
+  box-shadow: none !important;
   display: flex;
   flex-direction: column;
   position: relative;
   overflow: hidden;
+  transition: border-color var(--transition-fast);
 }
 
 .stat-card:hover,
 .summary-card:hover,
 .kpi-card:hover,
 .metric-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-focus);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  border-color: #2E384D;
+  box-shadow: none !important;
+  transform: none !important; /* No translateY lift */
 }
 
+/* 1) Top Header: Small-caps label + Muted Icon */
 .stat-header,
 .summary-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-8);
 }
 
+/* Small-caps stat label: text-tertiary, weight 500, never bold, reduced letter-spacing */
 .stat-label,
 .summary-label {
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-size: var(--type-11);
+  font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+  margin: 0;
 }
 
+/* Muted icon top-left: neutral badge (Lucide 1.5px stroke) */
 .stat-icon,
-.summary-icon-badge {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-sm);
-  display: flex;
+.summary-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm); /* 8px */
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.125rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
   flex-shrink: 0;
 }
 
+.stat-icon svg,
+.summary-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* Page's single hero metric exception */
+.stat-card.hero-metric .stat-icon,
+.stat-card.primary-metric .stat-icon {
+  color: var(--accent);
+  background-color: var(--accent-subtle);
+  border-color: rgba(108, 99, 255, 0.3);
+}
+
+/* 2) Large Tabular Value (Space Grotesk bold tabular-nums 28-36px) */
 .stat-value,
 .summary-value {
-  font-size: 1.85rem;
+  font-family: var(--font-numbers);
+  font-size: var(--type-28);
   font-weight: 700;
-  font-family: var(--font-heading);
+  line-height: var(--leading-tight);
   color: var(--text-primary);
-  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: var(--space-4);
+  letter-spacing: -0.01em;
 }
 
+.stat-card.hero-metric .stat-value,
+.stat-card.primary-metric .stat-value {
+  color: var(--text-primary);
+}
+
+/* 3) Muted Helper Line */
 .stat-sub,
-.summary-meta,
 .summary-sub {
-  font-size: 0.8125rem;
-  color: var(--text-muted);
-  margin-top: 0.375rem;
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
+  font-family: var(--font-body);
+  font-size: var(--type-12);
+  color: var(--text-secondary);
+  line-height: 1.4;
+  margin-top: 2px;
 }
 
-/* Grids for Cards */
+/* 4) Optional Thin Progress Bar underneath (colored by module, muted track) */
+.stat-progress {
+  width: 100%;
+  height: 4px;
+  background-color: var(--surface-raised);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  margin-top: var(--space-12);
+}
+
+.stat-progress-bar {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent);
+  transition: width var(--transition-fast);
+}
+
+/* Module-colored progress bar fills */
+.stat-progress-bar.learning { background-color: var(--mod-learning); }
+.stat-progress-bar.coding { background-color: var(--mod-coding); }
+.stat-progress-bar.tasks { background-color: var(--mod-tasks); }
+.stat-progress-bar.fitness { background-color: var(--mod-fitness); }
+.stat-progress-bar.nutrition { background-color: var(--mod-nutrition); }
+.stat-progress-bar.weight { background-color: var(--mod-weight); }
+.stat-progress-bar.goals { background-color: var(--mod-goals); }
+
+/* Zero / Not-Started States */
+.stat-card.stat-empty .stat-value,
+.stat-card.is-zero .stat-value,
+.stat-value.stat-empty {
+  color: var(--text-tertiary);
+}
+
+.stat-card.stat-empty .stat-sub,
+.stat-card.is-zero .stat-sub,
+.stat-sub.stat-empty {
+  color: var(--text-tertiary);
+}
+
+/* -----------------------------------------------------------------------------
+   3. Selectable Choice-Card Component
+   Unselected = surface + border. Selected = accent border + faint accent wash
+   ----------------------------------------------------------------------------- */
+.choice-card,
+.selectable-card,
+.calorie-target-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card); /* 14px */
+  padding: var(--space-16);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  position: relative;
+  box-shadow: none !important;
+  user-select: none;
+}
+
+.choice-card:hover,
+.selectable-card:hover,
+.calorie-target-card:hover {
+  border-color: rgba(108, 99, 255, 0.4);
+}
+
+.choice-card.selected,
+.choice-card.active,
+.selectable-card.selected,
+.selectable-card.active,
+.calorie-target-card.selected,
+.calorie-target-card.active {
+  border-color: var(--accent);
+  background-color: var(--accent-wash); /* rgba(108, 99, 255, 0.06) */
+  box-shadow: var(--active-card-highlight) !important;
+}
+
+/* -----------------------------------------------------------------------------
+   Grid Layouts
+   ----------------------------------------------------------------------------- */
 .summary-grid,
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1.25rem;
+  gap: var(--space-16);
 }
 
-.grid-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-}
-
-.grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
-}
-
-@media (max-width: 1024px) {
+@media (max-width: 1180px) {
   .summary-grid,
   .stat-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .grid-3 {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
-@media (max-width: 768px) {
-  .grid-2,
-  .grid-3 {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 580px) {
+@media (max-width: 600px) {
   .summary-grid,
   .stat-grid {
     grid-template-columns: 1fr;
-  }
-  .stat-value,
-  .summary-value {
-    font-size: 1.625rem;
   }
 }

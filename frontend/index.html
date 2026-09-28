@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard - Student Life OS</title>
   <meta name="description" content="Personal growth and activity tracking dashboard for college students.">
+  <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/components/buttons.css">
   <link rel="stylesheet" href="css/components/navbar.css">
   <link rel="stylesheet" href="css/pages/dashboard.css">
-  <link rel="stylesheet" href="css/pages/profile.css">
 </head>
 <body>
   <!-- Header & Navigation -->
@@ -25,7 +25,7 @@
           <span id="userDisplayName">Student</span>
         </div>
         <button id="logoutBtn" class="btn btn-secondary btn-sm nav-logout-btn" aria-label="Sign out of account" data-nav-logout>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
             <polyline points="16 17 21 12 16 7"/>
             <line x1="21" y1="12" x2="9" y2="12"/>
@@ -46,13 +46,15 @@
 
     <!-- Error State Container -->
     <div id="dashboardError" class="dashboard-error hidden" role="alert">
-      <div class="dashboard-error-icon" aria-hidden="true">⚠️</div>
+      <div class="dashboard-error-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      </div>
       <h2 class="dashboard-error-title">Unable to Load Dashboard</h2>
       <p id="dashboardErrorMessage" class="dashboard-error-message">
         We encountered an issue fetching your activity summary. Please check your connection and try again.
       </p>
       <button id="retryBtn" class="btn btn-primary">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="1 4 1 10 7 10"/>
           <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
         </svg>
@@ -69,10 +71,13 @@
             <h1 class="welcome-title" id="heroTitle">
               Welcome back, <span id="welcomeUserName">Student</span>!
             </h1>
-            <p class="text-muted" id="userEmail">Loading account...</p>
+            <p class="text-secondary text-sm" id="userEmail">Loading account...</p>
           </div>
           <div class="welcome-meta">
-            <span class="date-pill" id="dashboardDate">📅 Today</span>
+            <span class="date-pill" id="dashboardDate">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              <span id="dashboardDateText">Today</span>
+            </span>
           </div>
         </div>
       </section>
@@ -80,142 +85,183 @@
       <!-- Today's Summary Metrics Section -->
       <section aria-labelledby="summaryHeading">
         <div class="section-header">
-          <h2 id="summaryHeading" class="section-title">Today's Activity Summary</h2>
-          <span class="text-muted text-sm">Real-time daily tracker</span>
+          <div>
+            <h2 id="summaryHeading" class="section-title">Today's Activity Summary</h2>
+            <span class="section-subtitle">Real-time daily mission control tracker</span>
+          </div>
         </div>
 
         <div class="summary-grid animate-fade-in">
-          <!-- 1. Study Hours -->
-          <article class="stat-card">
+          <!-- 1. Study Hours (Page's Hero Metric on Dashboard) -->
+          <article class="stat-card primary-metric hero-metric" id="cardStudyHours">
             <div class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              </span>
               <span class="stat-label">Study Hours</span>
-              <span class="stat-icon" aria-hidden="true">⏱️</span>
             </div>
             <div class="stat-value" id="studyHoursVal">0 hrs</div>
-            <div class="stat-sub">Time studied today</div>
+            <div class="stat-sub" id="studyHoursSub">Log your first session</div>
+            <div class="stat-progress" aria-hidden="true">
+              <div class="stat-progress-bar learning" id="studyHoursProgress" style="width: 0%;"></div>
+            </div>
           </article>
 
           <!-- 2. Coding Hours -->
-          <article class="stat-card">
+          <article class="stat-card" id="cardCodingHours">
             <div class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+              </span>
               <span class="stat-label">Coding Hours</span>
-              <span class="stat-icon" aria-hidden="true">💻</span>
             </div>
             <div class="stat-value" id="codingHoursVal">0 hrs</div>
-            <div class="stat-sub">Development time</div>
+            <div class="stat-sub" id="codingHoursSub">Log development time</div>
           </article>
 
           <!-- 3. Coding Problems -->
-          <article class="stat-card">
+          <article class="stat-card" id="cardCodingProblems">
             <div class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              </span>
               <span class="stat-label">Coding Problems</span>
-              <span class="stat-icon" aria-hidden="true">🧩</span>
             </div>
             <div class="stat-value" id="codingProblemsVal">0</div>
-            <div class="stat-sub">Problems solved</div>
+            <div class="stat-sub" id="codingProblemsSub">Solve your first problem</div>
           </article>
 
           <!-- 4. Completed Tasks -->
-          <article class="stat-card">
+          <article class="stat-card" id="cardCompletedTasks">
             <div class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><polyline points="9 11 12 14 22 4"></polyline></svg>
+              </span>
               <span class="stat-label">Completed Tasks</span>
-              <span class="stat-icon" aria-hidden="true">✅</span>
             </div>
             <div class="stat-value" id="completedTasksVal">0</div>
-            <div class="stat-sub">Tasks finished today</div>
+            <div class="stat-sub" id="completedTasksSub">Complete a task today</div>
+            <div class="stat-progress" aria-hidden="true">
+              <div class="stat-progress-bar tasks" id="tasksProgress" style="width: 0%;"></div>
+            </div>
           </article>
 
           <!-- 5. Completed Habits -->
-          <article class="stat-card">
+          <article class="stat-card" id="cardCompletedHabits">
             <div class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+              </span>
               <span class="stat-label">Completed Habits</span>
-              <span class="stat-icon" aria-hidden="true">🔁</span>
             </div>
             <div class="stat-value" id="completedHabitsVal">0</div>
-            <div class="stat-sub">Habits checked off</div>
+            <div class="stat-sub" id="completedHabitsSub">Check off daily habits</div>
+            <div class="stat-progress" aria-hidden="true">
+              <div class="stat-progress-bar goals" id="habitsProgress" style="width: 0%;"></div>
+            </div>
           </article>
 
           <!-- 6. Workouts -->
-          <article class="stat-card">
+          <article class="stat-card" id="cardWorkouts">
             <div class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16M18 4v16M2 8h4M2 16h4M18 8h4M18 16h4M6 12h12"></path></svg>
+              </span>
               <span class="stat-label">Workouts</span>
-              <span class="stat-icon" aria-hidden="true">🏋️</span>
             </div>
             <div class="stat-value" id="workoutsVal">0</div>
-            <div class="stat-sub">Training sessions</div>
+            <div class="stat-sub" id="workoutsSub">Record a training session</div>
           </article>
 
           <!-- 7. Steps -->
-          <article class="stat-card">
+          <article class="stat-card" id="cardSteps">
             <div class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              </span>
               <span class="stat-label">Daily Steps</span>
-              <span class="stat-icon" aria-hidden="true">👟</span>
             </div>
             <div class="stat-value" id="stepsVal">0</div>
-            <div class="stat-sub">Pedometer step count</div>
+            <div class="stat-sub" id="stepsSub">Log steps to hit your goal</div>
+            <div class="stat-progress" aria-hidden="true">
+              <div class="stat-progress-bar weight" id="stepsProgress" style="width: 0%;"></div>
+            </div>
           </article>
 
           <!-- 8. Calories Consumed -->
-          <article class="stat-card">
+          <article class="stat-card" id="cardCalories">
             <div class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+              </span>
               <span class="stat-label">Calories Consumed</span>
-              <span class="stat-icon" aria-hidden="true">🥗</span>
             </div>
             <div class="stat-value" id="caloriesVal">0 kcal</div>
-            <div class="stat-sub">Dietary calories logged</div>
+            <div class="stat-sub" id="caloriesSub">Log meals for nutrition tracking</div>
+            <div class="stat-progress" aria-hidden="true">
+              <div class="stat-progress-bar nutrition" id="caloriesProgress" style="width: 0%;"></div>
+            </div>
           </article>
         </div>
       </section>
 
       <!-- Analytics & Performance Overview Section -->
-      <section aria-labelledby="analyticsOverviewHeading" style="margin-top: 2rem;">
-        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <section class="dashboard-section" aria-labelledby="analyticsOverviewHeading">
+        <div class="section-header">
           <div>
             <h2 id="analyticsOverviewHeading" class="section-title">Analytics & Trends</h2>
-            <span class="text-muted text-sm">7-day performance overview & multi-module momentum</span>
+            <span class="section-subtitle">7-day performance overview & multi-module momentum</span>
           </div>
-          <a href="analytics.html" class="btn btn-secondary btn-sm" style="display: inline-flex; align-items: center; gap: 0.35rem;">
+          <a href="analytics.html" class="btn btn-secondary btn-sm">
             <span>Full Analytics & Reports</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           </a>
         </div>
 
-        <div class="summary-grid animate-fade-in" style="margin-top: 1rem;">
+        <div class="summary-grid animate-fade-in">
           <!-- 1. This Week Study -->
-          <article class="stat-card" style="border-top: 3px solid #38bdf8;">
+          <article class="stat-card" id="cardWeekStudy">
             <div class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+              </span>
               <span class="stat-label">7-Day Study</span>
-              <span class="stat-icon">📚</span>
             </div>
             <div class="stat-value" id="dashWeekStudyVal">-- hrs</div>
             <div class="stat-sub" id="dashWeekStudySub">Recent study sessions</div>
           </article>
 
           <!-- 2. This Week Coding -->
-          <article class="stat-card" style="border-top: 3px solid #818cf8;">
+          <article class="stat-card" id="cardWeekCoding">
             <div class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+              </span>
               <span class="stat-label">7-Day Coding</span>
-              <span class="stat-icon">⚡</span>
             </div>
             <div class="stat-value" id="dashWeekCodingVal">-- probs</div>
             <div class="stat-sub" id="dashWeekCodingSub">Problems & dev time</div>
           </article>
 
           <!-- 3. Task & Habit Consistency -->
-          <article class="stat-card" style="border-top: 3px solid #10b981;">
+          <article class="stat-card" id="cardWeekProductivity">
             <div class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+              </span>
               <span class="stat-label">Tasks & Habits</span>
-              <span class="stat-icon">📈</span>
             </div>
             <div class="stat-value" id="dashWeekProductivityVal">--%</div>
             <div class="stat-sub" id="dashWeekProductivitySub">Completion consistency</div>
           </article>
 
           <!-- 4. Weight & Calorie Trend -->
-          <article class="stat-card" style="border-top: 3px solid #a855f7;">
+          <article class="stat-card" id="cardWeekWeight">
             <div class="stat-header">
+              <span class="stat-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>
+              </span>
               <span class="stat-label">Weight & Calories</span>
-              <span class="stat-icon">⚖️</span>
             </div>
             <div class="stat-value" id="dashWeekWeightVal">-- kg</div>
             <div class="stat-sub" id="dashWeekWeightSub">Scale weight & calories</div>
@@ -224,20 +270,20 @@
       </section>
 
       <!-- Recent Activity Section (Module 11 Timeline Integration) -->
-      <section aria-labelledby="recentActivityHeading" style="margin-top: 2rem;">
-        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <section class="dashboard-section" aria-labelledby="recentActivityHeading">
+        <div class="section-header">
           <div>
             <h2 id="recentActivityHeading" class="section-title">Recent Activity</h2>
-            <span class="text-muted text-sm">Chronological history across your tracked modules</span>
+            <span class="section-subtitle">Chronological history across your tracked modules</span>
           </div>
-          <a href="timeline.html" class="btn btn-secondary btn-sm" id="btn-view-full-timeline" style="display: inline-flex; align-items: center; gap: 0.35rem;">
+          <a href="timeline.html" class="btn btn-secondary btn-sm" id="btn-view-full-timeline">
             <span>View Full Timeline</span>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
           </a>
         </div>
 
-        <div id="dashboardRecentActivityList" class="recent-activity-container" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.625rem;">
-          <div style="color: var(--text-muted); padding: 1rem; text-align: center;">Loading recent activity...</div>
+        <div id="dashboardRecentActivityList" class="recent-activity-container">
+          <div class="text-secondary text-sm text-center" style="padding: 1.5rem;">Loading recent activity...</div>
         </div>
       </section>
     </div>

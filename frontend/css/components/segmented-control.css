@@ -1,0 +1,89 @@
+/* =============================================================================
+   Student Life OS - Segmented Control Component
+   Reusable across 7D/30D/90D toggles, date ranges, filter pills, and tabs
+   ============================================================================= */
+
+.segmented-control,
+.filter-tabs,
+.period-tabs,
+.tab-group,
+.segmented-pills {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 3px;
+  gap: 2px;
+  position: relative;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.segment-btn,
+.segmented-btn,
+.segmented-control button,
+.segmented-control .nav-tab,
+.segmented-control .tab-btn,
+.segmented-control .filter-pill,
+.filter-tabs .tab-btn,
+.period-tabs .tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--type-12);
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.segment-btn:hover,
+.segmented-btn:hover,
+.segmented-control button:hover,
+.segmented-control .nav-tab:hover,
+.segmented-control .tab-btn:hover,
+.segmented-control .filter-pill:hover,
+.filter-tabs .tab-btn:hover,
+.period-tabs .tab-btn:hover {
+  color: var(--text-primary);
+}
+
+.segment-btn.active,
+.segmented-btn.active,
+.segmented-control button.active,
+.segmented-control .nav-tab.active,
+.segmented-control .tab-btn.active,
+.segmented-control .filter-pill.active,
+.segmented-control [aria-selected="true"],
+.filter-tabs .tab-btn.active,
+.period-tabs .tab-btn.active {
+  background-color: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  border-color: transparent;
+}
+
+.segmented-control-sm button,
+.segmented-control-sm .tab-btn,
+.segmented-btn-sm {
+  padding: 4px 10px;
+  font-size: var(--type-11);
+}
+
+/* Keyboard focus */
+.segment-btn:focus-visible,
+.segmented-btn:focus-visible,
+.segmented-control button:focus-visible,
+.segmented-control .tab-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

@@ -67,8 +67,7 @@ async function runTests() {
       { path: '/nutrition', titleSnippet: 'Nutrition' },
       { path: '/weight-calories', titleSnippet: 'Weight' },
       { path: '/analytics', titleSnippet: 'Analytics' },
-      { path: '/timeline', titleSnippet: 'Timeline' },
-      { path: '/ai-assistant', titleSnippet: 'AI' }
+      { path: '/timeline', titleSnippet: 'Timeline' }
     ];
 
     // 1. Verify clean routes return 200 with HTML content
