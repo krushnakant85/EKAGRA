@@ -1,27 +1,22 @@
 const dashboardRepository = require('../repositories/dashboardRepository');
 const { HTTP_STATUS } = require('../config/constants');
-
-/**
- * Format local date as YYYY-MM-DD string
- * @returns {string}
- */
-const getTodayDateString = () => {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-};
+const { isValidDateString, getAppTodayDateString } = require('../utils/date.util');
 
 /**
  * Get dashboard summary metrics for the authenticated user
  * @param {number} userId - Authenticated user ID
+ * @param {string} [targetDate] - Optional date in YYYY-MM-DD format (defaults to today in IST)
  * @returns {Promise<object>}
  */
-const getDashboardSummary = async (userId) => {
-  const todayDate = getTodayDateString();
+const getDashboardSummary = async (userId, targetDate = null) => {
+  let effectiveDate = targetDate;
+  if (!effectiveDate || !isValidDateString(String(effectiveDate).trim())) {
+    effectiveDate = getAppTodayDateString();
+  } else {
+    effectiveDate = String(effectiveDate).trim();
+  }
 
-  const data = await dashboardRepository.getDashboardSummaryData(userId, todayDate);
+  const data = await dashboardRepository.getDashboardSummaryData(userId, effectiveDate);
 
   if (!data.user) {
     const error = new Error('User not found');
@@ -39,7 +34,7 @@ const getDashboardSummary = async (userId) => {
     : 0;
 
   return {
-    date: todayDate,
+    date: effectiveDate,
     user: {
       id: data.user.id,
       full_name: data.user.full_name,

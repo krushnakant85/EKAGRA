@@ -16,11 +16,13 @@ const getDashboardSummaryData = async (userId, targetDate) => {
   `;
 
   // 2. Study sessions duration today (only where end_time is not NULL)
+  // Stored timestamps are UTC DATETIME values. Convert to application timezone (+05:30)
+  // so that calendar day boundaries match the user's intended local calendar date.
   const studyQuery = `
     SELECT COALESCE(SUM(duration_minutes), 0) AS total_study_minutes
     FROM study_sessions
     WHERE user_id = ? 
-      AND DATE(start_time) = ? 
+      AND DATE(CONVERT_TZ(start_time, '+00:00', '+05:30')) = ?
       AND end_time IS NOT NULL
       AND (status IS NULL OR status = 'completed');
   `;

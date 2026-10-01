@@ -271,13 +271,15 @@ class TimelineRepository {
 
   /**
    * Fetch all activities for a single calendar day in chronological order (occurred_at ASC)
+   * Stored timestamps are UTC DATETIME values. We convert timestamp to application timezone (+05:30)
+   * so that activities near UTC/IST midnight boundary match the requested local calendar date.
    */
   async findDailyTimeline(userId, date) {
     const query = `
       SELECT *
       FROM activity_timeline
       WHERE user_id = ?
-        AND DATE(timestamp) = ?
+        AND DATE(CONVERT_TZ(timestamp, '+00:00', '+05:30')) = ?
       ORDER BY timestamp ASC, id ASC;
     `;
     const [rows] = await pool.query(query, [userId, date]);

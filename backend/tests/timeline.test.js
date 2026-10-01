@@ -589,6 +589,103 @@ async function runTimelineTestSuite() {
     // Test 46: No unexpected 500 errors
     const testDailyGroup = await requestJson('http://localhost:5001/api/timeline/daily', 'GET', null, token1);
     recordResult(46, 'No unexpected 500 errors', testDailyGroup.statusCode === 200 && Array.isArray(testDailyGroup.data?.data));
+
+    // ----------------------------------------------------
+    // TIMEZONE & DATE CONSISTENCY (TASK 13 REGRESSION TESTS)
+    // ----------------------------------------------------
+
+    const tzUnique = `tz_${Date.now()}`;
+    const boundaryTitle = `UTC Boundary Event ${tzUnique}`;
+    const prevDayTitle = `Prev Day Event ${tzUnique}`;
+
+    // Test 47: Activity at 2026-10-01 20:00:00 UTC included in 2026-10-02 IST
+    await pool.query(
+      `INSERT INTO activity_timeline (user_id, activity_type, event_action, title, summary, timestamp)
+       VALUES (?, 'system', 'recorded', ?, 'Boundary event at 20:00 UTC', '2026-10-01 20:00:00')`,
+      [user1.id, boundaryTitle]
+    );
+
+    const res47 = await requestJson('http://localhost:5001/api/timeline/day/2026-10-02', 'GET', null, token1);
+    const dayItems47 = res47.data?.data?.items || [];
+    const eventFound47 = dayItems47.some((it) => it.title === boundaryTitle);
+    recordResult(
+      47,
+      'UTC/IST boundary: activity at 2026-10-01 20:00:00 UTC included in /api/timeline/day/2026-10-02',
+      res47.statusCode === 200 && eventFound47,
+      res47.statusCode
+    );
+
+    // Test 48: Activity clearly belonging to previous IST day must not appear
+    // 2026-10-01 18:00:00 UTC = 2026-10-01 23:30:00 IST -> must belong to 2026-10-01, NOT 2026-10-02
+    await pool.query(
+      `INSERT INTO activity_timeline (user_id, activity_type, event_action, title, summary, timestamp)
+       VALUES (?, 'system', 'recorded', ?, 'Prev day event at 18:00 UTC', '2026-10-01 18:00:00')`,
+      [user1.id, prevDayTitle]
+    );
+
+    const res48Check02 = await requestJson('http://localhost:5001/api/timeline/day/2026-10-02', 'GET', null, token1);
+    const dayItems48Check02 = res48Check02.data?.data?.items || [];
+    const excludedFrom02 = !dayItems48Check02.some((it) => it.title === prevDayTitle);
+
+    const res48Check01 = await requestJson('http://localhost:5001/api/timeline/day/2026-10-01', 'GET', null, token1);
+    const dayItems48Check01 = res48Check01.data?.data?.items || [];
+    const includedIn01 = dayItems48Check01.some((it) => it.title === prevDayTitle);
+
+    recordResult(
+      48,
+      'Previous-day boundary: activity at 2026-10-01 18:00:00 UTC does not appear in 2026-10-02, appears in 2026-10-01',
+      excludedFrom02 && includedIn01
+    );
+
+    // Test 49: Multiple activities around midnight remain correctly ordered chronologically
+    const ev1Title = `Midnight Event 1 ${tzUnique}`;
+    const ev2Title = `Midnight Event 2 ${tzUnique}`;
+    const ev3Title = `Midnight Event 3 ${tzUnique}`;
+    await pool.query(
+      `INSERT INTO activity_timeline (user_id, activity_type, event_action, title, summary, timestamp)
+       VALUES
+         (?, 'system', 'recorded', ?, '00:00:00 IST', '2026-10-01 18:30:00'),
+         (?, 'system', 'recorded', ?, '02:00:00 IST', '2026-10-01 20:30:00'),
+         (?, 'system', 'recorded', ?, '23:59:59 IST', '2026-10-02 18:29:59')`,
+      [user1.id, ev1Title, user1.id, ev2Title, user1.id, ev3Title]
+    );
+
+    const res49 = await requestJson('http://localhost:5001/api/timeline/day/2026-10-02', 'GET', null, token1);
+    const items49 = (res49.data?.data?.items || []).filter((it) =>
+      [ev1Title, ev2Title, ev3Title, boundaryTitle].includes(it.title)
+    );
+    // Boundary title was at 20:00:00 UTC (01:30:00 IST)
+    // Correct chronological order: ev1 (18:30:00 UTC), boundary (20:00:00 UTC), ev2 (20:30:00 UTC), ev3 (18:29:59 UTC next day)
+    const expectedOrder = [ev1Title, boundaryTitle, ev2Title, ev3Title];
+    const actualOrder = items49.map((it) => it.title);
+    const isOrderedCorrectly =
+      actualOrder.length === 4 &&
+      actualOrder.every((title, idx) => title === expectedOrder[idx]);
+
+    recordResult(
+      49,
+      'Multiple activities around midnight remain strictly chronological in day view',
+      isOrderedCorrectly,
+      res49.statusCode,
+      `Actual order: ${actualOrder.join(' -> ')}`
+    );
+
+    // Test 50: Cross-user isolation on day endpoint and rebuild idempotence
+    const res50User2 = await requestJson('http://localhost:5001/api/timeline/day/2026-10-02', 'GET', null, token2);
+    const user2DayItems = res50User2.data?.data?.items || [];
+    const noLeak = !user2DayItems.some((it) =>
+      [boundaryTitle, prevDayTitle, ev1Title, ev2Title, ev3Title].includes(it.title)
+    );
+
+    // Clean up temporary timezone test items from timeline
+    await pool.query('DELETE FROM activity_timeline WHERE title LIKE ?', [`%${tzUnique}%`]);
+
+    recordResult(
+      50,
+      'Cross-user isolation intact for daily timeline endpoint',
+      res50User2.statusCode === 200 && noLeak
+    );
+
   } catch (err) {
     console.error('Test suite execution error:', err);
   } finally {
@@ -606,7 +703,7 @@ async function runTimelineTestSuite() {
     failedTests.forEach((f) => console.error(` - Test ${f.testNumber}: ${f.testName} (${f.error})`));
     process.exit(1);
   } else {
-    console.log('All 46 scenarios passed successfully!');
+    console.log(`All ${passed} scenarios passed successfully!`);
     process.exit(0);
   }
 }

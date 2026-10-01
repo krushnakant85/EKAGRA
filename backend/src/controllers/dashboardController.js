@@ -9,7 +9,8 @@ const { HTTP_STATUS } = require('../config/constants');
 const getSummary = async (req, res, next) => {
   try {
     const userId = req.user.id;
-    const summaryData = await dashboardService.getDashboardSummary(userId);
+    const targetDate = req.query.date;
+    const summaryData = await dashboardService.getDashboardSummary(userId, targetDate);
 
     return sendSuccess(
       res,

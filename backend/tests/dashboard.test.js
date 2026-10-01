@@ -496,6 +496,107 @@ async function runDashboardTestSuite() {
       `Status: ${notFoundRes.statusCode}, Body: ${JSON.stringify(notFoundRes.data)}`
     );
 
+    // ----------------------------------------------------
+    // TIMEZONE & DATE CONSISTENCY (TASK 13 REGRESSION TESTS)
+    // ----------------------------------------------------
+
+    // Create isolated Timezone Test User
+    const emailTZ = `dash_tz_${uniqueSuffix}@example.com`;
+    const [resTZ] = await pool.query(
+      `INSERT INTO users (email, password_hash, full_name)
+       VALUES (?, '$2a$10$abcdefghijklmnopqrstuv', 'Timezone User')`,
+      [emailTZ]
+    );
+    const tzUserId = resTZ.insertId;
+    createdUserIds.push(tzUserId);
+    const tokenTZ = generateToken({ userId: tzUserId });
+
+    // 23. UTC/IST boundary test:
+    // Stored timestamp: 2026-10-01 20:00:00 UTC = 2026-10-02 01:30:00 IST
+    // Requested local date: 2026-10-02 -> Session must be included.
+    await pool.query(
+      `INSERT INTO study_sessions (user_id, start_time, end_time, duration_minutes, status)
+       VALUES (?, '2026-10-01 20:00:00', '2026-10-01 21:00:00', 60, 'completed')`,
+      [tzUserId]
+    );
+    const tzRes23 = await requestJson('http://localhost:5001/api/dashboard/summary?date=2026-10-02', 'GET', null, tokenTZ);
+    const tzSummary23 = tzRes23.data?.data?.summary;
+    recordResult(
+      23,
+      'UTC/IST boundary: session at 2026-10-01 20:00:00 UTC is included in 2026-10-02 IST dashboard',
+      tzRes23.statusCode === 200 && Number(tzSummary23?.study_hours) === 1,
+      `Expected 1 hr, got: ${tzSummary23?.study_hours}`
+    );
+
+    // 24. Previous-day boundary test:
+    // Timestamp clearly belonging to 2026-10-01 IST must NOT appear in 2026-10-02.
+    // 2026-10-01 18:00:00 UTC = 2026-10-01 23:30:00 IST
+    await pool.query(
+      `INSERT INTO study_sessions (user_id, start_time, end_time, duration_minutes, status)
+       VALUES (?, '2026-10-01 18:00:00', '2026-10-01 18:25:00', 25, 'completed')`,
+      [tzUserId]
+    );
+    const tzRes24 = await requestJson('http://localhost:5001/api/dashboard/summary?date=2026-10-02', 'GET', null, tokenTZ);
+    const tzSummary24 = tzRes24.data?.data?.summary;
+    recordResult(
+      24,
+      'Previous-day boundary: session at 2026-10-01 18:00:00 UTC does not appear in 2026-10-02 IST',
+      Number(tzSummary24?.study_hours) === 1,
+      `Expected 1 hr (only boundary session), got: ${tzSummary24?.study_hours}`
+    );
+
+    // Also confirm the previous day session DOES appear in 2026-10-01 IST
+    const tzRes24Prev = await requestJson('http://localhost:5001/api/dashboard/summary?date=2026-10-01', 'GET', null, tokenTZ);
+    const tzSummary24Prev = tzRes24Prev.data?.data?.summary;
+    recordResult(
+      24.1,
+      'Previous-day session at 2026-10-01 18:00:00 UTC correctly appears in 2026-10-01 IST',
+      Number(tzSummary24Prev?.study_hours) === 0.42, // 25 mins = 0.4166... -> 0.42
+      `Expected 0.42 hr, got: ${tzSummary24Prev?.study_hours}`
+    );
+
+    // 25. Normal same-day study session test:
+    // 2026-10-02 06:30:00 UTC = 2026-10-02 12:00:00 IST
+    await pool.query(
+      `INSERT INTO study_sessions (user_id, start_time, end_time, duration_minutes, status)
+       VALUES (?, '2026-10-02 06:30:00', '2026-10-02 07:30:00', 60, 'completed')`,
+      [tzUserId]
+    );
+    const tzRes25 = await requestJson('http://localhost:5001/api/dashboard/summary?date=2026-10-02', 'GET', null, tokenTZ);
+    const tzSummary25 = tzRes25.data?.data?.summary;
+    recordResult(
+      25,
+      'Normal same-day session: 2026-10-02 06:30:00 UTC is included alongside boundary session (2.0 hrs total)',
+      Number(tzSummary25?.study_hours) === 2,
+      `Expected 2 hrs, got: ${tzSummary25?.study_hours}`
+    );
+
+    // 26. Multiple sessions around the boundary:
+    // Insert:
+    // - 2026-10-01 18:29:59 UTC (23:59:59 IST prev day) -> 30 mins (should NOT be included in 2026-10-02)
+    // - 2026-10-01 18:30:00 UTC (00:00:00 IST start of 2026-10-02) -> 45 mins (SHOULD be included)
+    // - 2026-10-02 18:29:59 UTC (23:59:59 IST end of 2026-10-02) -> 45 mins (SHOULD be included)
+    // - 2026-10-02 18:30:00 UTC (00:00:00 IST next day 2026-10-03) -> 30 mins (should NOT be included in 2026-10-02)
+    await pool.query(
+      `INSERT INTO study_sessions (user_id, start_time, end_time, duration_minutes, status)
+       VALUES
+         (?, '2026-10-01 18:29:59', '2026-10-01 18:59:59', 30, 'completed'),
+         (?, '2026-10-01 18:30:00', '2026-10-01 19:15:00', 45, 'completed'),
+         (?, '2026-10-02 18:29:59', '2026-10-02 19:14:59', 45, 'completed'),
+         (?, '2026-10-02 18:30:00', '2026-10-02 19:00:00', 30, 'completed')`,
+      [tzUserId, tzUserId, tzUserId, tzUserId]
+    );
+    // Expected on 2026-10-02:
+    // Session from Test 23 (60m) + Session from Test 25 (60m) + 45m + 45m = 210 mins = 3.5 hrs
+    const tzRes26 = await requestJson('http://localhost:5001/api/dashboard/summary?date=2026-10-02', 'GET', null, tokenTZ);
+    const tzSummary26 = tzRes26.data?.data?.summary;
+    recordResult(
+      26,
+      'Multiple sessions around boundary correctly filter exact IST midnight boundaries (3.5 hrs total)',
+      Number(tzSummary26?.study_hours) === 3.5,
+      `Expected 3.5 hrs (210 mins), got: ${tzSummary26?.study_hours}`
+    );
+
   } catch (error) {
     console.error('Unexpected exception during Dashboard test suite:', error);
     failed++;
