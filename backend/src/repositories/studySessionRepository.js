@@ -385,10 +385,10 @@ const calculateNetFocusedDuration = async (sessionId, startTime, endTime) => {
  * Automatically recover stale active sessions (no heartbeat > staleThresholdSeconds).
  * Automatically pauses them as system interruptions so offline/sleep time is never counted.
  * @param {number|null} userId - Optional user ID filter
- * @param {number} staleThresholdSeconds - Seconds without heartbeat before auto-pausing (default 30s)
+ * @param {number} staleThresholdSeconds - Seconds without heartbeat before auto-pausing (default 120s)
  * @returns {Promise<Array<object>>} List of auto-paused sessions
  */
-const autoRecoverStaleSessions = async (userId = null, staleThresholdSeconds = 30) => {
+const autoRecoverStaleSessions = async (userId = null, staleThresholdSeconds = 120) => {
   let findQuery = `
     SELECT id, user_id, start_time, last_heartbeat_at, notes
     FROM study_sessions

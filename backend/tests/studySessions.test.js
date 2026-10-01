@@ -745,10 +745,102 @@ async function runVerification() {
     await pool.query('DELETE FROM study_sessions WHERE id = ?', [res29.insertId]);
 
     // ============================================================
-    // 30. No unexpected 500 errors
+    // 30. RUNNING session + simulated inactivity (60s) remains RUNNING
     // ============================================================
+    const inactStart = new Date(Date.now() - 10 * 60 * 1000); // 10m ago
+    const inactHb = new Date(Date.now() - 60 * 1000); // 60s ago (simulating background tab / reading without interaction)
+    const [inactInsert] = await pool.query(
+      `INSERT INTO study_sessions (user_id, subject_id, session_type, start_time, last_heartbeat_at, status) VALUES (?, ?, 'manual_timer', ?, ?, 'active')`,
+      [user1.id, subjectId, inactStart, inactHb]
+    );
+    const inactId = inactInsert.insertId;
+
+    // Trigger getSessions query: 60s of inactivity should NOT trigger auto-recovery pause
+    await requestJson('http://localhost:5001/api/learning/study-sessions', 'GET', null, token1);
+
+    const [inactRows] = await pool.query('SELECT * FROM study_sessions WHERE id = ?', [inactId]);
     recordResult(
       30,
+      'RUNNING session + simulated inactivity (60s) remains RUNNING without false auto-pause',
+      inactRows[0]?.status === 'active',
+      200,
+      `Status: ${inactRows[0]?.status}`
+    );
+    await pool.query('DELETE FROM study_sessions WHERE id = ?', [inactId]);
+
+    // ============================================================
+    // 31. Prolonged inactivity beyond threshold (> 120s) triggers auto-recovery pause
+    // ============================================================
+    const staleStart = new Date(Date.now() - 30 * 60 * 1000); // 30m ago
+    const staleHb = new Date(Date.now() - 180 * 1000); // 180s ago (> 120s threshold)
+    const [staleInsert] = await pool.query(
+      `INSERT INTO study_sessions (user_id, subject_id, session_type, start_time, last_heartbeat_at, status) VALUES (?, ?, 'manual_timer', ?, ?, 'active')`,
+      [user1.id, subjectId, staleStart, staleHb]
+    );
+    const staleId = staleInsert.insertId;
+
+    // Trigger auto-recovery sweep
+    await requestJson('http://localhost:5001/api/learning/study-sessions', 'GET', null, token1);
+
+    const [staleRows] = await pool.query('SELECT * FROM study_sessions WHERE id = ?', [staleId]);
+    const [stalePauses] = await pool.query('SELECT * FROM study_session_pauses WHERE study_session_id = ?', [staleId]);
+    recordResult(
+      31,
+      'Prolonged inactivity (> 120s) auto-recovers as system_interruption pause',
+      staleRows[0]?.status === 'paused' && stalePauses.length > 0 && stalePauses[0].pause_type === 'system_interruption',
+      200,
+      `Status: ${staleRows[0]?.status}, Pause type: ${stalePauses[0]?.pause_type}`
+    );
+    await pool.query('DELETE FROM study_sessions WHERE id = ?', [staleId]);
+
+    // ============================================================
+    // 32. Manual control lifecycle: Start -> Pause -> Resume -> Finish
+    // ============================================================
+    const startLife = await requestJson(
+      'http://localhost:5001/api/learning/study-sessions',
+      'POST',
+      { subject_id: subjectId, started_at: new Date(Date.now() - 15 * 60 * 1000).toISOString() },
+      token1
+    );
+    const lifeId = startLife.data?.data?.id;
+    const pauseLife = await requestJson(`http://localhost:5001/api/learning/study-sessions/${lifeId}/pause`, 'POST', null, token1);
+    const resumeLife = await requestJson(`http://localhost:5001/api/learning/study-sessions/${lifeId}/resume`, 'POST', null, token1);
+    const finishLife = await requestJson(`http://localhost:5001/api/learning/study-sessions/${lifeId}/finish`, 'POST', null, token1);
+    recordResult(
+      32,
+      'Manual controls (Start -> Pause -> Resume -> Finish) transition states correctly',
+      startLife.statusCode === 201 &&
+        pauseLife.statusCode === 200 && pauseLife.data?.data?.status === 'paused' &&
+        resumeLife.statusCode === 200 && resumeLife.data?.data?.status === 'active' &&
+        finishLife.statusCode === 200 && finishLife.data?.data?.status === 'completed',
+      finishLife.statusCode
+    );
+    await pool.query('DELETE FROM study_sessions WHERE id = ?', [lifeId]);
+
+    // ============================================================
+    // 33. Manual Cancel lifecycle: Start -> Cancel
+    // ============================================================
+    const startCanc = await requestJson(
+      'http://localhost:5001/api/learning/study-sessions',
+      'POST',
+      { subject_id: subjectId, started_at: new Date().toISOString() },
+      token1
+    );
+    const cancId = startCanc.data?.data?.id;
+    const cancRes = await requestJson(`http://localhost:5001/api/learning/study-sessions/${cancId}/cancel`, 'POST', null, token1);
+    recordResult(
+      33,
+      'Manual Cancel terminates session with status cancelled',
+      cancRes.statusCode === 200 && cancRes.data?.data?.status === 'cancelled',
+      cancRes.statusCode
+    );
+    await pool.query('DELETE FROM study_sessions WHERE id = ?', [cancId]);
+
+    // ============================================================
+    // 34. No unexpected 500 errors
+    // ============================================================
+    recordResult(
+      34,
       'No unexpected 500 errors',
       failedTests.every(t => t.statusCode !== 500),
       200,
@@ -757,7 +849,7 @@ async function runVerification() {
 
   } catch (error) {
     console.error('Fatal test execution error:', error);
-    recordResult(30, 'No unexpected 500 errors', false, 500, error.message);
+    recordResult(34, 'No unexpected 500 errors', false, 500, error.message);
   }
 
   console.log('\n====================================================');
@@ -770,7 +862,7 @@ async function runVerification() {
     console.error('Failed tests details:', failedTests);
     process.exit(1);
   } else {
-    console.log('ALL 30 TESTS PASSED CLEANLY! 🎉');
+    console.log('ALL TESTS PASSED CLEANLY! 🎉');
     process.exit(0);
   }
 }

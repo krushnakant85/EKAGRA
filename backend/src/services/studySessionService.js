@@ -5,8 +5,10 @@ const { HTTP_STATUS } = require('../config/constants');
 const { isValidIntegerId } = require('../utils/validation.util');
 
 const VALID_SESSION_TYPES = ['pomodoro', 'manual_timer', 'quick_entry'];
-const VALID_STATUSES = ['active', 'paused', 'completed', 'interrupted', 'cancelled'];
-const STALE_HEARTBEAT_THRESHOLD_SECONDS = 30;
+// Stale heartbeat threshold (seconds) for auto-recovering abandoned or offline sessions.
+// Set to 120s (2 minutes) to ensure throttled background tabs (which Chromium throttles to 60s)
+// or normal user inactivity while reading/watching lectures do NOT trigger false auto-pauses.
+const STALE_HEARTBEAT_THRESHOLD_SECONDS = 120;
 
 /**
  * Service handling business logic, validation, pause/resume, heartbeat, and lifecycle for Study Sessions

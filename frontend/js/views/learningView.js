@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const toast = document.createElement('div');
     toast.className = `toast ${type === 'error' ? 'toast-error' : (type === 'warning' ? 'toast-warning' : 'toast-success')}`;
     toast.innerHTML = `
-      <span>${type === 'error' ? '⚠️' : (type === 'warning' ? '🔔' : '✅')}</span>
+      <span>${type === 'error' ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>' : (type === 'warning' ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>')}</span>
       <span>${escapeHtml(message)}</span>
     `;
     toastContainer.appendChild(toast);
@@ -738,22 +738,15 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      const now = Date.now();
-      const lastTick = state.lastTickTimestamp || now;
-      const gap = now - lastTick;
-      state.lastTickTimestamp = now;
-
-      // Computer sleep / lock / hibernate detection (gap > 25 seconds)
-      if (gap > 25000 && state.activeSession.status === 'active') {
-        handleSystemInterruption();
-        return;
-      }
+      state.lastTickTimestamp = Date.now();
 
       if (state.activeSession.status === 'paused') {
         renderPausedState();
         return;
       }
 
+      // Normal inactivity or throttled intervals must never trigger auto-pause.
+      // Elapsed study time is accurately derived from session.started_at minus pause durations.
       updateDisplayForSession(state.activeSession, false);
     }
 
@@ -816,16 +809,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Page lifecycle events
+  // Page lifecycle events: refresh display and sync heartbeat when tab becomes visible or focused
   document.addEventListener('visibilitychange', async () => {
     if (document.visibilityState === 'visible' && state.activeSession) {
+      state.lastTickTimestamp = Date.now();
       if (state.activeSession.status === 'active') {
-        const now = Date.now();
-        const lastTick = state.lastTickTimestamp || now;
-        if (now - lastTick > 25000) {
-          await handleSystemInterruption();
-          return;
-        }
+        updateDisplayForSession(state.activeSession, false);
         sendImmediateHeartbeat();
       } else if (state.activeSession.status === 'paused') {
         renderPausedState();
@@ -835,13 +824,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('focus', async () => {
     if (state.activeSession) {
+      state.lastTickTimestamp = Date.now();
       if (state.activeSession.status === 'active') {
-        const now = Date.now();
-        const lastTick = state.lastTickTimestamp || now;
-        if (now - lastTick > 25000) {
-          await handleSystemInterruption();
-          return;
-        }
+        updateDisplayForSession(state.activeSession, false);
         sendImmediateHeartbeat();
       } else if (state.activeSession.status === 'paused') {
         renderPausedState();
@@ -938,8 +923,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
-      const completedHours = (weekMins / 60).toFixed(1);
+      const completedFormatted = formatMinutes(weekMins);
       const targetHours = Number(subject.weekly_target_hours) || 0;
+      const completedHours = (weekMins / 60);
       const progressPercent = targetHours > 0 ? Math.min(100, Math.round((completedHours / targetHours) * 100)) : 100;
       const color = subject.color_hex || '#6366f1';
 
@@ -970,7 +956,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <div class="subject-progress-section">
           <div class="progress-header">
-            <span><strong>${completedHours} hrs</strong> completed</span>
+            <span><strong>${completedFormatted}</strong> completed</span>
             <span>Target: ${targetHours}h/week</span>
           </div>
           <div class="progress-bar-bg">
@@ -1164,8 +1150,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
 
-      const completedHours = (subWeekMins / 60).toFixed(1);
+      const completedFormatted = formatMinutes(subWeekMins);
       const targetHours = Number(subject.weekly_target_hours) || 0;
+      const completedHours = (subWeekMins / 60);
       const progressPercent = targetHours > 0 ? Math.min(100, Math.round((completedHours / targetHours) * 100)) : 100;
       const color = subject.color_hex || '#6366f1';
 
@@ -1174,7 +1161,7 @@ document.addEventListener('DOMContentLoaded', () => {
       row.innerHTML = `
         <div class="breakdown-row-header">
           <span><strong>${escapeHtml(subject.name)}</strong>${subject.code ? ` (${escapeHtml(subject.code)})` : ''}</span>
-          <span><strong>${completedHours}</strong> / ${targetHours} hrs (${progressPercent}%)</span>
+          <span><strong>${completedFormatted}</strong> / ${targetHours}h target (${progressPercent}%)</span>
         </div>
         <div class="progress-bar-bg">
           <div class="progress-bar-fill" style="width: ${progressPercent}%; background-color: ${color};"></div>
@@ -1239,7 +1226,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const newSession = await learningService.createStudySession(payload);
         state.activeSession = newSession;
 
-        showToast('Focus session started! Deep work begins now 🎯');
+        showToast('Focus session started! Deep work begins now');
         timerNotesInput.value = '';
 
         renderFocusActivePanel();
@@ -1328,7 +1315,7 @@ document.addEventListener('DOMContentLoaded', () => {
         startTimer(state.activeSession);
         startHeartbeat(state.activeSession.id);
 
-        showToast('Study session resumed! Keep focusing 🎯', 'success');
+        showToast('Study session resumed! Keep focusing', 'success');
       } catch (error) {
         console.error('Failed to resume study session:', error);
         showToast(error.message || 'Failed to resume session', 'error');
