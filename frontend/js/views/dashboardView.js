@@ -2,6 +2,7 @@ import { authService } from '../services/authService.js';
 import { dashboardService } from '../services/dashboardService.js';
 import { analyticsService } from '../services/analyticsService.js';
 import { timelineService } from '../services/timelineService.js';
+import { formatDuration } from '../core/utils.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Authentication Guard: Redirect to login if unauthenticated
@@ -124,7 +125,14 @@ document.addEventListener('DOMContentLoaded', () => {
           if (progress) progress.style.width = '0%';
         } else {
           if (card) card.classList.remove('stat-empty');
-          const formattedVal = unit === 'steps' ? Number(rawVal).toLocaleString() : (unit ? `${rawVal} ${unit}` : String(rawVal));
+          let formattedVal = String(rawVal);
+          if (unit === 'steps') {
+            formattedVal = Number(rawVal).toLocaleString();
+          } else if (unit === 'hrs') {
+            formattedVal = formatDuration(Number(rawVal) * 60);
+          } else if (unit) {
+            formattedVal = `${rawVal} ${unit}`;
+          }
           if (valEl) valEl.textContent = formattedVal;
           if (sub) sub.textContent = activeSub;
           if (progress && targetVal && targetVal > 0) {
@@ -179,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const studyVal = document.getElementById('dashWeekStudyVal');
       const studySub = document.getElementById('dashWeekStudySub');
       if (studyVal && data.learning) {
-        studyVal.textContent = `${data.learning.study_hours} hrs`;
+        studyVal.textContent = formatDuration(data.learning.study_hours * 60);
         if (studySub) studySub.textContent = `${data.learning.sessions} sessions this week`;
       }
 
@@ -187,7 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const codingSub = document.getElementById('dashWeekCodingSub');
       if (codingVal && data.coding) {
         codingVal.textContent = `${data.coding.problems_solved} probs`;
-        if (codingSub) codingSub.textContent = `${data.coding.coding_hours} hrs across ${data.coding.days_active} days`;
+        if (codingSub) codingSub.textContent = `${formatDuration(data.coding.coding_hours * 60)} across ${data.coding.days_active} days`;
       }
 
       const prodVal = document.getElementById('dashWeekProductivityVal');

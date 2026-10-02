@@ -1,5 +1,6 @@
 import { authService } from '../services/authService.js';
 import { analyticsService } from '../services/analyticsService.js';
+import { formatDuration } from '../core/utils.js';
 
 /**
  * Helper to escape HTML strings safely
@@ -232,7 +233,7 @@ class AnalyticsView {
     const studyHoursEl = document.getElementById('kpiStudyHours');
     const studySubEl = document.getElementById('kpiStudySub');
     if (studyHoursEl) {
-      studyHoursEl.textContent = `${learning.study_hours}h ${learning.study_minutes % 60}m`;
+      studyHoursEl.textContent = learning.study_minutes ? formatDuration(learning.study_minutes) : formatDuration(learning.study_hours * 60);
     }
     if (studySubEl) {
       studySubEl.textContent = `${learning.sessions} sessions • avg ${learning.average_session_minutes}m`;
@@ -905,14 +906,14 @@ class AnalyticsView {
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem;">
         <div style="background: rgba(255,255,255,0.02); padding: 0.85rem; border-radius: 8px;">
           <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase;">Study</div>
-          <div style="font-size: 1.2rem; font-weight: 700; color: #38bdf8;">${learning.study_hours}h</div>
+          <div style="font-size: 1.2rem; font-weight: 700; color: #38bdf8;">${formatDuration(learning.study_hours * 60)}</div>
           <div style="font-size: 0.75rem; color: var(--text-muted);">${learning.sessions} sessions</div>
         </div>
 
         <div style="background: rgba(255,255,255,0.02); padding: 0.85rem; border-radius: 8px;">
           <div style="font-size: 0.75rem; color: var(--text-secondary); text-transform: uppercase;">Coding</div>
           <div style="font-size: 1.2rem; font-weight: 700; color: #818cf8;">${coding.problems_solved} problems</div>
-          <div style="font-size: 0.75rem; color: var(--text-muted);">${coding.coding_hours}h across ${coding.days_active} days</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">${formatDuration(coding.coding_hours * 60)} across ${coding.days_active} days</div>
         </div>
 
         <div style="background: rgba(255,255,255,0.02); padding: 0.85rem; border-radius: 8px;">
@@ -943,7 +944,7 @@ class AnalyticsView {
     const weeksHtml = (weekly_breakdown || []).map((w, idx) => `
       <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
         <td style="padding: 0.6rem 0.85rem; font-weight: 600;">Week ${idx + 1} (${w.start_date.slice(5)} to ${w.end_date.slice(5)})</td>
-        <td style="padding: 0.6rem 0.85rem;">${w.study_hours}h</td>
+        <td style="padding: 0.6rem 0.85rem;">${formatDuration(w.study_hours * 60)}</td>
         <td style="padding: 0.6rem 0.85rem;">${w.coding_problems}</td>
         <td style="padding: 0.6rem 0.85rem;">${w.tasks_completed}</td>
         <td style="padding: 0.6rem 0.85rem;">${w.workouts}</td>

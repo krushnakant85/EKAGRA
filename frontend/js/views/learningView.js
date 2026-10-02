@@ -1,5 +1,6 @@
 import { authService } from '../services/authService.js';
 import { learningService } from '../services/learningService.js';
+import { formatDuration as formatMinutes } from '../core/utils.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Authentication Guard
@@ -204,21 +205,7 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/'/g, '&#039;');
   }
 
-  function formatMinutes(totalMinutes) {
-    if (totalMinutes === null || totalMinutes === undefined || isNaN(totalMinutes) || totalMinutes < 0) {
-      return '0m';
-    }
-    const mins = Math.round(totalMinutes);
-    const hours = Math.floor(mins / 60);
-    const remainingMins = mins % 60;
-    if (hours > 0 && remainingMins > 0) {
-      return `${hours}h ${remainingMins}m`;
-    }
-    if (hours > 0) {
-      return `${hours}h`;
-    }
-    return `${remainingMins}m`;
-  }
+
 
   function formatDisplayDate(dateInput) {
     if (!dateInput) return '--';
