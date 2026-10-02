@@ -33,10 +33,68 @@ function getAppTodayDateString(referenceDate = new Date()) {
   return istTime.toISOString().slice(0, 10);
 }
 
+/**
+ * Convert UTC Date or ISO string to application timezone (IST / UTC+05:30) representation
+ * Fully timezone-independent using UTC component arithmetic on shifted epoch
+ * @param {Date|string|number} date
+ * @returns {{ dateStr: string, timeStr: string, isoString: string, formatted: string }}
+ */
+function utcToIst(date) {
+  if (!date) return null;
+  const d = date instanceof Date ? date : new Date(date);
+  if (isNaN(d.getTime())) return null;
+  const shifted = new Date(d.getTime() + IST_OFFSET_MS);
+  const y = shifted.getUTCFullYear();
+  const m = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(shifted.getUTCDate()).padStart(2, '0');
+  const hh = String(shifted.getUTCHours()).padStart(2, '0');
+  const mm = String(shifted.getUTCMinutes()).padStart(2, '0');
+  const ss = String(shifted.getUTCSeconds()).padStart(2, '0');
+
+  const dateStr = `${y}-${m}-${day}`;
+  const timeStr = `${hh}:${mm}:${ss}`;
+  const isoString = `${dateStr}T${timeStr}+05:30`;
+  const formatted = `${dateStr} ${hh}:${mm}`;
+
+  return {
+    dateStr,
+    timeStr,
+    isoString,
+    formatted,
+    year: y,
+    month: m,
+    day,
+    hours: hh,
+    minutes: mm,
+    seconds: ss
+  };
+}
+
+/**
+ * Convert an IST calendar date and time to a UTC Date object
+ * @param {string} dateStr - YYYY-MM-DD
+ * @param {string} [timeStr='00:00:00'] - HH:MM or HH:MM:SS
+ * @returns {Date} Date object in UTC
+ */
+function istToUtc(dateStr, timeStr = '00:00:00') {
+  if (!isValidDateString(dateStr)) {
+    throw new Error('Invalid date string for istToUtc conversion: ' + dateStr);
+  }
+  const t = timeStr.trim();
+  const fullTime = t.length === 5 ? `${t}:00` : t;
+  const d = new Date(`${dateStr}T${fullTime}+05:30`);
+  if (isNaN(d.getTime())) {
+    throw new Error('Invalid time string for istToUtc conversion: ' + timeStr);
+  }
+  return d;
+}
+
 module.exports = {
   APP_TIMEZONE,
   DB_TIMEZONE,
   IST_OFFSET_MS,
   isValidDateString,
-  getAppTodayDateString
+  getAppTodayDateString,
+  utcToIst,
+  istToUtc
 };

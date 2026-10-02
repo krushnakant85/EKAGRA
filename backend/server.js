@@ -11,9 +11,24 @@ const server = app.listen(port, () => {
   console.log(`=================================================`);
 });
 
+const reminderService = require('./src/services/reminderService');
+
+// Lightweight periodic in-app reminder processor (every 30s)
+const reminderInterval = setInterval(async () => {
+  try {
+    await reminderService.processDueReminders();
+  } catch (err) {
+    console.error('[REMINDER PROCESSOR ERROR]', err.message);
+  }
+}, 30000);
+if (reminderInterval && typeof reminderInterval.unref === 'function') {
+  reminderInterval.unref();
+}
+
 // Handle graceful shutdown
 process.on('SIGTERM', () => {
   console.log('SIGTERM signal received: closing HTTP server');
+  clearInterval(reminderInterval);
   server.close(() => {
     console.log('HTTP server closed');
   });
@@ -21,6 +36,7 @@ process.on('SIGTERM', () => {
 
 process.on('SIGINT', () => {
   console.log('SIGINT signal received: closing HTTP server');
+  clearInterval(reminderInterval);
   server.close(() => {
     console.log('HTTP server closed');
     process.exit(0);

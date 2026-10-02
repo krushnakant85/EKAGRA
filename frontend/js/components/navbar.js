@@ -16,6 +16,8 @@
  */
 
 import { authService } from '../services/authService.js';
+import { notificationService } from '../services/notificationService.js';
+import { reminderService } from '../services/reminderService.js';
 
 /**
  * Clean navigation items configuration (11 modules)
@@ -212,6 +214,35 @@ export function buildNavbarMarkup(currentPath) {
           </span>
         </div>
 
+        <!-- Notification Bell & Dropdown Panel -->
+        <div class="topbar-notifications" id="topbarNotifications">
+          <button type="button" class="notification-bell-btn" id="notificationBellBtn" aria-label="Notifications" aria-expanded="false" aria-controls="notificationPanel">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="notification-badge hidden" id="notificationBadge">0</span>
+          </button>
+
+          <!-- Notification Dropdown Panel -->
+          <div class="notification-panel hidden" id="notificationPanel" role="dialog" aria-label="Notifications" aria-hidden="true">
+            <div class="notification-panel-header">
+              <div class="notif-header-title">
+                <h3>Notifications</h3>
+                <span class="notif-count-pill" id="notifPanelCount">0</span>
+              </div>
+              <div class="notif-header-actions">
+                <button type="button" class="btn-text-sm" id="markAllReadBtn" title="Mark all as read">Mark all read</button>
+                <button type="button" class="btn-text-sm" id="openRemindersBtn" title="Manage Reminders">⏰ Reminders</button>
+              </div>
+            </div>
+
+            <div class="notification-panel-body" id="notificationPanelList">
+              <div class="notif-loading"><span class="btn-spinner" aria-hidden="true"></span> Loading...</div>
+            </div>
+          </div>
+        </div>
+
         <div class="nav-user-actions">
           <div class="user-tag" id="navUserTag">
             <div class="user-avatar-badge" id="userAvatarInitials">--</div>
@@ -269,6 +300,80 @@ export function buildNavbarMarkup(currentPath) {
           </svg>
           <span>Sign Out</span>
         </button>
+      </div>
+    </div>
+
+    <!-- Global Reminders Management Modal -->
+    <div class="modal-overlay hidden" id="remindersModal" role="dialog" aria-modal="true" aria-labelledby="remindersModalTitle" aria-hidden="true">
+      <div class="modal-window reminders-modal-window">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <h2 id="remindersModalTitle" class="modal-title">Manage Reminders</h2>
+            <p class="modal-subtitle">Scheduled notifications for learning, fitness, tasks, and habits.</p>
+          </div>
+          <button type="button" class="modal-close-btn" id="closeRemindersModalBtn" aria-label="Close Reminders Modal">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+
+        <div class="reminders-modal-body">
+          <div class="reminder-form-card">
+            <h4 id="reminderFormTitle">Set a New Reminder</h4>
+            <form id="reminderForm" class="reminder-form">
+              <input type="hidden" id="reminderEditId" value="" />
+              <div class="form-group">
+                <label for="reminderTitleInput">Title *</label>
+                <input type="text" id="reminderTitleInput" class="form-input" placeholder="e.g. Study Java DSA, Evening Workout" required maxlength="150" />
+              </div>
+              <div class="form-group">
+                <label for="reminderMessageInput">Message (optional)</label>
+                <textarea id="reminderMessageInput" class="form-textarea" rows="2" placeholder="Reminder notes or details"></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label for="reminderDateInput">Date (IST) *</label>
+                  <input type="date" id="reminderDateInput" class="form-input" required />
+                </div>
+                <div class="form-group col-6">
+                  <label for="reminderTimeInput">Time (IST) *</label>
+                  <input type="time" id="reminderTimeInput" class="form-input" required value="09:00" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group col-6">
+                  <label for="reminderRepeatSelect">Repeat</label>
+                  <select id="reminderRepeatSelect" class="form-select">
+                    <option value="none">Once (No repeat)</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                  </select>
+                </div>
+                <div class="form-group col-6">
+                  <label for="reminderTypeSelect">Category</label>
+                  <select id="reminderTypeSelect" class="form-select">
+                    <option value="custom">General</option>
+                    <option value="learning">Study / Learning</option>
+                    <option value="fitness">Workout / Fitness</option>
+                    <option value="task">Task</option>
+                    <option value="habit">Habit</option>
+                    <option value="goal">Goal</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" id="saveReminderBtn" class="btn btn-primary btn-sm">Save Reminder</button>
+                <button type="button" id="cancelReminderEditBtn" class="btn btn-secondary btn-sm hidden">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="reminders-list-section">
+            <h4>Your Active & Upcoming Reminders</h4>
+            <div class="reminders-list" id="remindersListContainer">
+              <div class="notif-loading"><span class="btn-spinner" aria-hidden="true"></span> Loading reminders...</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   `;
@@ -473,6 +578,406 @@ export function initNavbarEvents(headerEl) {
       authService.logout();
     });
   });
+
+  // ---------------------------------------------------------------------------
+  // Notification Center & Reminder Handlers
+  // ---------------------------------------------------------------------------
+  initNotificationCenter(headerEl);
+}
+
+/**
+ * Initialize Notification Center and Reminder Management logic
+ * @param {HTMLElement} headerEl
+ */
+function initNotificationCenter(headerEl) {
+  const bellBtn = headerEl.querySelector('#notificationBellBtn');
+  const badge = headerEl.querySelector('#notificationBadge');
+  const panel = headerEl.querySelector('#notificationPanel');
+  const panelList = headerEl.querySelector('#notificationPanelList');
+  const panelCount = headerEl.querySelector('#notifPanelCount');
+  const markAllBtn = headerEl.querySelector('#markAllReadBtn');
+  const openRemindersBtn = headerEl.querySelector('#openRemindersBtn');
+  const remindersModal = headerEl.querySelector('#remindersModal');
+  const closeRemindersBtn = headerEl.querySelector('#closeRemindersModalBtn');
+  const reminderForm = headerEl.querySelector('#reminderForm');
+  const reminderDateInput = headerEl.querySelector('#reminderDateInput');
+  const remindersListContainer = headerEl.querySelector('#remindersListContainer');
+  const cancelEditBtn = headerEl.querySelector('#cancelReminderEditBtn');
+  const reminderFormTitle = headerEl.querySelector('#reminderFormTitle');
+  const reminderEditId = headerEl.querySelector('#reminderEditId');
+
+  if (!bellBtn || !panel) return;
+
+  // Set default date in reminder form to today in IST
+  if (reminderDateInput && !reminderDateInput.value) {
+    const now = new Date();
+    // Use local or IST date string YYYY-MM-DD
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    reminderDateInput.value = `${y}-${m}-${d}`;
+  }
+
+  /**
+   * Update unread count badge
+   */
+  async function updateUnreadBadge() {
+    try {
+      if (!authService.isAuthenticated()) return;
+      const count = await notificationService.getUnreadCount();
+      if (badge) {
+        if (count > 0) {
+          badge.textContent = count > 99 ? '99+' : String(count);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+          badge.textContent = '0';
+        }
+      }
+      if (panelCount) {
+        panelCount.textContent = String(count);
+      }
+    } catch {
+      // Graceful offline/network failure
+    }
+  }
+
+  /**
+   * Render notifications list in panel
+   */
+  async function loadNotifications() {
+    if (!panelList) return;
+    panelList.innerHTML = '<div class="notif-loading"><span class="btn-spinner" aria-hidden="true"></span> Loading...</div>';
+
+    try {
+      const data = await notificationService.getNotifications({ limit: 30 });
+      const items = data.notifications || [];
+
+      if (panelCount) {
+        panelCount.textContent = String(data.total_unread || 0);
+      }
+
+      if (items.length === 0) {
+        panelList.innerHTML = `
+          <div class="notif-empty">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span>No notifications yet</span>
+          </div>
+        `;
+        return;
+      }
+
+      panelList.innerHTML = items.map((item) => {
+        const timeDisplay = item.formatted_date && item.formatted_time
+          ? `${item.formatted_date} ${item.formatted_time.slice(0, 5)}`
+          : (item.created_at ? new Date(item.created_at).toLocaleDateString() : '');
+
+        return `
+          <div class="notif-item ${item.is_read ? 'read' : 'unread'}" data-notif-id="${item.id}">
+            <div class="notif-icon-circle">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <div class="notif-content">
+              <div class="notif-item-title">${escapeHtml(item.title)}</div>
+              ${item.message ? `<div class="notif-item-msg">${escapeHtml(item.message)}</div>` : ''}
+              <div class="notif-item-meta">
+                <span>${timeDisplay}</span>
+                ${item.reference_type ? `<span>• ${escapeHtml(item.reference_type)}</span>` : ''}
+              </div>
+            </div>
+            <div class="notif-actions">
+              ${!item.is_read ? `
+                <button type="button" class="notif-action-btn mark-read-btn" data-notif-action="read" title="Mark as read" aria-label="Mark as read">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </button>
+              ` : ''}
+              <button type="button" class="notif-action-btn delete-notif-btn" data-notif-action="delete" title="Dismiss notification" aria-label="Dismiss">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Wire up item action buttons
+      panelList.querySelectorAll('.notif-item').forEach((itemEl) => {
+        const notifId = itemEl.getAttribute('data-notif-id');
+
+        const readBtn = itemEl.querySelector('[data-notif-action="read"]');
+        if (readBtn) {
+          readBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            try {
+              await notificationService.markAsRead(notifId);
+              itemEl.classList.remove('unread');
+              itemEl.classList.add('read');
+              readBtn.remove();
+              updateUnreadBadge();
+            } catch (err) {
+              console.warn('Failed to mark read:', err);
+            }
+          });
+        }
+
+        const deleteBtn = itemEl.querySelector('[data-notif-action="delete"]');
+        if (deleteBtn) {
+          deleteBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            try {
+              await notificationService.deleteNotification(notifId);
+              itemEl.remove();
+              updateUnreadBadge();
+              if (panelList.querySelectorAll('.notif-item').length === 0) {
+                loadNotifications();
+              }
+            } catch (err) {
+              console.warn('Failed to delete notification:', err);
+            }
+          });
+        }
+      });
+    } catch {
+      panelList.innerHTML = `
+        <div class="notif-empty">
+          <span>Failed to load notifications. Please check connection.</span>
+        </div>
+      `;
+    }
+  }
+
+  // Bell button toggle
+  bellBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isHidden = panel.classList.contains('hidden');
+    if (isHidden) {
+      panel.classList.remove('hidden');
+      bellBtn.setAttribute('aria-expanded', 'true');
+      panel.setAttribute('aria-hidden', 'false');
+      loadNotifications();
+    } else {
+      panel.classList.add('hidden');
+      bellBtn.setAttribute('aria-expanded', 'false');
+      panel.setAttribute('aria-hidden', 'true');
+    }
+  });
+
+  // Close panel on outside click
+  document.addEventListener('click', (e) => {
+    if (!panel.classList.contains('hidden') && !headerEl.querySelector('#topbarNotifications').contains(e.target)) {
+      panel.classList.add('hidden');
+      bellBtn.setAttribute('aria-expanded', 'false');
+      panel.setAttribute('aria-hidden', 'true');
+    }
+  });
+
+  // Mark all read button
+  if (markAllBtn) {
+    markAllBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      try {
+        await notificationService.markAllAsRead();
+        panelList.querySelectorAll('.notif-item.unread').forEach((item) => {
+          item.classList.remove('unread');
+          item.classList.add('read');
+          const readBtn = item.querySelector('[data-notif-action="read"]');
+          if (readBtn) readBtn.remove();
+        });
+        updateUnreadBadge();
+      } catch (err) {
+        console.warn('Mark all read error:', err);
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Reminders Modal Logic
+  // ---------------------------------------------------------------------------
+  async function loadReminders() {
+    if (!remindersListContainer) return;
+    remindersListContainer.innerHTML = '<div class="notif-loading"><span class="btn-spinner" aria-hidden="true"></span> Loading reminders...</div>';
+
+    try {
+      const reminders = await reminderService.getReminders();
+      if (!reminders || reminders.length === 0) {
+        remindersListContainer.innerHTML = '<div class="notif-empty"><span>No reminders configured yet. Add your first reminder above!</span></div>';
+        return;
+      }
+
+      remindersListContainer.innerHTML = reminders.map((rem) => {
+        const timeFormatted = rem.scheduled_ist_formatted || (rem.scheduled_at ? new Date(rem.scheduled_at).toLocaleString() : '');
+        return `
+          <div class="reminder-card ${rem.is_active ? 'active' : 'inactive'}" data-reminder-id="${rem.id}">
+            <div class="reminder-card-left">
+              <div class="reminder-card-title-row">
+                <span class="reminder-card-title">${escapeHtml(rem.title)}</span>
+                <span class="reminder-repeat-badge">${escapeHtml(rem.repeat_type)}</span>
+                ${!rem.is_active ? '<span class="chip chip-muted" style="font-size:10px;padding:1px 5px;">Paused</span>' : ''}
+              </div>
+              <div class="reminder-card-meta">
+                <span>⏰ Next: ${timeFormatted}</span>
+                ${rem.reminder_type ? `<span>• ${escapeHtml(rem.reminder_type)}</span>` : ''}
+              </div>
+            </div>
+            <div class="reminder-card-actions">
+              <button type="button" class="btn btn-secondary btn-sm toggle-rem-btn" title="${rem.is_active ? 'Disable' : 'Enable'}">
+                ${rem.is_active ? 'Disable' : 'Enable'}
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm edit-rem-btn" title="Edit reminder">Edit</button>
+              <button type="button" class="btn btn-secondary btn-sm delete-rem-btn" title="Delete reminder" style="color:var(--color-error,#EF4444);">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Wire up reminder buttons
+      remindersListContainer.querySelectorAll('.reminder-card').forEach((card) => {
+        const remId = card.getAttribute('data-reminder-id');
+        const remData = reminders.find((r) => String(r.id) === String(remId));
+
+        card.querySelector('.toggle-rem-btn')?.addEventListener('click', async () => {
+          try {
+            await reminderService.toggleReminder(remId);
+            loadReminders();
+          } catch (err) {
+            alert('Failed to toggle reminder: ' + err.message);
+          }
+        });
+
+        card.querySelector('.delete-rem-btn')?.addEventListener('click', async () => {
+          if (!confirm('Are you sure you want to delete this reminder?')) return;
+          try {
+            await reminderService.deleteReminder(remId);
+            loadReminders();
+          } catch (err) {
+            alert('Failed to delete reminder: ' + err.message);
+          }
+        });
+
+        card.querySelector('.edit-rem-btn')?.addEventListener('click', () => {
+          if (!remData) return;
+          if (reminderEditId) reminderEditId.value = remData.id;
+          headerEl.querySelector('#reminderTitleInput').value = remData.title;
+          headerEl.querySelector('#reminderMessageInput').value = remData.message || '';
+          if (remData.scheduled_ist_date) headerEl.querySelector('#reminderDateInput').value = remData.scheduled_ist_date;
+          if (remData.scheduled_ist_time) headerEl.querySelector('#reminderTimeInput').value = remData.scheduled_ist_time.slice(0, 5);
+          headerEl.querySelector('#reminderRepeatSelect').value = remData.repeat_type || 'none';
+          headerEl.querySelector('#reminderTypeSelect').value = remData.reminder_type || 'custom';
+          if (reminderFormTitle) reminderFormTitle.textContent = 'Edit Reminder';
+          if (cancelEditBtn) cancelEditBtn.classList.remove('hidden');
+          headerEl.querySelector('#saveReminderBtn').textContent = 'Update Reminder';
+        });
+      });
+    } catch {
+      remindersListContainer.innerHTML = '<div class="notif-empty"><span>Failed to load reminders.</span></div>';
+    }
+  }
+
+  function resetReminderForm() {
+    if (reminderEditId) reminderEditId.value = '';
+    if (reminderForm) reminderForm.reset();
+    if (reminderDateInput) {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      reminderDateInput.value = `${y}-${m}-${d}`;
+    }
+    if (reminderFormTitle) reminderFormTitle.textContent = 'Set a New Reminder';
+    if (cancelEditBtn) cancelEditBtn.classList.add('hidden');
+    const saveBtn = headerEl.querySelector('#saveReminderBtn');
+    if (saveBtn) saveBtn.textContent = 'Save Reminder';
+  }
+
+  if (openRemindersBtn && remindersModal) {
+    openRemindersBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      panel.classList.add('hidden');
+      bellBtn.setAttribute('aria-expanded', 'false');
+      remindersModal.classList.remove('hidden');
+      remindersModal.setAttribute('aria-hidden', 'false');
+      resetReminderForm();
+      loadReminders();
+    });
+  }
+
+  if (closeRemindersBtn && remindersModal) {
+    closeRemindersBtn.addEventListener('click', () => {
+      remindersModal.classList.add('hidden');
+      remindersModal.setAttribute('aria-hidden', 'true');
+    });
+  }
+
+  if (cancelEditBtn) {
+    cancelEditBtn.addEventListener('click', () => {
+      resetReminderForm();
+    });
+  }
+
+  if (reminderForm) {
+    reminderForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = headerEl.querySelector('#reminderTitleInput').value.trim();
+      const message = headerEl.querySelector('#reminderMessageInput').value.trim();
+      const date = headerEl.querySelector('#reminderDateInput').value;
+      const time = headerEl.querySelector('#reminderTimeInput').value;
+      const repeatType = headerEl.querySelector('#reminderRepeatSelect').value;
+      const reminderType = headerEl.querySelector('#reminderTypeSelect').value;
+      const editId = reminderEditId ? reminderEditId.value : null;
+
+      try {
+        const payload = {
+          title,
+          message,
+          date,
+          time,
+          repeat_type: repeatType,
+          reminder_type: reminderType
+        };
+
+        if (editId) {
+          await reminderService.updateReminder(editId, payload);
+        } else {
+          await reminderService.createReminder(payload);
+        }
+
+        resetReminderForm();
+        loadReminders();
+      } catch (err) {
+        alert('Failed to save reminder: ' + err.message);
+      }
+    });
+  }
+
+  // Initial badge update
+  updateUnreadBadge();
+
+  // Periodic polling for notifications (every 45s while active)
+  const pollInterval = setInterval(() => {
+    if (!authService.isAuthenticated()) {
+      clearInterval(pollInterval);
+      return;
+    }
+    updateUnreadBadge();
+    if (!panel.classList.contains('hidden')) {
+      loadNotifications();
+    }
+  }, 45000);
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 /**

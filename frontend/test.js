@@ -222,7 +222,21 @@ async function runTests() {
     assert('navbar.js contains mobile navigation drawer markup', navbarJsContent.includes('mobile-nav'));
     assert('navbar.js contains hamburger toggle button markup', navbarJsContent.includes('nav-toggle-btn'));
 
-    // 6h. Verify no hardcoded backend API URLs exist outside config.js
+    // 6i. In-App Notifications & Reminders UI Verification (Module 13)
+    console.log('\n--- Notification Center & Reminders UI Checks ---');
+    assert('Frontend service notificationService.js exists', fs.existsSync(path.join(__dirname, 'js/services/notificationService.js')));
+    assert('Frontend service reminderService.js exists', fs.existsSync(path.join(__dirname, 'js/services/reminderService.js')));
+    assert('navbar.js contains notification bell button markup', navbarJsContent.includes('notification-bell-btn'));
+    assert('navbar.js contains unread notification badge markup', navbarJsContent.includes('notification-badge'));
+    assert('navbar.js contains notification panel dropdown markup', navbarJsContent.includes('notification-panel'));
+    assert('navbar.js contains notification empty state markup', navbarJsContent.includes('notif-empty'));
+    assert('navbar.js contains mark-read interaction logic', navbarJsContent.includes('markAsRead'));
+    assert('navbar.js contains mark-all-read interaction logic', navbarJsContent.includes('markAllAsRead'));
+    assert('navbar.js contains global reminders modal markup', navbarJsContent.includes('remindersModal'));
+    assert('navbar.js contains reminder creation form and inputs', navbarJsContent.includes('reminderForm') && navbarJsContent.includes('reminderTitleInput') && navbarJsContent.includes('reminderDateInput'));
+    assert('navbar.js contains reminder enable/disable toggle logic', navbarJsContent.includes('toggleReminder'));
+
+    // 6j. Verify no hardcoded backend API URLs exist outside config.js
     const jsDir = path.join(__dirname, 'js');
     function scanJsFiles(dir, fileList = []) {
       const entries = fs.readdirSync(dir, { withFileTypes: true });

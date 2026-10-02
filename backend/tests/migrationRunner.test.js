@@ -128,8 +128,8 @@ async function runTestSuite() {
     // -------------------------------------------------------------------------
     const discovered = discoverMigrations(DEFAULT_MIGRATIONS_DIR);
     assert(
-      Array.isArray(discovered) && discovered.length === 13,
-      `Discovers all 13 existing migration files from database/migrations (Found: ${discovered.length})`
+      Array.isArray(discovered) && discovered.length === 14,
+      `Discovers all 14 existing migration files from database/migrations (Found: ${discovered.length})`
     );
 
     // -------------------------------------------------------------------------
@@ -148,10 +148,11 @@ async function runTestSuite() {
       '011_nutrition_tracker.sql',
       '013_analytics_reports.sql',
       '014_activity_timeline.sql',
-      '015_ai_assistant.sql'
+      '015_ai_assistant.sql',
+      '016_notifications_reminders.sql'
     ];
     const isOrderCorrect = expectedOrder.every((file, idx) => discovered[idx] === file);
-    assert(isOrderCorrect, 'Migrations are sorted deterministically in alphanumeric order (002 through 015)');
+    assert(isOrderCorrect, 'Migrations are sorted deterministically in alphanumeric order (002 through 016)');
 
     // -------------------------------------------------------------------------
     // Test 3: Duplicate migration detection
@@ -399,8 +400,8 @@ async function runTestSuite() {
     await rootConn.end();
 
     assert(
-      freshRunResult.appliedCount === 13 && freshApplied.length === 13 && freshTables.length >= 20,
-      `Fresh empty database automatically bootstraps base schema and applies all 13 migrations (Tables: ${freshTables.length}, Applied: ${freshApplied.length})`
+      freshRunResult.appliedCount === 14 && freshApplied.length === 14 && freshTables.length >= 20,
+      `Fresh empty database automatically bootstraps base schema and applies all 14 migrations (Tables: ${freshTables.length}, Applied: ${freshApplied.length})`
     );
 
     // -------------------------------------------------------------------------
