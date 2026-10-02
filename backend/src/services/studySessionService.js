@@ -3,6 +3,7 @@ const subjectRepository = require('../repositories/subjectRepository');
 const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
 const { isValidIntegerId } = require('../utils/validation.util');
+const pool = require('../config/database');
 
 const VALID_SESSION_TYPES = ['pomodoro', 'manual_timer', 'quick_entry'];
 // Stale heartbeat threshold (seconds) for auto-recovering abandoned or offline sessions.
@@ -675,13 +676,25 @@ class StudySessionService {
         error.statusCode = HTTP_STATUS.BAD_REQUEST;
         throw error;
       }
-      const durationDetails = await studySessionRepository.calculateNetFocusedDuration(
-        sessionId,
-        effectiveStartDate,
-        effectiveEndDate
-      );
-      fieldsToUpdate.duration_minutes = durationDetails.netFocusedMinutes;
-      fieldsToUpdate.paused_duration_minutes = durationDetails.totalPausedMinutes;
+      
+      const isManualTimeEdit = rawStarted !== undefined || rawEnded !== undefined;
+
+      if (isManualTimeEdit) {
+        // If the user manually overrides start or end time, original pauses are no longer valid.
+        // We delete them and strictly compute duration based on wall clock time.
+        await pool.query('DELETE FROM study_session_pauses WHERE study_session_id = ?', [sessionId]).catch(() => {});
+        const totalMs = effectiveEndDate.getTime() - effectiveStartDate.getTime();
+        fieldsToUpdate.duration_minutes = Math.round(totalMs / 60000);
+        fieldsToUpdate.paused_duration_minutes = 0;
+      } else {
+        const durationDetails = await studySessionRepository.calculateNetFocusedDuration(
+          sessionId,
+          effectiveStartDate,
+          effectiveEndDate
+        );
+        fieldsToUpdate.duration_minutes = durationDetails.netFocusedMinutes;
+        fieldsToUpdate.paused_duration_minutes = durationDetails.totalPausedMinutes;
+      }
     }
 
     // 4. target_duration_minutes

@@ -837,10 +837,94 @@ async function runVerification() {
     await pool.query('DELETE FROM study_sessions WHERE id = ?', [cancId]);
 
     // ============================================================
-    // 34. No unexpected 500 errors
+    // 34. 3-minute session calculates exactly 3m duration
     // ============================================================
+    const start3Min = new Date('2026-10-02T18:12:00.000Z');
+    const end3Min = new Date('2026-10-02T18:15:00.000Z');
+    const start3MinRes = await requestJson(
+      'http://localhost:5001/api/learning/study-sessions',
+      'POST',
+      {
+        subject_id: subjectId,
+        session_type: 'quick_entry',
+        started_at: start3Min.toISOString(),
+        ended_at: end3Min.toISOString()
+      },
+      token1
+    );
+    const session3Min = start3MinRes.data?.data;
     recordResult(
       34,
+      '3-minute session calculates exactly 3m duration',
+      session3Min?.duration_minutes === 3,
+      start3MinRes.statusCode,
+      `Expected duration to be 3m exactly, got ${session3Min?.duration_minutes}`
+    );
+    await pool.query('DELETE FROM study_sessions WHERE id = ?', [session3Min?.id]);
+
+    // ============================================================
+    // 35. 34-minute session calculates exactly 34m duration
+    // ============================================================
+    const start34Min = new Date('2026-10-02T16:48:00.000Z');
+    const end34Min = new Date('2026-10-02T17:22:00.000Z');
+    const start34MinRes = await requestJson(
+      'http://localhost:5001/api/learning/study-sessions',
+      'POST',
+      {
+        subject_id: subjectId,
+        session_type: 'quick_entry',
+        started_at: start34Min.toISOString(),
+        ended_at: end34Min.toISOString()
+      },
+      token1
+    );
+    const session34Min = start34MinRes.data?.data;
+    recordResult(
+      35,
+      '34-minute session calculates exactly 34m duration',
+      session34Min?.duration_minutes === 34,
+      start34MinRes.statusCode,
+      `Expected duration to be 34m exactly, got ${session34Min?.duration_minutes}`
+    );
+
+    // ============================================================
+    // 36. Editing an existing session recalculates duration and clears pauses
+    // ============================================================
+    // We add a manual pause to simulate the bug scenario
+    await pool.query(
+      `INSERT INTO study_session_pauses (study_session_id, paused_at, resumed_at, pause_type) VALUES (?, ?, NULL, 'manual')`,
+      [session34Min?.id, new Date('2026-10-02T16:59:00.000Z')]
+    );
+    
+    // Now we update the session via edit
+    const update36Res = await requestJson(
+      `http://localhost:5001/api/learning/study-sessions/${session34Min?.id}`,
+      'PUT',
+      {
+        started_at: start34Min.toISOString(),
+        ended_at: end34Min.toISOString(),
+        notes: 'test edit'
+      },
+      token1
+    );
+    
+    const session36 = update36Res.data?.data;
+    const [pausesAfterUpdate] = await pool.query('SELECT * FROM study_session_pauses WHERE study_session_id = ?', [session34Min?.id]);
+    
+    recordResult(
+      36,
+      'Editing an existing session end time recalculates correctly and clears pauses',
+      session36?.duration_minutes === 34 && pausesAfterUpdate.length === 0,
+      update36Res.statusCode,
+      `Expected duration 34m and 0 pauses, got ${session36?.duration_minutes}m and ${pausesAfterUpdate.length} pauses`
+    );
+    await pool.query('DELETE FROM study_sessions WHERE id = ?', [session34Min?.id]);
+
+    // ============================================================
+    // 37. No unexpected 500 errors
+    // ============================================================
+    recordResult(
+      37,
       'No unexpected 500 errors',
       failedTests.every(t => t.statusCode !== 500),
       200,
