@@ -2,17 +2,8 @@ const codingRepository = require('../repositories/codingRepository');
 const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
 const { isValidIntegerId } = require('../utils/validation.util');
+const { isValidDateString } = require('../utils/date.util');
 
-/**
- * Validate YYYY-MM-DD date string
- */
-function isValidDateString(dateStr) {
-  if (!dateStr || typeof dateStr !== 'string') return false;
-  const regex = /^\d{4}-\d{2}-\d{2}$/;
-  if (!regex.test(dateStr)) return false;
-  const d = new Date(dateStr + 'T00:00:00Z');
-  return !isNaN(d.getTime());
-}
 
 /**
  * Coding Service
