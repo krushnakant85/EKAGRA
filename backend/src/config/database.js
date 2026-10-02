@@ -12,7 +12,8 @@ const pool = mysql.createPool({
   connectionLimit: db.connectionLimit,
   queueLimit: db.queueLimit,
   enableKeepAlive: db.enableKeepAlive,
-  keepAliveInitialDelay: db.keepAliveInitialDelay
+  keepAliveInitialDelay: db.keepAliveInitialDelay,
+  timezone: '+00:00'
 });
 
 module.exports = pool;

@@ -394,7 +394,7 @@ const autoRecoverStaleSessions = async (userId = null, staleThresholdSeconds = 1
     FROM study_sessions
     WHERE status = 'active' 
       AND end_time IS NULL
-      AND TIMESTAMPDIFF(SECOND, COALESCE(last_heartbeat_at, start_time), NOW()) > ?
+      AND TIMESTAMPDIFF(SECOND, COALESCE(last_heartbeat_at, start_time), UTC_TIMESTAMP()) > ?
   `;
   const params = [staleThresholdSeconds];
   if (userId) {
