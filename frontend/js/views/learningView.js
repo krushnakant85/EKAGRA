@@ -315,6 +315,33 @@ document.addEventListener('DOMContentLoaded', () => {
     // Setup Target Duration Pills
     setupDurationPills();
 
+    // Fetch Settings
+    try {
+      const res = await fetch('/api/settings', {
+        headers: { 'Authorization': `Bearer ${authService.getToken()}` }
+      });
+      if (res.ok) {
+        const settingsRes = await res.json();
+        const settings = settingsRes.data;
+        if (settings && settings.learning_default_session_minutes) {
+          const pill = document.querySelector(`.duration-pill-btn[data-minutes="${settings.learning_default_session_minutes}"]`);
+          if (pill) {
+            pill.click();
+          } else {
+            const customPill = document.querySelector(`.duration-pill-btn[data-minutes="custom"]`);
+            if (customPill) customPill.click();
+            const customInput = document.getElementById('customTargetInput');
+            if (customInput) {
+              customInput.value = settings.learning_default_session_minutes;
+              state.selectedTargetMinutes = settings.learning_default_session_minutes;
+            }
+          }
+        }
+      }
+    } catch (e) {
+      console.error('Failed to load settings', e);
+    }
+
     // Load Data
     await loadAllData();
   }

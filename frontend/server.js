@@ -42,7 +42,8 @@ const cleanRoutes = {
   '/analytics': 'analytics.html',
   '/timeline': 'timeline.html',
   '/export': 'export.html',
-  '/calendar': 'calendar.html'
+  '/calendar': 'calendar.html',
+  '/settings': 'settings.html'
 };
 
 // Register explicit clean route handlers

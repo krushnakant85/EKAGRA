@@ -1,6 +1,14 @@
 import { apiClient } from '../core/apiClient.js';
 import { TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from '../core/config.js';
 
+// Apply theme on load
+try {
+  const theme = localStorage.getItem('slos_theme');
+  if (theme && theme !== 'system') {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+} catch (e) {}
+
 /**
  * Safely decode a JWT payload without verifying cryptographic signature.
  * Note: Client-side decoding only checks structural validity and claims (e.g. exp).

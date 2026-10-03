@@ -109,3 +109,15 @@
   /* Tabular Figures */
   font-variant-numeric: tabular-nums;
 }
+
+[data-theme='light'] {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-raised: #F1F5F9;
+  --border: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-tertiary: #64748B;
+  --accent-subtle: rgba(108, 99, 255, 0.1);
+  --accent-wash: rgba(108, 99, 255, 0.04);
+}

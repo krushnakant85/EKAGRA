@@ -1,4 +1,5 @@
-import { checkAuth, getAuthToken, handleLogout, updateNavbarUserTag } from '../core/auth.js';
+import { authService } from '../services/authService.js';
+import { renderNavbar } from '../components/navbar.js';
 import { API_BASE_URL } from '../core/config.js';
 
 let currentMode = 'day'; // 'day' or 'week'
@@ -6,13 +7,13 @@ let currentDate = new Date(); // local IST equivalent Date object
 let eventsData = [];
 
 document.addEventListener('DOMContentLoaded', async () => {
-  if (!checkAuth()) return;
-  updateNavbarUserTag();
-
-  const logoutBtn = document.getElementById('logoutBtn');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', handleLogout);
+  if (!authService.isAuthenticated()) {
+    authService.logout();
+    return;
   }
+  renderNavbar();
+
+  await fetchUserSettings();
 
   setupEventListeners();
   setupKeyboardShortcuts();
@@ -134,12 +135,12 @@ async function fetchAndRenderCalendar() {
   try {
     const response = await fetch(`${API_BASE_URL}/api/calendar?start=${startStr}&end=${endStr}`, {
       headers: {
-        'Authorization': `Bearer ${getAuthToken()}`
+        'Authorization': `Bearer ${authService.getToken()}`
       }
     });
     
     if (response.status === 401) {
-      handleLogout();
+      authService.logout();
       return;
     }
     
@@ -422,3 +423,22 @@ function showAlert(message, type = 'info') {
 
 // initialize immediately for display
 updateDateDisplay();
+
+async function fetchUserSettings() {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/settings`, {
+      headers: { 'Authorization': `Bearer ${authService.getToken()}` }
+    });
+    if (res.ok) {
+      const data = await res.json();
+      const settings = data.data;
+      if (settings.calendar_default_view === 'week') {
+        currentMode = 'week';
+        document.getElementById('dayViewBtn').classList.remove('active');
+        document.getElementById('weekViewBtn').classList.add('active');
+      }
+    }
+  } catch (err) {
+    console.error('Failed to fetch settings', err);
+  }
+}

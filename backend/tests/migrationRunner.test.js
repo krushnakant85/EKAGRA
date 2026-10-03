@@ -128,8 +128,8 @@ async function runTestSuite() {
     // -------------------------------------------------------------------------
     const discovered = discoverMigrations(DEFAULT_MIGRATIONS_DIR);
     assert(
-      Array.isArray(discovered) && discovered.length === 14,
-      `Discovers all 14 existing migration files from database/migrations (Found: ${discovered.length})`
+      Array.isArray(discovered) && discovered.length === 15,
+      `Discovers all 15 existing migration files from database/migrations (Found: ${discovered.length})`
     );
 
     // -------------------------------------------------------------------------
@@ -400,8 +400,8 @@ async function runTestSuite() {
     await rootConn.end();
 
     assert(
-      freshRunResult.appliedCount === 14 && freshApplied.length === 14 && freshTables.length >= 20,
-      `Fresh empty database automatically bootstraps base schema and applies all 14 migrations (Tables: ${freshTables.length}, Applied: ${freshApplied.length})`
+      freshRunResult.appliedCount === 15 && freshApplied.length === 15 && freshTables.length >= 20,
+      `Fresh empty database automatically bootstraps base schema and applies all 15 migrations (Tables: ${freshTables.length}, Applied: ${freshApplied.length})`
     );
 
     // -------------------------------------------------------------------------

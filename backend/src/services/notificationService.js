@@ -95,6 +95,17 @@ class NotificationService {
       throw error;
     }
 
+    try {
+      const db = require('../config/database');
+      const [rows] = await db.query('SELECT notifications_enabled FROM user_settings WHERE user_id = ?', [userId]);
+      if (rows.length > 0 && rows[0].notifications_enabled === 0) {
+        // Return a mock notification that was 'created' but skipped
+        return { id: null, skipped_due_to_settings: true };
+      }
+    } catch (e) {
+      console.warn('Settings check failed for notification', e);
+    }
+
     return await notificationRepository.createNotification({
       userId,
       reminderId: data.reminder_id || null,
