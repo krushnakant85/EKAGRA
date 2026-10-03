@@ -133,7 +133,7 @@ async function fetchAndRenderCalendar() {
   }
   
   try {
-    const response = await fetch(`${API_BASE_URL}/api/calendar?start=${startStr}&end=${endStr}`, {
+    const response = await fetch(`${API_BASE_URL}/calendar?start=${startStr}&end=${endStr}`, {
       headers: {
         'Authorization': `Bearer ${authService.getToken()}`
       }

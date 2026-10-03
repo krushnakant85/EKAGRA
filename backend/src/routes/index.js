@@ -23,6 +23,7 @@ const searchRoutes = require('./search.routes');
 const exportRoutes = require('./export.routes');
 const calendarRoutes = require('./calendar.routes');
 const settingsRoutes = require('./settings.routes');
+const insightsRoutes = require('./insights.routes');
 
 const router = express.Router();
 
@@ -48,6 +49,7 @@ router.use('/search', searchRoutes);
 router.use('/export', exportRoutes);
 router.use('/calendar', calendarRoutes);
 router.use('/settings', settingsRoutes);
+router.use('/insights', insightsRoutes);
 
 
 
