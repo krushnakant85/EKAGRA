@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Export - Student Life OS</title>
+  <meta name="description" content="Export and backup your Student Life OS data securely.">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components/forms.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/components/alerts.css">
+  <link rel="stylesheet" href="css/components/navbar.css">
+  <link rel="stylesheet" href="css/pages/dashboard.css">
+  <style>
+    .export-card {
+      background: var(--surface-light);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border: 1px solid var(--border-light);
+      transition: all 0.2s ease;
+    }
+    .export-card:hover {
+      border-color: var(--primary-main);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+    .export-card-header {
+      margin-bottom: 1rem;
+    }
+    .export-card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .export-card-desc {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+    .csv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .btn-export {
+      width: 100%;
+      justify-content: flex-start;
+    }
+    .btn-export-icon {
+      margin-right: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header & Navigation -->
+  <header class="app-header" id="appHeader">
+    <div class="nav-container">
+      <a href="/" class="brand-link" aria-label="Student Life OS Dashboard">
+        <div class="brand-icon" aria-hidden="true">OS</div>
+        <span class="brand-title">Student Life OS</span>
+      </a>
+      <div class="nav-user-actions">
+        <div class="user-tag" id="navUserTag">
+          <div class="user-avatar-badge" id="userAvatarInitials">--</div>
+          <span id="userDisplayName">Student</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm nav-logout-btn" aria-label="Sign out of account" data-nav-logout>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="dashboard-container">
+    <div class="page-shell">
+      <header class="animate-fade-in" style="margin-bottom: 2rem;">
+        <div>
+          <h1 style="font-size: 1.75rem; font-weight: 700; color: var(--text-main);">Data Export & Backup</h1>
+          <p style="color: var(--text-secondary); margin-top: 0.5rem;">Securely download your personal data for backup and analysis.</p>
+        </div>
+      </header>
+
+      <!-- Global Alert Feedback -->
+      <div id="exportAlert" class="alert alert-hidden" role="alert" style="margin-bottom: 1.5rem;">
+        <svg class="alert-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span class="alert-message"></span>
+      </div>
+
+      <!-- JSON Export -->
+      <section class="export-card animate-fade-in" style="animation-delay: 0.1s;">
+        <div class="export-card-header">
+          <h2 class="export-card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Full Backup (JSON)
+          </h2>
+          <p class="export-card-desc">Download a complete backup of all your data across every module in a single JSON file. Best for complete archives.</p>
+        </div>
+        <button id="btnExportJson" class="btn btn-primary">Download Full JSON Backup</button>
+      </section>
+
+      <!-- CSV Exports -->
+      <section class="export-card animate-fade-in" style="animation-delay: 0.2s;">
+        <div class="export-card-header">
+          <h2 class="export-card-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            Individual Datasets (CSV)
+          </h2>
+          <p class="export-card-desc">Download specific datasets in CSV format, perfect for Excel, Google Sheets, or custom analysis.</p>
+        </div>
+        
+        <div class="csv-grid">
+          <button class="btn btn-secondary btn-export" data-dataset="tasks">Tasks</button>
+          <button class="btn btn-secondary btn-export" data-dataset="habits">Habits</button>
+          <button class="btn btn-secondary btn-export" data-dataset="goals">Goals</button>
+          <button class="btn btn-secondary btn-export" data-dataset="learning">Learning Sessions</button>
+          <button class="btn btn-secondary btn-export" data-dataset="coding">Coding Logs</button>
+          <button class="btn btn-secondary btn-export" data-dataset="fitness">Fitness Workouts</button>
+          <button class="btn btn-secondary btn-export" data-dataset="nutrition">Nutrition Meals</button>
+          <button class="btn btn-secondary btn-export" data-dataset="weight">Weight & Metrics</button>
+          <button class="btn btn-secondary btn-export" data-dataset="timeline">Activity Timeline</button>
+          <button class="btn btn-secondary btn-export" data-dataset="reminders">Reminders</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script type="module" src="js/components/navbar.js"></script>
+  <script type="module" src="js/views/exportView.js"></script>
+</body>
+</html>
