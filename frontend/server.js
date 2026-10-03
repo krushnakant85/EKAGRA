@@ -58,6 +58,15 @@ for (const [routePath, htmlFile] of Object.entries(cleanRoutes)) {
 app.use(express.static(FRONTEND_DIR, {
   extensions: ['html'],
   index: false,
+  setHeaders: (res, path) => {
+    if (path.endsWith('.html')) {
+      // HTML files: never cache
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    } else if (path.endsWith('.css') || path.endsWith('.js') || path.match(/\.(png|jpg|jpeg|gif|svg|ico)$/i)) {
+      // Static assets: cache for 1 day
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+    }
+  },
   dotfiles: 'ignore'
 }));
 

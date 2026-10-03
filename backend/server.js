@@ -13,32 +13,51 @@ const server = app.listen(port, () => {
 
 const reminderService = require('./src/services/reminderService');
 
+let isReminderProcessing = false;
 // Lightweight periodic in-app reminder processor (every 30s)
 const reminderInterval = setInterval(async () => {
+  if (isReminderProcessing) return;
+  isReminderProcessing = true;
   try {
     await reminderService.processDueReminders();
   } catch (err) {
     console.error('[REMINDER PROCESSOR ERROR]', err.message);
+  } finally {
+    isReminderProcessing = false;
   }
 }, 30000);
 if (reminderInterval && typeof reminderInterval.unref === 'function') {
   reminderInterval.unref();
 }
 
+const pool = require('./src/config/database');
+
 // Handle graceful shutdown
 process.on('SIGTERM', () => {
   console.log('SIGTERM signal received: closing HTTP server');
   clearInterval(reminderInterval);
-  server.close(() => {
+  server.close(async () => {
     console.log('HTTP server closed');
+    try {
+      await pool.end();
+      console.log('MySQL connection pool closed');
+    } catch (err) {
+      console.error('Error closing MySQL pool', err);
+    }
   });
 });
 
 process.on('SIGINT', () => {
   console.log('SIGINT signal received: closing HTTP server');
   clearInterval(reminderInterval);
-  server.close(() => {
+  server.close(async () => {
     console.log('HTTP server closed');
+    try {
+      await pool.end();
+      console.log('MySQL connection pool closed');
+    } catch (err) {
+      console.error('Error closing MySQL pool', err);
+    }
     process.exit(0);
   });
 });

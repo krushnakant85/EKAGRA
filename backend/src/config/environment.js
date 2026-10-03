@@ -9,6 +9,12 @@ if (nodeEnv === 'production') {
   if (!process.env.JWT_SECRET || process.env.JWT_SECRET.trim() === '' || process.env.JWT_SECRET === DEV_DEFAULT_JWT_SECRET) {
     throw new Error('FATAL SECURITY ERROR: A secure JWT_SECRET environment variable must be configured in production mode.');
   }
+  const requiredConfig = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME'];
+  for (const v of requiredConfig) {
+    if (!process.env[v]) {
+      throw new Error(`FATAL CONFIGURATION ERROR: ${v} environment variable is required in production mode.`);
+    }
+  }
 }
 
 module.exports = {

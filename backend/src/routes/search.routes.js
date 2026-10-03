@@ -1,8 +1,11 @@
 const express = require('express');
 const searchController = require('../controllers/searchController');
 const authMiddleware = require('../middlewares/authMiddleware');
+const rateLimiter = require('../middlewares/rateLimiter');
 
 const router = express.Router();
+
+const searchLimiter = rateLimiter(1 * 60 * 1000, 60); // 60 requests per minute
 
 // Require JWT authentication for all search endpoints
 router.use(authMiddleware);
@@ -12,6 +15,6 @@ router.use(authMiddleware);
  * @desc    Global multi-entity or type-filtered search
  * @access  Private
  */
-router.get('/', searchController.search);
+router.get('/', searchLimiter, searchController.search);
 
 module.exports = router;
