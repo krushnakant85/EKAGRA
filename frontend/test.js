@@ -236,7 +236,42 @@ async function runTests() {
     assert('navbar.js contains reminder creation form and inputs', navbarJsContent.includes('reminderForm') && navbarJsContent.includes('reminderTitleInput') && navbarJsContent.includes('reminderDateInput'));
     assert('navbar.js contains reminder enable/disable toggle logic', navbarJsContent.includes('toggleReminder'));
 
-    // 6j. Verify no hardcoded backend API URLs exist outside config.js
+    // 6j. Global Search & Quick Actions Verification (Module 14)
+    console.log('\n--- Global Search & Quick Actions UI Checks (Module 14) ---');
+    const navbarCssContent = fs.readFileSync(path.join(__dirname, 'css/components/navbar.css'), 'utf8');
+    assert('Frontend service searchService.js exists', fs.existsSync(path.join(__dirname, 'js/services/searchService.js')));
+    assert('navbar.js contains desktop search trigger button markup', navbarJsContent.includes('globalSearchBtn'));
+    assert('navbar.js contains mobile search trigger button markup', navbarJsContent.includes('mobileSearchTriggerBtn'));
+    assert('navbar.js contains global search modal markup', navbarJsContent.includes('globalSearchModal'));
+    assert('navbar.js contains search input and clear button markup', navbarJsContent.includes('globalSearchInput') && navbarJsContent.includes('searchClearBtn'));
+    assert('navbar.js contains category filter pills markup', navbarJsContent.includes('searchFilterPills'));
+    assert('navbar.js contains search results container markup', navbarJsContent.includes('searchResultsList'));
+    assert('navbar.js contains Ctrl+K keyboard shortcut listener logic', navbarJsContent.includes("e.key.toLowerCase() === 'k'") && navbarJsContent.includes('ctrlKey'));
+    assert('navbar.js contains Escape key close logic', navbarJsContent.includes("e.key === 'Escape'") && navbarJsContent.includes('closeSearch'));
+    assert('navbar.js contains search debouncing logic (300ms)', navbarJsContent.includes('debounceTimer') && navbarJsContent.includes('300'));
+    assert('navbar.js contains search loading state logic', navbarJsContent.includes('search-loading'));
+    assert('navbar.js contains search empty/no-results state logic', navbarJsContent.includes('search-empty') && navbarJsContent.includes('No results found for'));
+    assert('navbar.js contains search error state logic', navbarJsContent.includes('search-error'));
+    assert('navbar.js contains arrow-key navigation and Enter activation logic', navbarJsContent.includes("e.key === 'ArrowDown'") && navbarJsContent.includes("e.key === 'Enter'"));
+    assert('navbar.js contains Quick Actions button and dropdown menu markup', navbarJsContent.includes('quickActionsBtn') && navbarJsContent.includes('quickActionsMenu'));
+    assert('navbar.js contains Quick Actions 8 action handlers',
+      navbarJsContent.includes('add-task') &&
+      navbarJsContent.includes('add-habit') &&
+      navbarJsContent.includes('create-goal') &&
+      navbarJsContent.includes('start-learning') &&
+      navbarJsContent.includes('add-coding') &&
+      navbarJsContent.includes('add-reminder') &&
+      navbarJsContent.includes('log-weight') &&
+      navbarJsContent.includes('log-nutrition')
+    );
+    assert('navbar.css contains global search and quick actions styles',
+      navbarCssContent.includes('.global-search-btn') &&
+      navbarCssContent.includes('.global-search-dialog') &&
+      navbarCssContent.includes('.quick-actions-btn') &&
+      navbarCssContent.includes('.quick-actions-dropdown')
+    );
+
+    // 6k. Verify no hardcoded backend API URLs exist outside config.js
     const jsDir = path.join(__dirname, 'js');
     function scanJsFiles(dir, fileList = []) {
       const entries = fs.readdirSync(dir, { withFileTypes: true });

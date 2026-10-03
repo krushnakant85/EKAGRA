@@ -18,6 +18,7 @@
 import { authService } from '../services/authService.js';
 import { notificationService } from '../services/notificationService.js';
 import { reminderService } from '../services/reminderService.js';
+import { searchService } from '../services/searchService.js';
 
 /**
  * Clean navigation items configuration (11 modules)
@@ -196,12 +197,106 @@ export function buildNavbarMarkup(currentPath) {
           </div>
         </button>
 
+        <!-- Compact mobile search trigger button -->
+        <button type="button" class="mobile-search-trigger-btn" id="mobileSearchTriggerBtn" aria-label="Search Student Life OS">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </button>
+
         <div class="topbar-page-meta">
           <h1 class="topbar-page-title" id="topbarPageTitle">${pageTitle}</h1>
         </div>
       </div>
 
       <div class="topbar-right">
+        <!-- Global Search Trigger Bar (Desktop) -->
+        <button type="button" class="global-search-btn" id="globalSearchBtn" aria-label="Search Student Life OS (Ctrl+K)" title="Quick Search (Ctrl+K)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <span class="search-placeholder-text">Search...</span>
+          <kbd class="search-kbd-badge">Ctrl K</kbd>
+        </button>
+
+        <!-- Quick Actions Trigger & Dropdown -->
+        <div class="topbar-quick-actions" id="topbarQuickActions">
+          <button type="button" class="quick-actions-btn" id="quickActionsBtn" aria-label="Quick Actions Menu" aria-expanded="false" aria-controls="quickActionsMenu" title="Quick Actions">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+            <span class="quick-actions-text">Actions</span>
+            <svg class="chevron-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+
+          <!-- Quick Actions Dropdown Menu -->
+          <div class="quick-actions-dropdown hidden" id="quickActionsMenu" role="menu" aria-label="Quick Actions Menu">
+            <div class="quick-actions-header">Quick Actions</div>
+            <div class="quick-actions-list">
+              <button type="button" class="qa-item" data-action="add-task" role="menuitem">
+                <span class="qa-icon">✅</span>
+                <div class="qa-info">
+                  <span class="qa-title">Add Task</span>
+                  <span class="qa-desc">New task in Tasks & Habits</span>
+                </div>
+              </button>
+              <button type="button" class="qa-item" data-action="add-habit" role="menuitem">
+                <span class="qa-icon">🔄</span>
+                <div class="qa-info">
+                  <span class="qa-title">Add Habit</span>
+                  <span class="qa-desc">Track a new daily or weekly habit</span>
+                </div>
+              </button>
+              <button type="button" class="qa-item" data-action="create-goal" role="menuitem">
+                <span class="qa-icon">🎯</span>
+                <div class="qa-info">
+                  <span class="qa-title">Create Goal</span>
+                  <span class="qa-desc">Set academic or personal target</span>
+                </div>
+              </button>
+              <button type="button" class="qa-item" data-action="start-learning" role="menuitem">
+                <span class="qa-icon">⏱️</span>
+                <div class="qa-info">
+                  <span class="qa-title">Start Learning</span>
+                  <span class="qa-desc">Launch a study timer session</span>
+                </div>
+              </button>
+              <button type="button" class="qa-item" data-action="add-coding" role="menuitem">
+                <span class="qa-icon">💻</span>
+                <div class="qa-info">
+                  <span class="qa-title">Add Coding Entry</span>
+                  <span class="qa-desc">Log solved problems and time</span>
+                </div>
+              </button>
+              <button type="button" class="qa-item" data-action="add-reminder" role="menuitem">
+                <span class="qa-icon">⏰</span>
+                <div class="qa-info">
+                  <span class="qa-title">Add Reminder</span>
+                  <span class="qa-desc">Schedule notification or alert</span>
+                </div>
+              </button>
+              <button type="button" class="qa-item" data-action="log-weight" role="menuitem">
+                <span class="qa-icon">⚖️</span>
+                <div class="qa-info">
+                  <span class="qa-title">Log Weight</span>
+                  <span class="qa-desc">Record bodyweight & calorie intake</span>
+                </div>
+              </button>
+              <button type="button" class="qa-item" data-action="log-nutrition" role="menuitem">
+                <span class="qa-icon">🥗</span>
+                <div class="qa-info">
+                  <span class="qa-title">Log Nutrition</span>
+                  <span class="qa-desc">Log meals & macronutrients</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="topbar-date" id="topbarDateContainer">
           <span class="date-pill" id="dashboardTopDate">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;" aria-hidden="true">
@@ -373,6 +468,57 @@ export function buildNavbarMarkup(currentPath) {
               <div class="notif-loading"><span class="btn-spinner" aria-hidden="true"></span> Loading reminders...</div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global Search Modal Dialog (Command Palette) -->
+    <div class="modal-overlay hidden" id="globalSearchModal" role="dialog" aria-modal="true" aria-label="Global Search">
+      <div class="modal-window global-search-dialog">
+        <div class="global-search-header">
+          <div class="search-input-box">
+            <svg class="search-box-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="globalSearchInput" class="global-search-input" placeholder="Type to search tasks, habits, goals, learning, coding, reminders..." autocomplete="off" spellcheck="false" aria-label="Search Student Life OS">
+            <button type="button" class="search-clear-btn hidden" id="searchClearBtn" aria-label="Clear query">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <button type="button" class="search-close-btn" id="closeSearchModalBtn" aria-label="Close search dialog">
+            <kbd class="esc-kbd">ESC</kbd>
+          </button>
+        </div>
+
+        <!-- Filter Category Pills -->
+        <div class="search-filter-pills" id="searchFilterPills" role="tablist" aria-label="Filter results by category">
+          <button type="button" class="search-pill active" data-type="all" role="tab" aria-selected="true">All</button>
+          <button type="button" class="search-pill" data-type="tasks" role="tab" aria-selected="false">Tasks</button>
+          <button type="button" class="search-pill" data-type="habits" role="tab" aria-selected="false">Habits</button>
+          <button type="button" class="search-pill" data-type="goals" role="tab" aria-selected="false">Goals</button>
+          <button type="button" class="search-pill" data-type="learning" role="tab" aria-selected="false">Learning</button>
+          <button type="button" class="search-pill" data-type="coding" role="tab" aria-selected="false">Coding</button>
+          <button type="button" class="search-pill" data-type="reminders" role="tab" aria-selected="false">Reminders</button>
+          <button type="button" class="search-pill" data-type="notifications" role="tab" aria-selected="false">Notifications</button>
+        </div>
+
+        <!-- Search Results / States Container -->
+        <div class="search-results-list" id="searchResultsList" role="region" aria-live="polite">
+          <div class="search-state search-initial">
+            <div class="search-initial-icon">🔍</div>
+            <p class="search-initial-text">Search anything in Student Life OS</p>
+            <span class="search-initial-sub">Type at least 2 characters to search across tasks, habits, goals, learning, coding, reminders, and notifications.</span>
+          </div>
+        </div>
+
+        <div class="search-modal-footer">
+          <div class="search-shortcut-hints">
+            <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+            <span><kbd>↵</kbd> Select</span>
+            <span><kbd>ESC</kbd> Close</span>
+          </div>
+          <div class="search-results-count" id="searchResultsCount">0 results</div>
         </div>
       </div>
     </div>
@@ -580,9 +726,11 @@ export function initNavbarEvents(headerEl) {
   });
 
   // ---------------------------------------------------------------------------
-  // Notification Center & Reminder Handlers
+  // Notification Center, Global Search, and Quick Actions Handlers
   // ---------------------------------------------------------------------------
   initNotificationCenter(headerEl);
+  initGlobalSearch(headerEl);
+  initQuickActions(headerEl);
 }
 
 /**
@@ -968,6 +1116,377 @@ function initNotificationCenter(headerEl) {
       loadNotifications();
     }
   }, 45000);
+}
+
+/**
+ * Initialize Global Search (Command Palette) logic
+ * @param {HTMLElement} headerEl
+ */
+function initGlobalSearch(headerEl) {
+  const searchBtn = headerEl.querySelector('#globalSearchBtn');
+  const mobileSearchBtn = headerEl.querySelector('#mobileSearchTriggerBtn');
+  const modal = headerEl.querySelector('#globalSearchModal');
+  const input = headerEl.querySelector('#globalSearchInput');
+  const clearBtn = headerEl.querySelector('#searchClearBtn');
+  const closeBtn = headerEl.querySelector('#closeSearchModalBtn');
+  const pillsContainer = headerEl.querySelector('#searchFilterPills');
+  const resultsContainer = headerEl.querySelector('#searchResultsList');
+  const countEl = headerEl.querySelector('#searchResultsCount');
+
+  if (!modal || !input || !resultsContainer) return;
+
+  let currentType = 'all';
+  let debounceTimer = null;
+  let currentSeq = 0;
+  let currentResults = [];
+  let activeIndex = -1;
+
+  function openSearch() {
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden', 'false');
+    if (searchBtn) searchBtn.setAttribute('aria-expanded', 'true');
+    input.focus();
+    input.select();
+  }
+
+  function closeSearch() {
+    modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden', 'true');
+    if (searchBtn) searchBtn.setAttribute('aria-expanded', 'false');
+    activeIndex = -1;
+    updateSelection();
+  }
+
+  function renderInitialState() {
+    resultsContainer.innerHTML = `
+      <div class="search-state search-initial">
+        <div class="search-initial-icon">🔍</div>
+        <p class="search-initial-text">Search anything in Student Life OS</p>
+        <span class="search-initial-sub">Type at least 2 characters to search across tasks, habits, goals, learning, coding, reminders, and notifications.</span>
+      </div>
+    `;
+    if (countEl) countEl.textContent = '0 results';
+    currentResults = [];
+    activeIndex = -1;
+  }
+
+  function renderLoadingState() {
+    resultsContainer.innerHTML = `
+      <div class="search-state search-loading">
+        <span class="btn-spinner" aria-hidden="true"></span>
+        <span>Searching across ${escapeHtml(currentType)}...</span>
+      </div>
+    `;
+  }
+
+  function renderEmptyState(query) {
+    resultsContainer.innerHTML = `
+      <div class="search-state search-empty">
+        <div class="search-state-icon">🔍</div>
+        <p>No results found for "${escapeHtml(query)}"</p>
+        <span class="search-state-sub">Try searching with different keywords or choosing another category filter.</span>
+      </div>
+    `;
+    if (countEl) countEl.textContent = '0 results';
+    currentResults = [];
+    activeIndex = -1;
+  }
+
+  function renderErrorState() {
+    resultsContainer.innerHTML = `
+      <div class="search-state search-error">
+        <div class="search-state-icon">⚠️</div>
+        <p>Unable to load search results</p>
+        <span class="search-state-sub">Please verify your connection and try again.</span>
+      </div>
+    `;
+    if (countEl) countEl.textContent = 'Error';
+    currentResults = [];
+    activeIndex = -1;
+  }
+
+  function renderResults(results, total) {
+    currentResults = results;
+    activeIndex = -1;
+    if (countEl) {
+      countEl.textContent = `${total} result${total === 1 ? '' : 's'}`;
+    }
+
+    resultsContainer.innerHTML = results
+      .map(
+        (item, idx) => `
+        <a href="${item.url}" class="search-result-item" data-index="${idx}" role="option" aria-selected="false">
+          <span class="search-result-badge badge-${item.type}">${escapeHtml(item.type)}</span>
+          <div class="search-result-content">
+            <div class="search-result-title">${escapeHtml(item.title)}</div>
+            <div class="search-result-desc">${escapeHtml(item.description || '')}</div>
+          </div>
+          <span class="search-result-arrow" aria-hidden="true">→</span>
+        </a>
+      `
+      )
+      .join('');
+  }
+
+  function updateSelection() {
+    const items = resultsContainer.querySelectorAll('.search-result-item');
+    items.forEach((item, idx) => {
+      if (idx === activeIndex) {
+        item.classList.add('selected');
+        item.setAttribute('aria-selected', 'true');
+        item.scrollIntoView({ block: 'nearest' });
+      } else {
+        item.classList.remove('selected');
+        item.setAttribute('aria-selected', 'false');
+      }
+    });
+  }
+
+  async function performSearch(query) {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      renderInitialState();
+      return;
+    }
+
+    renderLoadingState();
+    const seq = ++currentSeq;
+
+    try {
+      const data = await searchService.search(trimmed, currentType, 1, 20);
+      if (seq !== currentSeq) return; // Stale request cancelled
+
+      const results = data?.results || [];
+      const total = data?.pagination?.total || results.length;
+
+      if (results.length === 0) {
+        renderEmptyState(trimmed);
+      } else {
+        renderResults(results, total);
+      }
+    } catch {
+      if (seq === currentSeq) {
+        renderErrorState();
+      }
+    }
+  }
+
+  if (searchBtn) searchBtn.addEventListener('click', openSearch);
+  if (mobileSearchBtn) mobileSearchBtn.addEventListener('click', openSearch);
+  if (closeBtn) closeBtn.addEventListener('click', closeSearch);
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeSearch();
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      clearBtn.classList.add('hidden');
+      renderInitialState();
+      input.focus();
+    });
+  }
+
+  input.addEventListener('input', () => {
+    const val = input.value;
+    if (val.length > 0) {
+      clearBtn?.classList.remove('hidden');
+    } else {
+      clearBtn?.classList.add('hidden');
+    }
+
+    clearTimeout(debounceTimer);
+    if (val.trim().length < 2) {
+      renderInitialState();
+      return;
+    }
+
+    debounceTimer = setTimeout(() => {
+      performSearch(val);
+    }, 300);
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (currentResults.length > 0) {
+        activeIndex = (activeIndex + 1) % currentResults.length;
+        updateSelection();
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (currentResults.length > 0) {
+        activeIndex = (activeIndex - 1 + currentResults.length) % currentResults.length;
+        updateSelection();
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (activeIndex >= 0 && currentResults[activeIndex]) {
+        window.location.href = currentResults[activeIndex].url;
+      } else if (currentResults.length > 0) {
+        window.location.href = currentResults[0].url;
+      }
+    }
+  });
+
+  if (pillsContainer) {
+    const pills = pillsContainer.querySelectorAll('.search-pill');
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        pills.forEach((p) => {
+          p.classList.remove('active');
+          p.setAttribute('aria-selected', 'false');
+        });
+        pill.classList.add('active');
+        pill.setAttribute('aria-selected', 'true');
+        currentType = pill.getAttribute('data-type') || 'all';
+        if (input.value.trim().length >= 2) {
+          performSearch(input.value);
+        }
+      });
+    });
+  }
+
+  // Global keyboard shortcuts (Ctrl+K and Escape)
+  document.addEventListener('keydown', (e) => {
+    const isCtrlK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
+    if (isCtrlK) {
+      const activeEl = document.activeElement;
+      const isInput =
+        activeEl &&
+        (activeEl.tagName === 'INPUT' ||
+          activeEl.tagName === 'TEXTAREA' ||
+          activeEl.tagName === 'SELECT' ||
+          activeEl.isContentEditable);
+
+      if (isInput && activeEl !== input) {
+        return; // Ignore Ctrl+K if user is currently typing in an input/textarea
+      }
+
+      e.preventDefault();
+      if (modal.classList.contains('hidden')) {
+        openSearch();
+      } else {
+        closeSearch();
+      }
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      if (!modal.classList.contains('hidden')) {
+        closeSearch();
+      }
+    }
+  });
+}
+
+/**
+ * Initialize Quick Actions dropdown logic
+ * @param {HTMLElement} headerEl
+ */
+function initQuickActions(headerEl) {
+  const qaBtn = headerEl.querySelector('#quickActionsBtn');
+  const qaMenu = headerEl.querySelector('#quickActionsMenu');
+  const openRemindersBtn = headerEl.querySelector('#openRemindersBtn');
+
+  if (!qaBtn || !qaMenu) return;
+
+  function toggleMenu(show) {
+    const shouldOpen = show !== undefined ? show : qaMenu.classList.contains('hidden');
+    if (shouldOpen) {
+      qaMenu.classList.remove('hidden');
+      qaBtn.setAttribute('aria-expanded', 'true');
+    } else {
+      qaMenu.classList.add('hidden');
+      qaBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+
+  qaBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleMenu();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!qaMenu.classList.contains('hidden') && !qaMenu.contains(e.target) && e.target !== qaBtn) {
+      toggleMenu(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !qaMenu.classList.contains('hidden')) {
+      toggleMenu(false);
+    }
+  });
+
+  const items = qaMenu.querySelectorAll('.qa-item');
+  items.forEach((item) => {
+    item.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMenu(false);
+      const action = item.getAttribute('data-action');
+
+      switch (action) {
+        case 'add-task':
+          if (window.location.pathname.includes('/tasks-habits')) {
+            const taskBtn = document.querySelector('#openCreateTaskBtn') || document.querySelector('#createTaskBtn');
+            if (taskBtn) {
+              taskBtn.click();
+              return;
+            }
+          }
+          window.location.href = '/tasks-habits';
+          break;
+
+        case 'add-habit':
+          if (window.location.pathname.includes('/tasks-habits')) {
+            const habitBtn = document.querySelector('#openCreateHabitBtn') || document.querySelector('#createHabitBtn');
+            if (habitBtn) {
+              habitBtn.click();
+              return;
+            }
+          }
+          window.location.href = '/tasks-habits';
+          break;
+
+        case 'create-goal':
+          if (window.location.pathname.includes('/goals')) {
+            const goalBtn = document.querySelector('#openCreateGoalBtn') || document.querySelector('#createGoalBtn');
+            if (goalBtn) {
+              goalBtn.click();
+              return;
+            }
+          }
+          window.location.href = '/goals';
+          break;
+
+        case 'start-learning':
+          window.location.href = '/learning';
+          break;
+
+        case 'add-coding':
+          window.location.href = '/coding';
+          break;
+
+        case 'add-reminder':
+          if (openRemindersBtn) {
+            openRemindersBtn.click();
+          } else {
+            window.location.href = '/dashboard';
+          }
+          break;
+
+        case 'log-weight':
+          window.location.href = '/weight-calories';
+          break;
+
+        case 'log-nutrition':
+          window.location.href = '/nutrition';
+          break;
+      }
+    });
+  });
 }
 
 function escapeHtml(str) {

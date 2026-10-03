@@ -19,6 +19,7 @@ const analyticsRoutes = require('./analytics.routes');
 const timelineRoutes = require('./timeline.routes');
 const notificationRoutes = require('./notification.routes');
 const reminderRoutes = require('./reminder.routes');
+const searchRoutes = require('./search.routes');
 
 const router = express.Router();
 
@@ -40,6 +41,7 @@ router.use('/analytics', analyticsRoutes);
 router.use('/timeline', timelineRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/reminders', reminderRoutes);
+router.use('/search', searchRoutes);
 
 
 

@@ -139,7 +139,7 @@ async function runDashboardTestSuite() {
     // a. Study session: 90 minutes completed today
     await pool.query(
       `INSERT INTO study_sessions (user_id, start_time, end_time, duration_minutes, status)
-       VALUES (?, NOW(), NOW(), 90, 'completed')`,
+       VALUES (?, UTC_TIMESTAMP(), UTC_TIMESTAMP(), 90, 'completed')`,
       [userAId]
     );
 
