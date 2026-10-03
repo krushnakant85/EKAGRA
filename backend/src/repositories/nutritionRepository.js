@@ -59,7 +59,7 @@ const getFoods = async ({ userId, search, unit, customOnly, limit = 50, offset =
       created_by_user_id
     FROM foods
     ${whereSql}
-    ORDER BY is_custom DESC, name ASC
+    ORDER BY is_custom ASC, name ASC
     LIMIT ? OFFSET ?
   `;
 

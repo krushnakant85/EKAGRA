@@ -188,30 +188,65 @@ class NutritionView {
 
   async loadCatalog() {
     try {
-      const res = await nutritionService.getFoods({ limit: 100 });
+      const res = await nutritionService.getFoods({ limit: 300 });
       this.foodsCatalog = res.foods || [];
       this.populateFoodSelects();
+      this._bindFoodSearchInputs();
     } catch (err) {
       console.error('Failed to load foods catalog:', err);
     }
   }
 
-  populateFoodSelects() {
-    const selects = [
-      document.getElementById('builderFoodSelect'),
-      document.getElementById('addItemFoodSelect')
+  /**
+   * Populate both food selects with all catalog items.
+   * @param {string} [filterTerm=''] - Optional search term to pre-filter options.
+   */
+  populateFoodSelects(filterTerm = '') {
+    const configs = [
+      { sel: document.getElementById('builderFoodSelect'), placeholder: 'Select a food to add...' },
+      { sel: document.getElementById('addItemFoodSelect'), placeholder: 'Select a food...' }
     ];
 
-    selects.forEach(sel => {
+    const term = filterTerm.trim().toLowerCase();
+    const filtered = term
+      ? this.foodsCatalog.filter(f => f.name.toLowerCase().includes(term))
+      : this.foodsCatalog;
+
+    configs.forEach(({ sel, placeholder }) => {
       if (!sel) return;
-      sel.innerHTML = '<option value="">Select a food to add...</option>';
-      this.foodsCatalog.forEach(f => {
+      // Preserve the currently-selected value across re-renders
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="">${placeholder}</option>`;
+      filtered.forEach(f => {
         const opt = document.createElement('option');
         opt.value = f.id;
-        const brandStr = f.brand ? ` (${f.brand})` : '';
-        const customBadge = f.is_custom ? ' [Custom]' : '';
-        opt.textContent = `${f.name}${brandStr} • ${f.calories_per_serving} kcal / ${f.serving_quantity}${f.serving_unit}${customBadge}`;
+        const brandStr = (f.brand && f.brand !== 'Generic') ? ` (${f.brand})` : '';
+        const customBadge = f.is_custom ? ' \u2605' : '';
+        opt.textContent = `${f.name}${brandStr} \u2022 ${f.calories_per_serving} kcal / ${f.serving_quantity}${f.serving_unit}${customBadge}`;
         sel.appendChild(opt);
+      });
+      // Restore selection if it still exists in filtered list
+      if (currentVal && filtered.some(f => String(f.id) === currentVal)) {
+        sel.value = currentVal;
+      }
+    });
+  }
+
+  /**
+   * Bind the search filter inputs above the food selects.
+   * Typing in these inputs re-renders only matching options.
+   */
+  _bindFoodSearchInputs() {
+    const pairs = [
+      { input: document.getElementById('builderFoodSearch'), selectId: 'builderFoodSelect' },
+      { input: document.getElementById('addItemFoodSearch'), selectId: 'addItemFoodSelect' }
+    ];
+    pairs.forEach(({ input }) => {
+      if (!input) return;
+      input.addEventListener('input', () => {
+        this.populateFoodSelects(input.value);
+        // Sync the other search input so both dropdowns stay consistent
+        pairs.forEach(p => { if (p.input && p.input !== input) p.input.value = input.value; });
       });
     });
   }

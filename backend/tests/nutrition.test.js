@@ -963,6 +963,34 @@ async function runNutritionTestSuite() {
       t39.statusCode
     );
 
+    // -------------------------------------------------------------------------
+    // Tests 40–48: Catalog expansion — verify new system foods exist via search
+    // -------------------------------------------------------------------------
+    const catalogChecks = [
+      { term: 'Egg (Whole, Raw)', label: 'Whole raw egg exists in catalog' },
+      { term: 'Oats (Raw)', label: 'Raw oats exist in catalog' },
+      { term: 'Peanuts (Raw)', label: 'Raw peanuts exist in catalog' },
+      { term: 'Roasted Chana (Bhuna Chana)', label: 'Roasted chana exists in catalog' },
+      { term: 'White Rice (Raw)', label: 'Raw white rice exists in catalog' },
+      { term: 'Chickpeas (Kabuli Chana, Raw)', label: 'Raw chickpeas exist in catalog' },
+      { term: 'Soya Chunks (Dry)', label: 'Soya chunks exist in catalog' },
+      { term: 'Potato (Raw)', label: 'Raw potato exists in catalog' },
+      { term: 'Sprouts (Mixed, Raw)', label: 'Sprouts exist in catalog' }
+    ];
+
+    for (let i = 0; i < catalogChecks.length; i++) {
+      const { term, label } = catalogChecks[i];
+      const tN = await requestJson(
+        `http://localhost:5001/api/nutrition/foods?search=${encodeURIComponent(term)}&limit=10`,
+        'GET',
+        null,
+        token1
+      );
+      const found = tN.data && tN.data.data && tN.data.data.foods &&
+        tN.data.data.foods.some(f => f.name === term && f.is_custom === false);
+      recordResult(40 + i, label, found, tN.statusCode);
+    }
+
   } catch (err) {
     console.error('Unexpected error during test execution:', err);
     failed++;
@@ -973,7 +1001,7 @@ async function runNutritionTestSuite() {
   }
 
   console.log('\n====================================================');
-  console.log(` RESULTS: ${passed} PASSED, ${failed} FAILED (TOTAL 39)`);
+  console.log(` RESULTS: ${passed} PASSED, ${failed} FAILED (TOTAL 48)`);
   console.log('====================================================\n');
 
   if (failed > 0) {
@@ -992,4 +1020,4 @@ async function runNutritionTestSuite() {
   }
 }
 
-runNutritionTestSuite();
+runNutritionTestSuite();
