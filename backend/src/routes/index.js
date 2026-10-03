@@ -21,6 +21,7 @@ const notificationRoutes = require('./notification.routes');
 const reminderRoutes = require('./reminder.routes');
 const searchRoutes = require('./search.routes');
 const exportRoutes = require('./export.routes');
+const calendarRoutes = require('./calendar.routes');
 
 const router = express.Router();
 
@@ -44,6 +45,7 @@ router.use('/notifications', notificationRoutes);
 router.use('/reminders', reminderRoutes);
 router.use('/search', searchRoutes);
 router.use('/export', exportRoutes);
+router.use('/calendar', calendarRoutes);
 
 
 

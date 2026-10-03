@@ -41,7 +41,8 @@ const cleanRoutes = {
   '/weight-calories': 'weight-calories.html',
   '/analytics': 'analytics.html',
   '/timeline': 'timeline.html',
-  '/export': 'export.html'
+  '/export': 'export.html',
+  '/calendar': 'calendar.html'
 };
 
 // Register explicit clean route handlers
