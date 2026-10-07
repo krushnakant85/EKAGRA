@@ -142,6 +142,7 @@ async function runNutritionTestSuite() {
     user2 = regRes2.data?.data?.user;
 
     const todayStr = getTodayString();
+    const validConsumedAt = `${todayStr} ${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}:${String(new Date().getSeconds()).padStart(2, '0')}`;
 
     let createdMealId = null;
     let createdItemId = null;
@@ -352,7 +353,7 @@ async function runNutritionTestSuite() {
     // Test 11: Create meal header
     const mealPayload = {
       meal_type: 'breakfast',
-      consumed_at: `${todayStr} 08:30:00`,
+      consumed_at: validConsumedAt,
       notes: 'Morning high-protein breakfast'
     };
 
@@ -381,7 +382,7 @@ async function runNutritionTestSuite() {
       'POST',
       {
         meal_type: 'brunch',
-        consumed_at: `${todayStr} 11:00:00`
+        consumed_at: validConsumedAt
       },
       token1
     );
@@ -633,7 +634,7 @@ async function runNutritionTestSuite() {
     // Test 23: Create meal with nested items in a single request
     const nestedMealPayload = {
       meal_type: 'lunch',
-      consumed_at: `${todayStr} 07:00:00`,
+      consumed_at: validConsumedAt,
       notes: 'Quick lunch session',
       items: [
         {
@@ -963,32 +964,127 @@ async function runNutritionTestSuite() {
       t39.statusCode
     );
 
-    // -------------------------------------------------------------------------
-    // Tests 40–48: Catalog expansion — verify new system foods exist via search
-    // -------------------------------------------------------------------------
-    const catalogChecks = [
-      { term: 'Egg (Whole, Raw)', label: 'Whole raw egg exists in catalog' },
-      { term: 'Oats (Raw)', label: 'Raw oats exist in catalog' },
-      { term: 'Peanuts (Raw)', label: 'Raw peanuts exist in catalog' },
-      { term: 'Roasted Chana (Bhuna Chana)', label: 'Roasted chana exists in catalog' },
-      { term: 'White Rice (Raw)', label: 'Raw white rice exists in catalog' },
-      { term: 'Chickpeas (Kabuli Chana, Raw)', label: 'Raw chickpeas exist in catalog' },
-      { term: 'Soya Chunks (Dry)', label: 'Soya chunks exist in catalog' },
-      { term: 'Potato (Raw)', label: 'Raw potato exists in catalog' },
-      { term: 'Sprouts (Mixed, Raw)', label: 'Sprouts exist in catalog' }
+    // =========================================================================
+    // Tests 40–69: Category K mandatory system foods — verified via exact search
+    // Every food here MUST exist as a non-custom (is_custom=false) system food.
+    // =========================================================================
+    const mandatoryFoods = [
+      // Eggs
+      { name: 'Egg (Whole, Raw)',            label: 'Egg (whole, raw)' },
+      { name: 'Egg (Boiled, Whole)',          label: 'Egg (boiled, whole)' },
+      // Oats / grains
+      { name: 'Oats (Raw)',                   label: 'Oats (raw)' },
+      { name: 'Rolled Oats (Raw)',            label: 'Rolled oats (raw)' },
+      { name: 'Instant Oats (Raw)',           label: 'Instant oats (raw)' },
+      { name: 'Cow Milk (Whole)',             label: 'Cow milk (whole)' },
+      { name: 'Banana (Fresh, Medium)',       label: 'Banana' },
+      { name: 'Peanuts (Raw)',                label: 'Peanuts (raw)' },
+      { name: 'Peanut Butter (Smooth)',       label: 'Peanut butter' },
+      { name: 'Roasted Chana (Bhuna Chana)', label: 'Roasted chana' },
+      { name: 'Chickpeas (Kabuli Chana, Raw)', label: 'Kabuli chana (raw)' },
+      { name: 'Black Chickpeas (Kala Chana, Raw)', label: 'Kala chana (raw)' },
+      { name: 'Moth Beans (Matki, Raw)',      label: 'Matki / moth beans (raw)' },
+      { name: 'Soya Chunks (Dry)',            label: 'Soya chunks (dry)' },
+      // Rice varieties
+      { name: 'White Rice (Raw)',             label: 'White rice (raw)' },
+      { name: 'Brown Rice (Raw)',             label: 'Brown rice (raw)' },
+      { name: 'Basmati Rice (Raw)',           label: 'Basmati rice (raw)' },
+      { name: 'Brown Basmati Rice (Raw)',     label: 'Brown basmati rice (raw)' },
+      { name: 'Parboiled Rice (Raw)',         label: 'Parboiled rice (raw)' },
+      { name: 'Red Rice (Raw)',               label: 'Red rice (raw)' },
+      // Vegetables
+      { name: 'Potato (Raw)',                 label: 'Potato (raw)' },
+      { name: 'Sweet Potato (Raw)',           label: 'Sweet potato (raw)' },
+      { name: 'Tomato (Raw)',                 label: 'Tomato (raw)' },
+      // Sprouts
+      { name: 'Sprouted Moong (Raw)',         label: 'Sprouted moong (raw)' },
+      { name: 'Moong Sprouts (Raw)',          label: 'Moong sprouts (raw)' },
+      // Pulses
+      { name: 'Moong Dal (Raw)',              label: 'Moong dal (raw)' },
+      { name: 'Paneer (Fresh Cottage Cheese)', label: 'Paneer' },
+      { name: 'Curd / Yogurt (Plain Dahi)',   label: 'Curd / yogurt' },
+      // Grains
+      { name: 'Poha (Flattened Rice, Raw)',   label: 'Poha (raw)' },
+      { name: 'Dalia (Broken Wheat, Raw)',    label: 'Dalia (raw)' },
+      { name: 'Ragi Flour (Finger Millet)',   label: 'Ragi flour' },
+      { name: 'Whole Wheat Flour (Atta)',     label: 'Whole wheat flour (atta)' },
+      { name: 'Barley (Raw)',                 label: 'Barley (raw)' },
+      // Nuts & seeds
+      { name: 'Almonds (Raw)',               label: 'Almonds (raw)' },
+      { name: 'Pumpkin Seeds (Raw)',          label: 'Pumpkin seeds (raw)' },
+      { name: 'Flax Seeds',                  label: 'Flax seeds' },
+      { name: 'Chia Seeds',                  label: 'Chia seeds' },
+      { name: 'Black Sesame Seeds',          label: 'Black sesame seeds' },
+      { name: 'Watermelon Seeds (Raw)',       label: 'Watermelon seeds (raw)' },
     ];
 
-    for (let i = 0; i < catalogChecks.length; i++) {
-      const { term, label } = catalogChecks[i];
+    for (let i = 0; i < mandatoryFoods.length; i++) {
+      const { name, label } = mandatoryFoods[i];
       const tN = await requestJson(
-        `http://localhost:5001/api/nutrition/foods?search=${encodeURIComponent(term)}&limit=10`,
+        `http://localhost:5001/api/nutrition/foods?search=${encodeURIComponent(name)}&limit=20`,
         'GET',
         null,
         token1
       );
       const found = tN.data && tN.data.data && tN.data.data.foods &&
-        tN.data.data.foods.some(f => f.name === term && f.is_custom === false);
-      recordResult(40 + i, label, found, tN.statusCode);
+        tN.data.data.foods.some(f => f.name === name && f.is_custom === false);
+      recordResult(40 + i, `Mandatory food: ${label}`, found, tN.statusCode);
+    }
+
+    // =========================================================================
+    // Tests 79–84: API search patterns — search terms must return expected foods
+    // =========================================================================
+    const searchPatterns = [
+      {
+        term: 'oats',
+        must: ['Oats (Raw)', 'Rolled Oats (Raw)', 'Instant Oats (Raw)'],
+        label: 'search("oats") returns all oat varieties'
+      },
+      {
+        term: 'tomato',
+        must: ['Tomato (Raw)'],
+        label: 'search("tomato") returns Tomato (Raw)'
+      },
+      {
+        term: 'chana',
+        must: ['Roasted Chana (Bhuna Chana)', 'Chickpeas (Kabuli Chana, Raw)', 'Chana Dal (Raw)'],
+        label: 'search("chana") returns chana varieties'
+      },
+      {
+        term: 'matki',
+        must: ['Moth Beans (Matki, Raw)'],
+        label: 'search("matki") returns Moth Beans (Matki, Raw)'
+      },
+      {
+        term: 'rice',
+        must: ['White Rice (Raw)', 'Brown Rice (Raw)', 'Basmati Rice (Raw)', 'Brown Basmati Rice (Raw)', 'Parboiled Rice (Raw)', 'Red Rice (Raw)'],
+        label: 'search("rice") returns all rice varieties'
+      },
+      {
+        term: 'moong',
+        must: ['Moong Dal (Raw)', 'Green Moong (Whole, Raw)', 'Sprouted Moong (Raw)', 'Moong Sprouts (Raw)'],
+        label: 'search("moong") returns moong varieties'
+      }
+    ];
+
+    for (let i = 0; i < searchPatterns.length; i++) {
+      const { term, must, label } = searchPatterns[i];
+      const tN = await requestJson(
+        `http://localhost:5001/api/nutrition/foods?search=${encodeURIComponent(term)}&limit=50`,
+        'GET',
+        null,
+        token1
+      );
+      const names = (tN.data && tN.data.data && tN.data.data.foods || []).map(f => f.name);
+      const allFound = must.every(m => names.includes(m));
+      const missing = must.filter(m => !names.includes(m));
+      recordResult(
+        79 + i,
+        label,
+        allFound,
+        tN.statusCode,
+        allFound ? null : `Missing: ${missing.join(', ')}`
+      );
     }
 
   } catch (err) {
@@ -1001,7 +1097,7 @@ async function runNutritionTestSuite() {
   }
 
   console.log('\n====================================================');
-  console.log(` RESULTS: ${passed} PASSED, ${failed} FAILED (TOTAL 48)`);
+  console.log(` RESULTS: ${passed} PASSED, ${failed} FAILED (TOTAL 84)`);
   console.log('====================================================\n');
 
   if (failed > 0) {
@@ -1020,4 +1116,4 @@ async function runNutritionTestSuite() {
   }
 }
 
-runNutritionTestSuite();
+runNutritionTestSuite();

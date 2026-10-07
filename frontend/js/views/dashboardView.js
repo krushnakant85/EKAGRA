@@ -2,6 +2,7 @@ import { authService } from '../services/authService.js';
 import { dashboardService } from '../services/dashboardService.js';
 import { analyticsService } from '../services/analyticsService.js';
 import { timelineService } from '../services/timelineService.js';
+import fitnessService from '../services/fitnessService.js';
 import { formatDuration } from '../core/utils.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -308,3 +309,33 @@ document.addEventListener('DOMContentLoaded', () => {
   // Initial load
   loadDashboardSummary();
 });
+
+async function loadRecentPRs() {
+  const container = document.getElementById('dashboardRecentPrs');
+  if (!container) return;
+
+  try {
+    const data = await fitnessService.getPersonalRecords();
+    const records = data.records || [];
+
+    if (records.length === 0) {
+      container.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem;">No personal records recorded yet. Log some workouts to start tracking!</div>';
+      return;
+    }
+
+    // Sort by recent? Wait, the API returns PRs, we can just show the first 3 or 4.
+    const topRecords = records.slice(0, 4);
+
+    container.innerHTML = topRecords.map(r => `
+      <div class="stat-card" style="padding: 1rem;">
+        <div style="font-weight:600; font-size:0.95rem; margin-bottom:0.25rem;">${}</div>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom: 0.5rem;">${}</div>
+        <div style="font-weight:700; font-size:1.1rem; color:#818cf8;">${r.highest_weight} kg</div>
+        <div style="font-size:0.75rem; color:var(--text-muted);">Est. 1RM: ${r.estimated_1RM} kg</div>
+      </div>
+    `).join('');
+
+  } catch (err) {
+    container.innerHTML = '<div style="color:var(--error-color); font-size:0.9rem;">Failed to load PRs.</div>';
+  }
+}

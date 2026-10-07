@@ -137,6 +137,7 @@ async function runTimelineTestSuite() {
 
     const todayStr = getTodayString();
     const yesterdayStr = getOffsetDateString(-1);
+    const validTimeStr = `${todayStr} ${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}:${String(new Date().getSeconds()).padStart(2, '0')}`;
 
     // Initial rebuild to seed timeline from existing user records
     await requestJson('http://localhost:5001/api/timeline/rebuild', 'POST', null, token1);
@@ -278,7 +279,7 @@ async function runTimelineTestSuite() {
         workout_type: 'strength',
         duration_minutes: 45,
         calories_burned: 300,
-        performed_at: `${todayStr} 01:00:00`
+        performed_at: validTimeStr
       },
       token1
     );
@@ -412,7 +413,7 @@ async function runTimelineTestSuite() {
         workout_type: 'cardio',
         duration_minutes: 30,
         calories_burned: 250,
-        performed_at: `${todayStr} 02:00:00`
+        performed_at: validTimeStr
       },
       token1
     );
@@ -427,7 +428,7 @@ async function runTimelineTestSuite() {
       'POST',
       {
         meal_type: 'breakfast',
-        consumed_at: `${todayStr} 02:30:00`
+        consumed_at: validTimeStr
       },
       token1
     );

@@ -188,9 +188,10 @@ class NutritionView {
 
   async loadCatalog() {
     try {
-      const res = await nutritionService.getFoods({ limit: 300 });
+      // Fetch full catalog (system foods + user's custom foods, up to 500)
+      const res = await nutritionService.getFoods({ limit: 500 });
       this.foodsCatalog = res.foods || [];
-      this.populateFoodSelects();
+      this.populateFoodSelects(this.foodsCatalog);
       this._bindFoodSearchInputs();
     } catch (err) {
       console.error('Failed to load foods catalog:', err);
@@ -198,26 +199,23 @@ class NutritionView {
   }
 
   /**
-   * Populate both food selects with all catalog items.
-   * @param {string} [filterTerm=''] - Optional search term to pre-filter options.
+   * Populate both food selects with the given list of foods.
+   * @param {Array} foods - Array of food objects to display.
    */
-  populateFoodSelects(filterTerm = '') {
+  populateFoodSelects(foods) {
     const configs = [
       { sel: document.getElementById('builderFoodSelect'), placeholder: 'Select a food to add...' },
       { sel: document.getElementById('addItemFoodSelect'), placeholder: 'Select a food...' }
     ];
 
-    const term = filterTerm.trim().toLowerCase();
-    const filtered = term
-      ? this.foodsCatalog.filter(f => f.name.toLowerCase().includes(term))
-      : this.foodsCatalog;
+    const list = Array.isArray(foods) ? foods : [];
 
     configs.forEach(({ sel, placeholder }) => {
       if (!sel) return;
       // Preserve the currently-selected value across re-renders
       const currentVal = sel.value;
       sel.innerHTML = `<option value="">${placeholder}</option>`;
-      filtered.forEach(f => {
+      list.forEach(f => {
         const opt = document.createElement('option');
         opt.value = f.id;
         const brandStr = (f.brand && f.brand !== 'Generic') ? ` (${f.brand})` : '';
@@ -226,7 +224,7 @@ class NutritionView {
         sel.appendChild(opt);
       });
       // Restore selection if it still exists in filtered list
-      if (currentVal && filtered.some(f => String(f.id) === currentVal)) {
+      if (currentVal && list.some(f => String(f.id) === currentVal)) {
         sel.value = currentVal;
       }
     });
@@ -234,22 +232,44 @@ class NutritionView {
 
   /**
    * Bind the search filter inputs above the food selects.
-   * Typing in these inputs re-renders only matching options.
+   * Typing triggers a debounced API search so the full database is searched.
    */
   _bindFoodSearchInputs() {
     const pairs = [
-      { input: document.getElementById('builderFoodSearch'), selectId: 'builderFoodSelect' },
-      { input: document.getElementById('addItemFoodSearch'), selectId: 'addItemFoodSelect' }
+      { input: document.getElementById('builderFoodSearch') },
+      { input: document.getElementById('addItemFoodSearch') }
     ];
+
+    let debounceTimer = null;
+
+    const doSearch = async (term) => {
+      try {
+        if (term.trim() === '') {
+          // Empty term: restore full catalog from cache
+          this.populateFoodSelects(this.foodsCatalog);
+        } else {
+          // Non-empty: query the API so the full database is searched
+          const res = await nutritionService.getFoods({ search: term.trim(), limit: 100 });
+          this.populateFoodSelects(res.foods || []);
+        }
+      } catch (err) {
+        console.error('Food search error:', err);
+      }
+    };
+
     pairs.forEach(({ input }) => {
       if (!input) return;
       input.addEventListener('input', () => {
-        this.populateFoodSelects(input.value);
-        // Sync the other search input so both dropdowns stay consistent
-        pairs.forEach(p => { if (p.input && p.input !== input) p.input.value = input.value; });
+        const term = input.value;
+        // Sync the sibling search input
+        pairs.forEach(p => { if (p.input && p.input !== input) p.input.value = term; });
+        // Debounce: wait 250ms after the user stops typing before hitting the API
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => doSearch(term), 250);
       });
     });
   }
+
 
   async loadDailyNutrition(dateStr) {
     try {
@@ -900,8 +920,8 @@ class NutritionView {
               <td>${f.carbs_g_per_serving}g</td>
               <td>${f.fat_g_per_serving}g</td>
               <td>
-                ${f.is_custom 
-                  ? '<span class="meal-type-badge badge-snack" style="font-size:0.65rem;">My Custom</span>' 
+                ${f.is_custom
+                  ? '<span class="meal-type-badge badge-snack" style="font-size:0.65rem;">My Custom</span>'
                   : '<span class="meal-type-badge badge-lunch" style="font-size:0.65rem;">System</span>'}
               </td>
             </tr>

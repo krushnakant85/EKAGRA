@@ -8,6 +8,7 @@ const router = express.Router();
 router.use(authMiddleware);
 
 // 1. High-level Summary & Analytics (must precede /:id)
+router.get('/analytics', (req, res, next) => fitnessController.getAnalytics(req, res, next));
 router.get('/summary', (req, res, next) => fitnessController.getSummary(req, res, next));
 router.get('/personal-records', (req, res, next) => fitnessController.getPersonalRecords(req, res, next));
 router.get('/trends', (req, res, next) => fitnessController.getTrends(req, res, next));
@@ -26,5 +27,15 @@ router.get('/workouts/:id', (req, res, next) => fitnessController.getWorkoutById
 router.put('/workouts/:id', (req, res, next) => fitnessController.updateWorkout(req, res, next));
 router.delete('/workouts/:id', (req, res, next) => fitnessController.deleteWorkout(req, res, next));
 router.post('/workouts/:id/finish', (req, res, next) => fitnessController.finishWorkout(req, res, next));
+// 4. Workout Templates
+router.post('/templates', (req, res, next) => fitnessController.createTemplate(req, res, next));
+router.get('/templates', (req, res, next) => fitnessController.getTemplates(req, res, next));
+router.get('/templates/:id', (req, res, next) => fitnessController.getTemplateById(req, res, next));
+router.put('/templates/:id', (req, res, next) => fitnessController.updateTemplate(req, res, next));
+router.delete('/templates/:id', (req, res, next) => fitnessController.deleteTemplate(req, res, next));
+router.post('/templates/:id/start', (req, res, next) => fitnessController.startWorkoutFromTemplate(req, res, next));
+
+// 5. Progressive Overload
+router.get('/exercises/:id/next-target', (req, res, next) => fitnessController.getExerciseNextTarget(req, res, next));
 
 module.exports = router;

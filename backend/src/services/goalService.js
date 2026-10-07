@@ -16,7 +16,8 @@ const VALID_METRIC_SOURCES = [
   'step_count_total',
   'habit_completion_count',
   'weight_target',
-  'manual_checkpoint'
+  'manual_checkpoint',
+  'exercise_weight_target'
 ];
 
 const DEFAULT_UNITS = {
@@ -29,7 +30,8 @@ const DEFAULT_UNITS = {
   step_count_total: 'steps',
   habit_completion_count: 'completions',
   weight_target: 'kg',
-  manual_checkpoint: 'units'
+  manual_checkpoint: 'units',
+  exercise_weight_target: 'kg'
 };
 
 const formatDate = (date) => {
@@ -55,6 +57,7 @@ class GoalService {
       filter_entity_id,
       subject_id,
       habit_id,
+      exercise_id,
       target_value,
       initial_value,
       unit,
@@ -159,6 +162,8 @@ class GoalService {
       filterId = Number(subject_id);
     } else if (habit_id !== undefined && habit_id !== null && habit_id !== '') {
       filterId = Number(habit_id);
+    } else if (exercise_id !== undefined && exercise_id !== null && exercise_id !== '') {
+      filterId = Number(exercise_id);
     }
 
     if (metric_source === 'study_hours_subject') {
@@ -183,6 +188,12 @@ class GoalService {
       if (!isOwner) {
         const error = new Error('Habit not found or does not belong to you');
         error.statusCode = HTTP_STATUS.NOT_FOUND;
+        throw error;
+      }
+    } else if (metric_source === 'exercise_weight_target') {
+      if (!filterId) {
+        const error = new Error('Exercise is required for exercise_weight_target goal');
+        error.statusCode = HTTP_STATUS.BAD_REQUEST;
         throw error;
       }
     }

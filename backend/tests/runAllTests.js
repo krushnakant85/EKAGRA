@@ -17,6 +17,24 @@ const { spawnSync } = require('child_process');
 const TESTS_DIR = __dirname;
 const CURRENT_FILE = path.basename(__filename);
 
+const http = require('http');
+
+function resetRateLimits() {
+  return new Promise((resolve) => {
+    const req = http.request({
+      hostname: 'localhost',
+      port: 5001,
+      path: '/api/test/reset-rate-limit',
+      method: 'POST'
+    }, (res) => {
+      res.resume();
+      resolve();
+    });
+    req.on('error', () => resolve());
+    req.end();
+  });
+}
+
 function getTestFiles() {
   return fs
     .readdirSync(TESTS_DIR)
@@ -24,7 +42,7 @@ function getTestFiles() {
     .sort();
 }
 
-function runAll() {
+async function runAll() {
   const testFiles = getTestFiles();
   console.log('====================================================');
   console.log(` RUNNING ALL ${testFiles.length} AUTOMATED TEST SUITES`);
@@ -39,6 +57,7 @@ function runAll() {
   for (let i = 0; i < testFiles.length; i++) {
     const file = testFiles[i];
     const testPath = path.join(TESTS_DIR, file);
+    await resetRateLimits();
     process.stdout.write(`[${i + 1}/${testFiles.length}] Running ${file}... `);
 
     const child = spawnSync(process.execPath, [testPath], {

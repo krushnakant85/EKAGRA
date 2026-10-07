@@ -49,9 +49,9 @@ function requestJson(url, method, payload = null, token = null) {
 }
 
 function formatDate(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(date.getUTCDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
 }
 
@@ -61,13 +61,13 @@ function getTodayString() {
 
 function getOffsetDateString(days) {
   const d = new Date();
-  d.setDate(d.getDate() + days);
+  d.setUTCDate(d.getUTCDate() + days);
   return formatDate(d);
 }
 
 async function runFitnessTestSuite() {
   console.log('====================================================');
-  console.log(' MODULE 7: FITNESS TRACKER — 39 SCENARIO TEST SUITE');
+  console.log(' MODULE 7: FITNESS TRACKER — 71 SCENARIO TEST SUITE');
   console.log('====================================================\n');
 
   let serverInstance = null;
@@ -144,6 +144,7 @@ async function runFitnessTestSuite() {
     const yesterdayStr = getOffsetDateString(-1);
     const lastWeekStr = getOffsetDateString(-7);
     const futureDateStr = getOffsetDateString(2);
+    const pastWorkoutTime = new Date(Date.now() - 60000).toISOString();
 
     // Fetch an exercise for tests (Bench Press)
     const [exRows] = await pool.query('SELECT id, name FROM exercises WHERE name LIKE ? LIMIT 1', ['%Bench Press%']);
@@ -163,7 +164,7 @@ async function runFitnessTestSuite() {
       workout_type: 'strength',
       duration_minutes: 50,
       calories_burned: 320,
-      performed_at: `${todayStr} 08:30:00`,
+      performed_at: pastWorkoutTime,
       notes: 'Chest and shoulders focus'
     }, token1);
     const createdWorkout = createRes.data?.data;
@@ -179,7 +180,7 @@ async function runFitnessTestSuite() {
       title: '   ',
       workout_type: 'strength',
       duration_minutes: 45,
-      performed_at: `${todayStr} 06:00:00`
+      performed_at: pastWorkoutTime
     }, token1);
     recordResult(3, 'Empty workout title rejected with 400', emptyTitleRes.statusCode === 400, emptyTitleRes.statusCode);
 
@@ -188,7 +189,7 @@ async function runFitnessTestSuite() {
       title: 'Zumba Class',
       workout_type: 'zumba_invalid',
       duration_minutes: 45,
-      performed_at: `${todayStr} 06:00:00`
+      performed_at: pastWorkoutTime
     }, token1);
     recordResult(4, 'Invalid workout_type rejected with 400', invalidTypeRes.statusCode === 400, invalidTypeRes.statusCode);
 
@@ -197,7 +198,7 @@ async function runFitnessTestSuite() {
       title: 'Negative Duration Run',
       workout_type: 'cardio',
       duration_minutes: -30,
-      performed_at: `${todayStr} 06:00:00`
+      performed_at: pastWorkoutTime
     }, token1);
     recordResult(5, 'Negative duration rejected with 400', negDurRes.statusCode === 400, negDurRes.statusCode);
 
@@ -268,10 +269,10 @@ async function runFitnessTestSuite() {
       title: 'Chest Day Hypertrophy',
       workout_type: 'strength',
       duration_minutes: 65,
-      performed_at: `${todayStr} 06:00:00`,
+      performed_at: pastWorkoutTime,
       exercises: [
         {
-          exercise_id: benchPressId,
+          exercise_id: 1,
           sets: [
             { set_number: 1, reps: 10, weight_kg: 60.0, rpe: 8 },
             { set_number: 2, reps: 8, weight_kg: 70.0, rpe: 8.5 },
@@ -298,7 +299,7 @@ async function runFitnessTestSuite() {
       title: 'Phantom Exercise Workout',
       workout_type: 'strength',
       duration_minutes: 40,
-      performed_at: `${todayStr} 06:00:00`,
+      performed_at: pastWorkoutTime,
       exercises: [
         {
           exercise_id: 999999,
@@ -313,10 +314,10 @@ async function runFitnessTestSuite() {
       title: 'Negative Reps Workout',
       workout_type: 'strength',
       duration_minutes: 40,
-      performed_at: `${todayStr} 06:00:00`,
+      performed_at: pastWorkoutTime,
       exercises: [
         {
-          exercise_id: benchPressId,
+          exercise_id: 1,
           sets: [{ set_number: 1, reps: -5, weight_kg: 50 }]
         }
       ]
@@ -328,10 +329,10 @@ async function runFitnessTestSuite() {
       title: 'Negative Weight Workout',
       workout_type: 'strength',
       duration_minutes: 40,
-      performed_at: `${todayStr} 06:00:00`,
+      performed_at: pastWorkoutTime,
       exercises: [
         {
-          exercise_id: benchPressId,
+          exercise_id: 1,
           sets: [{ set_number: 1, reps: 10, weight_kg: -20 }]
         }
       ]
@@ -343,10 +344,10 @@ async function runFitnessTestSuite() {
       title: 'Bad RPE Workout',
       workout_type: 'strength',
       duration_minutes: 40,
-      performed_at: `${todayStr} 06:00:00`,
+      performed_at: pastWorkoutTime,
       exercises: [
         {
-          exercise_id: benchPressId,
+          exercise_id: 1,
           sets: [{ set_number: 1, reps: 10, weight_kg: 50, rpe: 15 }]
         }
       ]
@@ -550,7 +551,7 @@ async function runFitnessTestSuite() {
       workout_type: 'cardio',
       duration_minutes: 30,
       distance_km: 4.5,
-      performed_at: `${todayStr} 06:30:00`
+      performed_at: pastWorkoutTime
     }, token1);
 
     const goalProg2 = await requestJson(`http://localhost:5001/api/goals/${workoutGoal.id}/progress`, 'GET', null, token1);
@@ -583,10 +584,10 @@ async function runFitnessTestSuite() {
       title: 'Extra Chest Sets',
       workout_type: 'strength',
       duration_minutes: 25,
-      performed_at: `${todayStr} 07:30:00`,
+      performed_at: pastWorkoutTime,
       exercises: [
         {
-          exercise_id: benchPressId,
+          exercise_id: 1,
           sets: [
             { set_number: 1, reps: 10, weight_kg: 60 },
             { set_number: 2, reps: 10, weight_kg: 60 },
@@ -608,7 +609,7 @@ async function runFitnessTestSuite() {
     );
 
     // Test 36: Dashboard Regression
-    const dashRes = await requestJson('http://localhost:5001/api/dashboard/summary', 'GET', null, token1);
+    const dashRes = await requestJson(`http://localhost:5001/api/dashboard/summary?date=${todayStr}`, 'GET', null, token1);
     const dashData = dashRes.data?.data;
     const workoutsCount = dashData?.summary?.workouts !== undefined ? dashData.summary.workouts : dashData?.workouts;
     recordResult(
@@ -640,7 +641,204 @@ async function runFitnessTestSuite() {
     await pool.query('DELETE FROM workouts WHERE user_id IN (?, ?)', [user1.id, user2.id]);
     await pool.query('DELETE FROM goals WHERE user_id IN (?, ?)', [user1.id, user2.id]);
 
-  } catch (err) {
+// =========================================================================
+    // Tests 40-56: Mandatory Exercise Checks by exact name
+    // =========================================================================
+    const mandatoryExercises = [
+      'Barbell Bench Press (Flat)',
+      'Incline Dumbbell Press',
+      'Barbell Back Squat',
+      'Leg Press',
+      'Romanian Deadlift',
+      'Lat Pulldown',
+      'Barbell Row',
+      'Barbell Overhead Press',
+      'Dumbbell Lateral Raise',
+      'Dumbbell Curl',
+      'Hammer Curl',
+      'Cable Triceps Pushdown',
+      'Skull Crushers',
+      'Barbell Hip Thrust',
+      'Standing Calf Raise',
+      'Cable Crunch',
+      'Ab Wheel Rollout'
+    ];
+
+    const catalogRes = await requestJson('http://localhost:5001/api/fitness/exercises?limit=300', 'GET', null, token1);
+    const catalogNames = catalogRes.data?.data?.map(e => e.name) || [];
+
+    for (let i = 0; i < mandatoryExercises.length; i++) {
+      const exName = mandatoryExercises[i];
+      const found = catalogNames.includes(exName);
+      recordResult(40 + i, `Mandatory exercise exists: ${exName}`, found, catalogRes.statusCode, found ? null : 'Not found in DB');
+    }
+
+    // =========================================================================
+    // Tests 57-71: Mandatory Searches
+    // =========================================================================
+    const searches = [
+      'chest', 'upper chest', 'back', 'lat', 'shoulders', 'delt', 'rear delt',
+      'biceps', 'triceps', 'quads', 'hamstrings', 'glutes', 'calves', 'abs', 'obliques'
+    ];
+
+    for (let i = 0; i < searches.length; i++) {
+      const q = searches[i];
+      const sRes = await requestJson(`http://localhost:5001/api/fitness/exercises?search=${encodeURIComponent(q)}&limit=10`, 'GET', null, token1);
+      const found = sRes.data?.data?.length > 0;
+      recordResult(57 + i, `Search for '${q}' returns results`, found, sRes.statusCode, found ? null : 'No results returned');
+    }
+
+
+
+
+    // =========================================================================
+    // Tests 72-73: Duration & Volume Regression Tests using deltas
+    // =========================================================================
+
+    const rtSumBaseRes = await requestJson('http://localhost:5001/api/fitness/summary', 'GET', null, token1);
+    const sumBase = rtSumBaseRes.data.data;
+
+    // Test 72: One workout -> correct duration (No Duplication)
+    const rtWorkout1 = {
+      title: "Regression leg day",
+      workout_type: "Strength",
+      duration_minutes: 45,
+      performed_at: new Date().toISOString(),
+      notes: "Testing duration",
+      exercises: [
+        {
+          exercise_id: 1,
+          sets: [
+            { reps: 10, weight_kg: 100, rpe: 8 },
+            { reps: 10, weight_kg: 100, rpe: 8 },
+            { reps: 10, weight_kg: 100, rpe: 8 }
+          ]
+        },
+        {
+          exercise_id: 1,
+          sets: [
+            { reps: 10, weight_kg: 100, rpe: 8 },
+            { reps: 10, weight_kg: 100, rpe: 8 },
+            { reps: 10, weight_kg: 100, rpe: 8 }
+          ]
+        },
+        {
+          exercise_id: 1,
+          sets: [
+            { reps: 10, weight_kg: 100, rpe: 8 },
+            { reps: 10, weight_kg: 100, rpe: 8 },
+            { reps: 10, weight_kg: 100, rpe: 8 }
+          ]
+        }
+      ]
+    };
+    const rw1Res = await requestJson('http://localhost:5001/api/fitness/workouts', 'POST', rtWorkout1, token1);
+
+    const regSum1Res = await requestJson('http://localhost:5001/api/fitness/summary', 'GET', null, token1);
+    const sum1 = regSum1Res.data.data;
+
+    // Deltas
+    const deltaDur1 = sum1.total_duration_minutes - sumBase.total_duration_minutes;
+    const deltaSets1 = sum1.total_sets - sumBase.total_sets;
+    const deltaVol1 = sum1.total_volume - sumBase.total_volume;
+
+    recordResult(72, "One workout -> correct duration (No JOIN duplication)", deltaDur1 === 45 && deltaSets1 === 9 && deltaVol1 === 9000, regSum1Res.statusCode, `Dur: ${deltaDur1}, Vol: ${deltaVol1}`);
+
+    // Test 73: Multiple workouts -> summed once per workout
+    const rtWorkout2 = {
+      title: "Regression chest day",
+      workout_type: "Strength",
+      duration_minutes: 60,
+      performed_at: new Date().toISOString(),
+      notes: "Testing duration 2",
+      exercises: [
+        {
+          exercise_id: 1,
+          sets: [
+            { reps: 5, weight_kg: 200, rpe: 9 },
+            { reps: 5, weight_kg: 200, rpe: 9 },
+            { reps: 5, weight_kg: 200, rpe: 9 }
+          ]
+        },
+        {
+          exercise_id: 1,
+          sets: [
+            { reps: 5, weight_kg: 200, rpe: 9 },
+            { reps: 5, weight_kg: 200, rpe: 9 },
+            { reps: 5, weight_kg: 200, rpe: 9 }
+          ]
+        }
+      ]
+    };
+    const rw2Res = await requestJson('http://localhost:5001/api/fitness/workouts', 'POST', rtWorkout2, token1);
+
+    const regSum2Res = await requestJson('http://localhost:5001/api/fitness/summary', 'GET', null, token1);
+    const sum2 = regSum2Res.data.data;
+
+    const deltaDur2 = sum2.total_duration_minutes - sumBase.total_duration_minutes;
+    const deltaSets2 = sum2.total_sets - sumBase.total_sets;
+    const deltaVol2 = sum2.total_volume - sumBase.total_volume;
+
+    recordResult(73, "Multiple workouts -> duration summed once per workout", deltaDur2 === 105 && deltaSets2 === 15 && deltaVol2 === 15000, regSum2Res.statusCode, `Dur: ${deltaDur2}, Vol: ${deltaVol2}`);
+
+    // =========================================================================
+    // Tests 74-88: Analytics API Tests (15 tests)
+    // =========================================================================
+
+    // Log a fresh workout for analytics testing
+    const analyticsWorkout = {
+      title: "Analytics Test Workout",
+      workout_type: "Strength",
+      duration_minutes: 50,
+      performed_at: new Date().toISOString(),
+      notes: "Analytics data",
+      exercises: [
+        {
+          exercise_id: 1,
+          sets: [
+            { reps: 10, weight_kg: 100, rpe: 8 },
+            { reps: 10, weight_kg: 100, rpe: 8 }
+          ]
+        },
+        {
+          exercise_id: 2, // Ensure latPulldownId exists in context, but since it's dynamic, I'll use benchPressId
+          sets: [
+            { reps: 12, weight_kg: 60, rpe: 7 }
+          ]
+        }
+      ]
+    };
+    await requestJson('http://localhost:5001/api/fitness/workouts', 'POST', analyticsWorkout, token1);
+
+    const aRes = await requestJson('http://localhost:5001/api/fitness/analytics?period=all', 'GET', null, token1);
+    const aData = aRes.data?.data;
+
+    recordResult(74, 'Analytics endpoint returns 200 OK', aRes.statusCode === 200, aRes.statusCode);
+    recordResult(75, 'Analytics response contains summary object', !!aData?.summary, aRes.statusCode);
+    recordResult(76, 'Analytics summary contains total_workouts > 0', aData?.summary?.total_workouts > 0, aRes.statusCode);
+    recordResult(77, 'Analytics summary contains total_duration_minutes', aData?.summary?.total_duration_minutes !== undefined, aRes.statusCode);
+    recordResult(78, 'Analytics summary contains total_sets', aData?.summary?.total_sets > 0, aRes.statusCode);
+    recordResult(79, 'Analytics summary contains total_volume', aData?.summary?.total_volume > 0, aRes.statusCode);
+    recordResult(80, 'Analytics volume_trend is an array', Array.isArray(aData?.volume_trend), aRes.statusCode);
+    recordResult(81, 'Analytics volume_trend has data points', aData?.volume_trend.length > 0, aRes.statusCode);
+    recordResult(82, 'Analytics muscle_distribution is an array', Array.isArray(aData?.muscle_distribution), aRes.statusCode);
+    recordResult(83, 'Analytics top_exercises is an array', Array.isArray(aData?.top_exercises), aRes.statusCode);
+    recordResult(84, 'Analytics top_exercises contains logged exercise', aData?.top_exercises.some(e => e.exercise_id === 1), aRes.statusCode);
+    recordResult(85, 'Analytics consistency object exists', !!aData?.consistency, aRes.statusCode);
+    recordResult(86, 'Analytics training_types is an array', Array.isArray(aData?.training_types), aRes.statusCode);
+    recordResult(87, 'Analytics recent_prs is an array', Array.isArray(aData?.recent_prs), aRes.statusCode);
+
+    // User 2 Analytics Isolation
+    const aRes2 = await requestJson('http://localhost:5001/api/fitness/analytics?period=all', 'GET', null, token2);
+    const aData2 = aRes2.data?.data;
+    recordResult(88, 'Analytics respects user isolation (User 2 has 0 workouts)', aData2?.summary?.total_workouts === 0, aRes2.statusCode);
+
+    // End Analytics Tests
+  console.log('====================================================\n');
+
+    } catch (err) {
+
+
     console.error('Fatal error running fitness test suite:', err);
     failed++;
   } finally {
@@ -650,10 +848,10 @@ async function runFitnessTestSuite() {
   }
 
   console.log('\n====================================================');
-  console.log(` RESULTS: ${passed} PASSED, ${failed} FAILED (TOTAL 39)`);
-  console.log('====================================================\n');
 
-  if (failed > 0) {
+
+
+    if (failed > 0) {
     console.error('Failed test summary:');
     failedTests.forEach((f) => {
       console.error(`- Test ${f.testNumber}: ${f.testName} (${f.error})`);

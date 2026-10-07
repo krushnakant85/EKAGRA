@@ -135,6 +135,19 @@ class FitnessController {
   // ANALYTICS, PROGRESSION & PRs
   // ============================================================
 
+
+  async getAnalytics(req, res, next) {
+    try {
+      const analytics = await fitnessService.getFullAnalytics(req.user.id, req.query);
+      return sendSuccess(res, analytics, 'Fitness analytics retrieved successfully', HTTP_STATUS.OK);
+    } catch (error) {
+      if (error.statusCode) {
+        return sendError(res, error.message, error.statusCode);
+      }
+      next(error);
+    }
+  }
+
   async getSummary(req, res, next) {
     try {
       const summary = await fitnessService.getSummary(req.user.id);
@@ -194,6 +207,84 @@ class FitnessController {
       next(error);
     }
   }
+  // ============================================================
+  // WORKOUT TEMPLATES
+  // ============================================================
+
+  async getTemplates(req, res, next) {
+    try {
+      const templates = await fitnessService.getTemplates(req.user.id);
+      return sendSuccess(res, templates, 'Workout templates retrieved successfully', HTTP_STATUS.OK);
+    } catch (error) {
+      if (error.statusCode) return sendError(res, error.message, error.statusCode);
+      next(error);
+    }
+  }
+
+  async getTemplateById(req, res, next) {
+    try {
+      const template = await fitnessService.getTemplateById(req.params.id, req.user.id);
+      return sendSuccess(res, template, 'Workout template retrieved successfully', HTTP_STATUS.OK);
+    } catch (error) {
+      if (error.statusCode) return sendError(res, error.message, error.statusCode);
+      next(error);
+    }
+  }
+
+  async createTemplate(req, res, next) {
+    try {
+      const template = await fitnessService.createTemplate(req.user.id, req.body);
+      return sendSuccess(res, template, 'Workout template created successfully', HTTP_STATUS.CREATED);
+    } catch (error) {
+      if (error.statusCode) return sendError(res, error.message, error.statusCode);
+      next(error);
+    }
+  }
+
+  async updateTemplate(req, res, next) {
+    try {
+      const template = await fitnessService.updateTemplate(req.params.id, req.user.id, req.body);
+      return sendSuccess(res, template, 'Workout template updated successfully', HTTP_STATUS.OK);
+    } catch (error) {
+      if (error.statusCode) return sendError(res, error.message, error.statusCode);
+      next(error);
+    }
+  }
+
+  async deleteTemplate(req, res, next) {
+    try {
+      await fitnessService.deleteTemplate(req.params.id, req.user.id);
+      return sendSuccess(res, null, 'Workout template deleted successfully', HTTP_STATUS.NO_CONTENT);
+    } catch (error) {
+      if (error.statusCode) return sendError(res, error.message, error.statusCode);
+      next(error);
+    }
+  }
+
+  async startWorkoutFromTemplate(req, res, next) {
+    try {
+      const draft = await fitnessService.startWorkoutFromTemplate(req.params.id, req.user.id);
+      return sendSuccess(res, draft, 'Template draft loaded', HTTP_STATUS.OK);
+    } catch (error) {
+      if (error.statusCode) return sendError(res, error.message, error.statusCode);
+      next(error);
+    }
+  }
+
+  // ============================================================
+  // PROGRESSIVE OVERLOAD
+  // ============================================================
+
+  async getExerciseNextTarget(req, res, next) {
+    try {
+      const target = await fitnessService.getExerciseNextTarget(req.user.id, req.params.id, req.query);
+      return sendSuccess(res, target, 'Exercise progression target retrieved', HTTP_STATUS.OK);
+    } catch (error) {
+      if (error.statusCode) return sendError(res, error.message, error.statusCode);
+      next(error);
+    }
+  }
+
 }
 
 module.exports = new FitnessController();

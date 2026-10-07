@@ -61,7 +61,7 @@ class GoalRepository {
    */
   async findById(id, userId) {
     const query = `
-      SELECT 
+      SELECT
         id, user_id, title, category, tracking_type, metric_source,
         filter_entity_id, target_value, initial_value, cached_current_value,
         unit, start_date, end_date, status, created_at, updated_at
@@ -80,7 +80,7 @@ class GoalRepository {
    */
   async findRawById(id) {
     const query = `
-      SELECT 
+      SELECT
         id, user_id, title, category, tracking_type, metric_source,
         filter_entity_id, target_value, initial_value, cached_current_value,
         unit, start_date, end_date, status, created_at, updated_at
@@ -124,17 +124,17 @@ class GoalRepository {
 
     const whereClause = conditions.join(' AND ');
     const query = `
-      SELECT 
+      SELECT
         id, user_id, title, category, tracking_type, metric_source,
         filter_entity_id, target_value, initial_value, cached_current_value,
         unit, start_date, end_date, status, created_at, updated_at
       FROM goals
       WHERE ${whereClause}
-      ORDER BY 
-        CASE 
-          WHEN status = 'active' THEN 0 
-          WHEN status = 'completed' THEN 1 
-          ELSE 2 
+      ORDER BY
+        CASE
+          WHEN status = 'active' THEN 0
+          WHEN status = 'completed' THEN 1
+          ELSE 2
         END ASC,
         end_date ASC,
         created_at DESC;
@@ -264,7 +264,7 @@ class GoalRepository {
    */
   async getCodingStats(userId, startDate, endDate) {
     const query = `
-      SELECT 
+      SELECT
         COALESCE(SUM(problems_solved), 0) AS total_problems,
         COALESCE(SUM(time_spent_minutes), 0) AS total_minutes
       FROM coding_logs
@@ -341,7 +341,7 @@ class GoalRepository {
     let query = `
       SELECT COUNT(*) AS total_completions
       FROM habit_logs
-      WHERE user_id = ? 
+      WHERE user_id = ?
         AND status = 'completed'
         AND log_date BETWEEN ? AND ?
     `;
@@ -367,8 +367,8 @@ class GoalRepository {
     const query = `
       SELECT weight_kg
       FROM daily_metrics
-      WHERE user_id = ? 
-        AND weight_kg IS NOT NULL 
+      WHERE user_id = ?
+        AND weight_kg IS NOT NULL
         AND metric_date BETWEEN ? AND ?
       ORDER BY metric_date DESC, id DESC
       LIMIT 1;
@@ -390,8 +390,8 @@ class GoalRepository {
     const query = `
       SELECT weight_kg
       FROM daily_metrics
-      WHERE user_id = ? 
-        AND weight_kg IS NOT NULL 
+      WHERE user_id = ?
+        AND weight_kg IS NOT NULL
         AND metric_date <= ?
       ORDER BY metric_date DESC, id DESC
       LIMIT 1;
@@ -425,6 +425,17 @@ class GoalRepository {
     const query = `SELECT id FROM habits WHERE id = ? AND user_id = ? LIMIT 1;`;
     const [rows] = await pool.query(query, [habitId, userId]);
     return rows.length > 0;
+  }
+  async getMaxExerciseWeight(userId, startDate, endDate, exerciseId) {
+    const query = `
+      SELECT MAX(we.weight_kg) as max_weight
+      FROM workout_exercises we
+      JOIN workouts w ON we.workout_id = w.id
+      WHERE w.user_id = ? AND we.exercise_id = ?
+        AND DATE(w.performed_at) >= ? AND DATE(w.performed_at) <= ?
+    `;
+    const [rows] = await pool.query(query, [userId, exerciseId, startDate, endDate]);
+    return rows.length > 0 && rows[0].max_weight ? Number(rows[0].max_weight) : 0;
   }
 }
 

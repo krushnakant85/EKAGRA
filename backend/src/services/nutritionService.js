@@ -72,7 +72,7 @@ class NutritionService {
     const unit = queryParams.unit ? String(queryParams.unit).trim() : '';
     const customOnly = queryParams.custom === 'true' || queryParams.custom === true;
     const page = Math.max(1, parseInt(queryParams.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(queryParams.limit, 10) || 50));
+    const limit = Math.min(500, Math.max(1, parseInt(queryParams.limit, 10) || 50));
     const offset = (page - 1) * limit;
 
     const result = await nutritionRepo.getFoods({

@@ -1,6 +1,6 @@
 /**
  * Student Life OS — Frontend Development Server
- * 
+ *
  * Serves static assets and provides clean URL routing for the Vanilla JS frontend.
  * Runs on port 3000, completely independent of the backend API (port 5001).
  */
@@ -37,6 +37,7 @@ const cleanRoutes = {
   '/tasks-habits': 'tasks-habits.html',
   '/goals': 'goals.html',
   '/fitness': 'fitness.html',
+  '/fitness-analytics': 'fitness-analytics.html',
   '/nutrition': 'nutrition.html',
   '/weight-calories': 'weight-calories.html',
   '/analytics': 'analytics.html',

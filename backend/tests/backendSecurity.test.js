@@ -270,18 +270,21 @@ async function runSecurityTestSuite() {
     }, tokenB);
     const goalB = createBGoal.data?.data;
 
+    const pastTimeA = new Date(Date.now() - 120000).toISOString();
+    const pastTimeB = new Date(Date.now() - 60000).toISOString();
+
     const createBWorkout = await requestJson('http://localhost:5001/api/fitness/workouts', 'POST', {
       title: 'User B Secret Workout',
       workout_type: 'strength',
       duration_minutes: 45,
       calories_burned: 250,
-      performed_at: `${todayStr} 07:00:00`
+      performed_at: pastTimeA
     }, tokenB);
     const workoutBId = createBWorkout.data?.data?.workout?.id || createBWorkout.data?.data?.id;
 
     const createBMeal = await requestJson('http://localhost:5001/api/nutrition/meals', 'POST', {
       meal_type: 'breakfast',
-      consumed_at: `${todayStr} 07:30:00`,
+      consumed_at: pastTimeB,
       notes: 'User B Secret Meal'
     }, tokenB);
     const mealB = createBMeal.data?.data;

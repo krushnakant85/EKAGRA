@@ -52,8 +52,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const cancelWorkoutBtn = document.getElementById('cancelWorkoutBtn');
 
   // Builder Elements
-  const builderExerciseSelect = document.getElementById('builderExerciseSelect');
-  const addExerciseToBuilderBtn = document.getElementById('addExerciseToBuilderBtn');
+
+
   const builderExercisesList = document.getElementById('builderExercisesList');
   const liveVolumeDisplay = document.getElementById('liveVolumeDisplay');
 
@@ -69,6 +69,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const analyticsTabs = document.querySelectorAll('.analytics-tab-btn');
   const analyticsTabContent = document.getElementById('analyticsTabContent');
   const closeAnalyticsModalBtn = document.getElementById('closeAnalyticsModalBtn');
+
+  // Progress Modal
+  const progressModal = document.getElementById('progressModal');
+  const progressModalTitle = document.getElementById('progressModalTitle');
+  const progressModalContent = document.getElementById('progressModalContent');
+  const closeProgressModalBtn = document.getElementById('closeProgressModalBtn');
 
   const toastContainer = document.getElementById('toastContainer');
 
@@ -114,8 +120,8 @@ document.addEventListener('DOMContentLoaded', () => {
     toast.className = `toast ${type}`;
     toast.innerHTML = `
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        ${type === 'success' 
-          ? '<polyline points="20 6 9 17 4 12"/>' 
+        ${type === 'success'
+          ? '<polyline points="20 6 9 17 4 12"/>'
           : '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'}
       </svg>
       <span>${escapeHtml(message)}</span>
@@ -152,14 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
       state.muscleGroups = muscleGroups || [];
 
       // Populate builder exercise select
-      if (builderExerciseSelect) {
-        builderExerciseSelect.innerHTML = '<option value="">Select an Exercise to Add...</option>' +
-          state.exercisesCatalog.map(e => `
-            <option value="${e.id}" data-name="${escapeHtml(e.name)}" data-muscle="${escapeHtml(e.primary_muscle?.name || '')}" data-equip="${escapeHtml(e.equipment_type)}">
-              ${escapeHtml(e.name)} — ${escapeHtml(e.primary_muscle?.name || 'General')} (${escapeHtml(e.equipment_type)})
-            </option>
-          `).join('');
-      }
+      initExerciseDiscoveryWidget();
     } catch (err) {
       console.error('Error loading fitness catalog:', err);
     }
@@ -334,7 +333,15 @@ document.addEventListener('DOMContentLoaded', () => {
             </button>
           </div>
 
+
+          ${item.progression_target ? "<div style='background:rgba(255,255,255,0.05); padding:0.5rem; margin-top:0.5rem; border-radius:4px; font-size:0.85rem; border-left:3px solid var(--accent-color);'>" +
+             "<strong>Progression Target:</strong> " + item.progression_target.progression.action +
+             (item.progression_target.target.weight_kg ? " | Weight: " + item.progression_target.target.weight_kg + "kg" : "") +
+             (item.progression_target.target.reps_min ? " | Reps: " + item.progression_target.target.reps_min + "-" + item.progression_target.target.reps_max : "") +
+             " <button type='button' class='btn btn-secondary btn-sm apply-progression-btn' data-index='" + exIdx + "' style='float:right; padding:2px 8px; font-size:0.75rem; margin-top:-2px;'>Use Suggestion</button>" +
+          "</div>" : ""}
           <table class="sets-table">
+
             <thead>
               <tr>
                 <th style="width: 50px;">Set</th>
@@ -464,33 +471,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  if (addExerciseToBuilderBtn) {
-    addExerciseToBuilderBtn.addEventListener('click', () => {
-      const selectedId = builderExerciseSelect.value;
-      if (!selectedId) {
-        showToast('Please select an exercise to add', 'error');
-        return;
-      }
 
-      const exercise = state.exercisesCatalog.find(e => String(e.id) === String(selectedId));
-      if (!exercise) return;
-
-      state.builderExercises.push({
-        exercise_id: exercise.id,
-        name: exercise.name,
-        primary_muscle: exercise.primary_muscle?.name || 'General',
-        equipment: exercise.equipment_type,
-        sets: [
-          { set_number: 1, reps: 10, weight_kg: 0, rpe: null },
-          { set_number: 2, reps: 10, weight_kg: 0, rpe: null },
-          { set_number: 3, reps: 10, weight_kg: 0, rpe: null }
-        ]
-      });
-
-      builderExerciseSelect.value = '';
-      renderBuilder();
-    });
-  }
 
   // Toggle distance field for cardio/sports
   if (workoutTypeInput) {
@@ -686,10 +667,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="muscle-badge-pill">${escapeHtml(item.primary_muscle?.name || 'General')}</span>
                 ${item.secondary_muscle ? `<span class="muscle-badge-pill" style="background:rgba(255,255,255,0.06); color:var(--text-muted);">${escapeHtml(item.secondary_muscle.name)}</span>` : ''}
               </div>
-              <span style="font-size:0.8rem; color:var(--text-muted);">Vol: ${(item.total_volume || 0).toLocaleString()} kg</span>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <span style="font-size:0.8rem; color:var(--text-muted);">Vol: ${(item.total_volume || 0).toLocaleString()} kg</span>
+                <button class="btn btn-secondary btn-sm view-progress-btn" data-exercise-id="${item.exercise.id}" data-exercise-name="${escapeHtml(item.exercise.name)}" title="View Progress" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px;">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                  </svg>
+                  <span>Progress</span>
+                </button>
+              </div>
             </div>
 
-            <table class="sets-table">
+
+          ${item.progression_target ? "<div style='background:rgba(255,255,255,0.05); padding:0.5rem; margin-top:0.5rem; border-radius:4px; font-size:0.85rem; border-left:3px solid var(--accent-color);'>" +
+             "<strong>Progression Target:</strong> " + item.progression_target.progression.action +
+             (item.progression_target.target.weight_kg ? " | Weight: " + item.progression_target.target.weight_kg + "kg" : "") +
+             (item.progression_target.target.reps_min ? " | Reps: " + item.progression_target.target.reps_min + "-" + item.progression_target.target.reps_max : "") +
+             " <button type='button' class='btn btn-secondary btn-sm apply-progression-btn' data-index='" + exIdx + "' style='float:right; padding:2px 8px; font-size:0.75rem; margin-top:-2px;'>Use Suggestion</button>" +
+          "</div>" : ""}
+          <table class="sets-table">
+
               <thead>
                 <tr>
                   <th>Set</th>
@@ -720,6 +717,104 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (closeDetailModalBtn) closeDetailModalBtn.addEventListener('click', () => detailModal.classList.remove('active'));
+
+  // ============================================================
+  // EXERCISE PROGRESS MODAL
+  // ============================================================
+  async function openProgressModal(exerciseId, exerciseName) {
+    try {
+      if (progressModalTitle) progressModalTitle.textContent = `${exerciseName} - Progress`;
+      if (progressModalContent) progressModalContent.innerHTML = '<div style="text-align:center; padding:2rem; color:var(--text-muted);">Loading progress...</div>';
+      if (progressModal) progressModal.classList.add('active');
+
+      const data = await fitnessService.getExerciseProgression(exerciseId);
+
+      const records = data.records || {};
+      const history = data.history || [];
+
+
+      let progressionHtml = '';
+      try {
+        const nextRes = await window.api.get('/api/fitness/exercises/' + exerciseId + '/next-target');
+        if (nextRes.data && nextRes.data.has_history) {
+           const prog = nextRes.data;
+           let statusColor = 'var(--text-muted)';
+           if (prog.progression.status === 'progress') statusColor = 'var(--success-color)';
+           if (prog.progression.status === 'review') statusColor = 'var(--warning-color)';
+
+           progressionHtml = `
+             <div style="background:rgba(255,255,255,0.05); padding:1rem; margin-bottom:1.5rem; border-radius:var(--radius-md); border-left:4px solid ${statusColor};">
+               <div style="font-weight:600; margin-bottom:0.25rem;">Suggested Next Target: ${prog.progression.action}</div>
+               <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:0.5rem;">${prog.progression.reason}</div>
+               <div style="display:flex; gap:1rem; font-size:0.9rem;">
+                 ${prog.target.weight_kg ? `<div><strong>Weight:</strong> ${prog.target.weight_kg} kg</div>` : ''}
+                 ${prog.target.reps_min ? `<div><strong>Reps:</strong> ${prog.target.reps_min} - ${prog.target.reps_max}</div>` : ''}
+               </div>
+             </div>
+           `;
+        }
+      } catch (e) {
+        console.error('Failed to get next target', e);
+      }
+
+      let html = progressionHtml + `
+        <div class="workout-stats-box" style="margin-bottom:1.5rem;">
+
+          <div>
+            <div class="stat-item-label">All-Time Max Weight</div>
+            <div class="stat-item-value" style="color:#818cf8;">${records.max_weight || 0} kg</div>
+          </div>
+          <div>
+            <div class="stat-item-label">Best Est. 1RM</div>
+            <div class="stat-item-value" style="color:#34d399;">${records.max_estimated_1rm || 0} kg</div>
+          </div>
+          <div>
+            <div class="stat-item-label">Max Set Volume</div>
+            <div class="stat-item-value" style="color:#a78bfa;">${(records.max_set_volume || 0).toLocaleString()} kg</div>
+          </div>
+          <div>
+            <div class="stat-item-label">Max Session Vol</div>
+            <div class="stat-item-value">${(records.max_workout_volume || 0).toLocaleString()} kg</div>
+          </div>
+        </div>
+      `;
+
+      if (history.length === 0) {
+        html += '<div style="text-align:center; padding:2rem; color:var(--text-muted);">No sessions recorded for this exercise yet.</div>';
+      } else {
+        html += `
+          <h4 style="margin-bottom:1rem; font-size:1rem; border-bottom:1px solid var(--border-light); padding-bottom:0.5rem;">History</h4>
+          <table class="sets-table" style="font-size: 0.9rem;">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Sets</th>
+                <th>Best Set</th>
+                <th>Est. 1RM</th>
+                <th>Session Vol</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${history.map(h => `
+                <tr>
+                  <td><strong>${h.date}</strong></td>
+                  <td>${h.set_count} sets</td>
+                  <td>${h.weight > 0 ? `${h.weight} kg x ${h.reps || 1}` : '-'}</td>
+                  <td>${h.estimated_1rm > 0 ? `${h.estimated_1rm} kg` : '-'}</td>
+                  <td>${(h.total_volume || 0).toLocaleString()} kg</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      if (progressModalContent) progressModalContent.innerHTML = html;
+    } catch (err) {
+      showToast(err.message || 'Failed to load progress', 'error');
+      if (progressModal) progressModal.classList.remove('active');
+    }
+  }
 
   // ============================================================
   // ANALYTICS MODAL
@@ -796,7 +891,15 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
 
           <div style="max-height: 45vh; overflow-y: auto;">
-            <table class="sets-table">
+
+          ${item.progression_target ? "<div style='background:rgba(255,255,255,0.05); padding:0.5rem; margin-top:0.5rem; border-radius:4px; font-size:0.85rem; border-left:3px solid var(--accent-color);'>" +
+             "<strong>Progression Target:</strong> " + item.progression_target.progression.action +
+             (item.progression_target.target.weight_kg ? " | Weight: " + item.progression_target.target.weight_kg + "kg" : "") +
+             (item.progression_target.target.reps_min ? " | Reps: " + item.progression_target.target.reps_min + "-" + item.progression_target.target.reps_max : "") +
+             " <button type='button' class='btn btn-secondary btn-sm apply-progression-btn' data-index='" + exIdx + "' style='float:right; padding:2px 8px; font-size:0.75rem; margin-top:-2px;'>Use Suggestion</button>" +
+          "</div>" : ""}
+          <table class="sets-table">
+
               <thead>
                 <tr>
                   <th>Date</th>
@@ -834,7 +937,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  if (viewAnalyticsBtn) viewAnalyticsBtn.addEventListener('click', openAnalyticsModal);
+  if (viewAnalyticsBtn) viewAnalyticsBtn.addEventListener('click', () => window.location.href = '/fitness-analytics');
   if (closeAnalyticsModalBtn) closeAnalyticsModalBtn.addEventListener('click', () => analyticsModal.classList.remove('active'));
 
   // ============================================================
@@ -868,6 +971,194 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
   });
+
+  // ============================================================
+  // EXERCISE DISCOVERY WIDGET
+  // ============================================================
+
+  window.addExerciseToBuilder = (selectedId) => {
+    if (!selectedId) return;
+    const exercise = state.exercisesCatalog.find(e => String(e.id) === String(selectedId));
+    if (!exercise) return;
+    state.builderExercises.push({
+      exercise_id: exercise.id,
+      name: exercise.name,
+      primary_muscle: exercise.primary_muscle?.name || 'General',
+      equipment_type: exercise.equipment_type,
+      sets: [
+        { set_number: 1, reps: 10, weight_kg: 0, rpe: null }
+      ]
+    });
+    renderBuilder();
+    showToast(`Added ${exercise.name} to workout`);
+  };
+
+  window.loadDraftWorkout = (draft) => {
+    document.getElementById('workoutModalTitle').textContent = 'Log New Workout - ' + draft.title;
+    document.getElementById('workoutId').value = '';
+    document.getElementById('workoutTitle').value = draft.title;
+    document.getElementById('workoutType').value = draft.workout_type;
+
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById('workoutPerformedAt').value = now.toISOString().slice(0, 16);
+    document.getElementById('workoutNotes').value = '';
+
+    state.builderExercises = draft.exercises;
+    renderBuilder();
+
+    if (window.fetchProgressionTargetsForBuilder) {
+      window.fetchProgressionTargetsForBuilder();
+    }
+
+    document.getElementById('workoutModal').classList.add('active');
+  };
+
+
+  const widgetState = {
+    activeMuscleGroup: null,
+    activeSubGroup: null,
+    searchQuery: '',
+    uiGroups: [
+      { id: 'chest', label: 'Chest', keywords: ['chest'] },
+      { id: 'back', label: 'Back', keywords: ['lat', 'trap', 'rhomboid', 'lower back'] },
+      { id: 'shoulders', label: 'Shoulders', keywords: ['delt'] },
+      { id: 'biceps', label: 'Biceps', keywords: ['bicep'] },
+      { id: 'triceps', label: 'Triceps', keywords: ['tricep'] },
+      { id: 'forearms', label: 'Forearms', keywords: ['forearm', 'grip'] },
+      { id: 'quads', label: 'Quads', keywords: ['quad'] },
+      { id: 'hamstrings', label: 'Hamstrings', keywords: ['hamstring'] },
+      { id: 'glutes', label: 'Glutes', keywords: ['glute'] },
+      { id: 'calves', label: 'Calves', keywords: ['calves', 'calf'] },
+      { id: 'abs', label: 'Abs / Core', keywords: ['core', 'abdominis'] },
+      { id: 'obliques', label: 'Obliques', keywords: ['oblique'] },
+      { id: 'fullbody', label: 'Full Body', keywords: ['full body'] }
+    ]
+  };
+
+  function initExerciseDiscoveryWidget() {
+    const searchInput = document.getElementById('exerciseSearchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        widgetState.searchQuery = e.target.value.toLowerCase();
+        renderExerciseResults();
+      });
+    }
+
+    renderPrimaryGroups();
+    renderExerciseResults();
+  }
+
+  function renderPrimaryGroups() {
+    const grid = document.getElementById('primaryMuscleGroupGrid');
+    if (!grid) return;
+    grid.innerHTML = widgetState.uiGroups.map(g =>
+      `<button type="button" class="muscle-chip ${widgetState.activeMuscleGroup === g.id ? 'active' : ''}" data-id="${g.id}">${g.label}</button>`
+    ).join('');
+
+    grid.querySelectorAll('.muscle-chip').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = e.target.dataset.id;
+        if (widgetState.activeMuscleGroup === id) {
+          widgetState.activeMuscleGroup = null;
+          widgetState.activeSubGroup = null;
+        } else {
+          widgetState.activeMuscleGroup = id;
+          widgetState.activeSubGroup = null;
+        }
+        renderPrimaryGroups();
+        renderSubGroups();
+        renderExerciseResults();
+      });
+    });
+  }
+
+  function renderSubGroups() {
+    const grid = document.getElementById('secondaryMuscleGroupGrid');
+    if (!grid) return;
+
+    if (!widgetState.activeMuscleGroup) {
+      grid.style.display = 'none';
+      return;
+    }
+
+    const groupDef = widgetState.uiGroups.find(g => g.id === widgetState.activeMuscleGroup);
+    const subGroups = state.muscleGroups.filter(mg =>
+      groupDef.keywords.some(kw => mg.name.toLowerCase().includes(kw))
+    );
+
+    if (subGroups.length <= 1) {
+      grid.style.display = 'none';
+      return;
+    }
+
+    grid.style.display = 'flex';
+    grid.innerHTML = `<button type="button" class="muscle-chip ${!widgetState.activeSubGroup ? 'active' : ''}" data-id="all">All ${groupDef.label}</button>` +
+      subGroups.map(sg =>
+        `<button type="button" class="muscle-chip ${widgetState.activeSubGroup === sg.id ? 'active' : ''}" data-id="${sg.id}">${sg.name}</button>`
+      ).join('');
+
+    grid.querySelectorAll('.muscle-chip').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = e.target.dataset.id;
+        widgetState.activeSubGroup = id === 'all' ? null : Number(id);
+        renderSubGroups();
+        renderExerciseResults();
+      });
+    });
+  }
+
+  function renderExerciseResults() {
+    const list = document.getElementById('exerciseResultsList');
+    if (!list) return;
+
+    let filtered = state.exercisesCatalog || [];
+
+    if (widgetState.activeMuscleGroup) {
+      const groupDef = widgetState.uiGroups.find(g => g.id === widgetState.activeMuscleGroup);
+      const validMuscleGroupIds = state.muscleGroups
+        .filter(mg => groupDef.keywords.some(kw => mg.name.toLowerCase().includes(kw)))
+        .map(mg => mg.id);
+
+      filtered = filtered.filter(ex =>
+        validMuscleGroupIds.includes(ex.primary_muscle?.id) ||
+        validMuscleGroupIds.includes(ex.secondary_muscle?.id)
+      );
+    }
+
+    if (widgetState.activeSubGroup) {
+      filtered = filtered.filter(ex =>
+        ex.primary_muscle?.id === widgetState.activeSubGroup ||
+        ex.secondary_muscle?.id === widgetState.activeSubGroup
+      );
+    }
+
+    if (widgetState.searchQuery) {
+      const q = widgetState.searchQuery;
+      filtered = filtered.filter(ex =>
+        ex.name.toLowerCase().includes(q) ||
+        (ex.equipment_type && ex.equipment_type.toLowerCase().includes(q)) ||
+        (ex.primary_muscle?.name && ex.primary_muscle.name.toLowerCase().includes(q))
+      );
+    }
+
+    filtered.sort((a, b) => a.name.localeCompare(b.name));
+
+    if (filtered.length === 0) {
+      list.innerHTML = `<div style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.9rem;">No exercises found matching criteria.</div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(ex => `
+      <div class="exercise-result-item">
+        <div class="exercise-result-info">
+          <span class="exercise-result-name">${escapeHtml(ex.name)}</span>
+          <span class="exercise-result-meta">${escapeHtml(ex.primary_muscle?.name || 'General')} &bull; ${escapeHtml(ex.equipment_type || 'other')}</span>
+        </div>
+        <button type="button" class="exercise-add-btn" onclick="window.addExerciseToBuilder(${ex.id})" title="Add to workout">+</button>
+      </div>
+    `).join('');
+  }
 
   // Initial Boot
   loadCatalog();

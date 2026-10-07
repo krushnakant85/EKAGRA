@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../config/database');
 const { HTTP_STATUS } = require('../config/constants');
 const { db, nodeEnv } = require('../config/environment');
+const rateLimiter = require('../middlewares/rateLimiter');
 const authRoutes = require('./auth.routes');
 const dashboardRoutes = require('./dashboard.routes');
 const profileRoutes = require('./profile.routes');
@@ -76,6 +77,22 @@ router.get('/test', (req, res) => {
   return res.status(HTTP_STATUS.OK).json({
     success: true,
     message: 'Student Life OS API is running'
+  });
+});
+
+/**
+ * @route   POST /api/test/reset-rate-limit
+ * @desc    Test-only endpoint to reset in-memory rate limiter cache between automated test suites
+ * @access  Non-production only
+ */
+router.post('/test/reset-rate-limit', (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(HTTP_STATUS.NOT_FOUND).json({ success: false, message: 'Not found' });
+  }
+  rateLimiter.resetRateLimits();
+  return res.status(HTTP_STATUS.OK).json({
+    success: true,
+    message: 'Rate limits reset successfully'
   });
 });
 

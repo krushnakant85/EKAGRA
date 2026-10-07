@@ -115,6 +115,17 @@
       </div>
     </section>
 
+    <!-- Workout Templates Section -->
+    <section class="fitness-templates-section" aria-label="Workout Templates">
+      <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2>My Workout Templates</h2>
+        <button id="createTemplateBtn" class="btn btn-secondary btn-sm">+ Create Template</button>
+      </div>
+      <div class="templates-grid" id="templatesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+        <!-- Dynamically populated -->
+      </div>
+    </section>
+
     <!-- Filter & Search Controls Bar -->
     <section class="fitness-controls-bar">
       <div class="filter-tabs-wrapper">
@@ -201,18 +212,31 @@
             <span class="builder-title">Exercises & Working Sets</span>
           </div>
 
-          <div class="builder-add-row">
-            <select id="builderExerciseSelect" class="form-select" style="flex: 1;">
-              <option value="">Select an Exercise to Add...</option>
-            </select>
-            <button type="button" class="btn btn-secondary" id="addExerciseToBuilderBtn">
-              <span>+ Add Exercise</span>
-            </button>
+          <div class="exercise-discovery-widget">
+            <div class="form-group" style="margin-bottom: 0.75rem;">
+              <input type="text" id="exerciseSearchInput" class="form-input" placeholder="Search exercises, muscles, equipment...">
+            </div>
+
+            <!-- Primary Muscle Group Chips -->
+            <div id="primaryMuscleGroupGrid" class="muscle-group-grid">
+              <!-- Auto-generated buttons: Chest, Back, Quads, etc. -->
+            </div>
+
+            <!-- Secondary Subgroup Chips -->
+            <div id="secondaryMuscleGroupGrid" class="muscle-subgroup-grid" style="display:none; margin-top:0.5rem;">
+              <!-- Auto-generated buttons -->
+            </div>
+
+            <!-- Results List -->
+            <div id="exerciseResultsList" class="exercise-list-results" style="margin-top: 1rem; max-height: 250px; overflow-y: auto;">
+              <!-- Auto-generated exercise rows with Add buttons -->
+            </div>
           </div>
 
-          <div id="builderExercisesList">
-            <!-- Dynamically populated -->
+          <div id="builderExercisesList" style="margin-top: 1.5rem;">
+            <!-- Dynamically populated selected exercises to log sets for -->
           </div>
+
 
           <div class="live-volume-indicator" id="liveVolumeDisplay">
             Total Sets: 0 | Live Training Volume: 0 kg
@@ -268,11 +292,83 @@
     </div>
   </div>
 
+  <!-- ============================================================
+       MODAL: EXERCISE PROGRESS
+       ============================================================ -->
+  <div class="modal-overlay" id="progressModal" role="dialog" aria-modal="true" aria-labelledby="progressModalTitle">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title" id="progressModalTitle">Exercise Progress</h3>
+        <button class="modal-close-btn" id="closeProgressModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="progressModalContent" style="max-height: 70vh; overflow-y: auto;">
+        <!-- Dynamically rendered -->
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- Scripts -->
   <script type="module" src="js/components/navbar.js"></script>
   <script type="module" src="js/views/fitnessView.js"></script>
+
+  <!-- ============================================================
+       MODAL: TEMPLATE
+       ============================================================ -->
+  <div class="modal-overlay" id="templateModal" role="dialog" aria-modal="true" aria-labelledby="templateModalTitle">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title" id="templateModalTitle">Create Workout Template</h3>
+        <button class="modal-close-btn" id="closeTemplateModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="templateForm" class="standard-form">
+          <input type="hidden" id="templateId">
+
+          <div class="form-row">
+            <div class="form-group" style="flex: 2;">
+              <label for="templateTitle">Template Name <span class="required">*</span></label>
+              <input type="text" id="templateTitle" required placeholder="e.g., Push Day" maxlength="100">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="templateType">Workout Type <span class="required">*</span></label>
+              <select id="templateType" required>
+                <option value="strength">Strength Training</option>
+                <option value="cardio">Cardio</option>
+                <option value="calisthenics">Calisthenics</option>
+                <option value="sports">Sports</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="templateDescription">Description</label>
+            <input type="text" id="templateDescription" placeholder="Optional description">
+          </div>
+
+          <div class="form-divider"></div>
+
+          <div class="modal-sub-header">
+            <h4>Exercises</h4>
+            <button type="button" class="btn btn-secondary btn-sm" id="addTemplateExerciseBtn">+ Add Exercise</button>
+          </div>
+
+          <div id="templateExercisesList" class="workout-exercises-list">
+            <!-- Dynamic exercise cards for template -->
+            <div class="empty-state-small" id="templateEmptyExercisesMsg">
+              No exercises added yet. Click "+ Add Exercise" to start building your template.
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelTemplateBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="saveTemplateBtn">Save Template</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

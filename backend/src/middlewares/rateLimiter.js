@@ -14,24 +14,24 @@ const rateLimiter = (windowMs = 15 * 60 * 1000, maxRequests = 100) => {
     // Get IP or fallback
     const key = req.ip || req.connection.remoteAddress || 'unknown';
     const now = Date.now();
-    
+
     if (!rateLimitCache.has(key)) {
       rateLimitCache.set(key, { count: 1, resetTime: now + windowMs });
       return next();
     }
-    
+
     const record = rateLimitCache.get(key);
-    
+
     // If window expired, reset
     if (now > record.resetTime) {
       record.count = 1;
       record.resetTime = now + windowMs;
       return next();
     }
-    
+
     // Increment count
     record.count += 1;
-    
+
     if (record.count > maxRequests) {
       return sendError(
         res,
@@ -39,7 +39,7 @@ const rateLimiter = (windowMs = 15 * 60 * 1000, maxRequests = 100) => {
         HTTP_STATUS.TOO_MANY_REQUESTS || 429
       );
     }
-    
+
     next();
   };
 };
@@ -53,5 +53,10 @@ setInterval(() => {
     }
   }
 }, 60 * 60 * 1000).unref(); // Clean every hour
+
+// Test-only reset hook to reset the in-memory cache between test suites
+rateLimiter.resetRateLimits = () => {
+  rateLimitCache.clear();
+};
 
 module.exports = rateLimiter;

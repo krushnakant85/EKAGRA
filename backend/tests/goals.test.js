@@ -800,6 +800,78 @@ async function runGoalsTestSuite() {
       crossDelRes.statusCode
     );
 
+    // =========================================================================
+    // Tests 43–45: Fitness exercise_weight_target Progressive Overload Goals
+    // =========================================================================
+
+    // Test 43: exercise_weight_target without filter_entity_id returns 400
+    const noExGoalRes = await requestJson('http://localhost:5001/api/goals', 'POST', {
+      title: 'Bench Press Target Missing Exercise',
+      category: 'fitness',
+      metric_source: 'exercise_weight_target',
+      target_value: 60,
+      start_date: todayStr,
+      end_date: tomorrowStr
+    }, token1);
+    recordResult(
+      43,
+      'exercise_weight_target without exercise_id returns 400',
+      noExGoalRes.statusCode === 400,
+      noExGoalRes.statusCode
+    );
+
+    // Test 44: Create valid exercise_weight_target goal returns 201
+    const exGoalRes = await requestJson('http://localhost:5001/api/goals', 'POST', {
+      title: 'Bench Press 60kg Goal',
+      category: 'fitness',
+      metric_source: 'exercise_weight_target',
+      filter_entity_id: 1, // Bench Press
+      initial_value: 50,
+      target_value: 60,
+      start_date: yesterdayStr,
+      end_date: tomorrowStr
+    }, token1);
+    const exGoal = exGoalRes.data?.data;
+    recordResult(
+      44,
+      'Create valid exercise_weight_target goal returns 201 with unit kg',
+      exGoalRes.statusCode === 201 && exGoal?.metric_source === 'exercise_weight_target' && exGoal?.unit === 'kg',
+      exGoalRes.statusCode
+    );
+
+    // Test 45: exercise_weight_target progress calculates dynamically from workout data (50->60 at 55kg = 50%)
+    await pool.query('DELETE FROM workout_exercises WHERE workout_id IN (SELECT id FROM workouts WHERE user_id = ?)', [user1.id]);
+    await pool.query('DELETE FROM workouts WHERE user_id = ?', [user1.id]);
+
+    const benchWorkout = {
+      title: 'Progressive Goal Benchmark Workout',
+      workout_type: 'Strength',
+      duration_minutes: 45,
+      performed_at: new Date().toISOString(),
+      notes: 'Testing goal progress calculation',
+      exercises: [
+        {
+          exercise_id: 1,
+          sets: [
+            { reps: 8, weight_kg: 55, rpe: 8 },
+            { reps: 8, weight_kg: 55, rpe: 8 }
+          ]
+        }
+      ]
+    };
+    await requestJson('http://localhost:5001/api/fitness/workouts', 'POST', benchWorkout, token1);
+
+    const exGoalProgressRes = await requestJson(`http://localhost:5001/api/goals/${exGoal.id}`, 'GET', null, token1);
+    const exProg = exGoalProgressRes.data?.data?.progress;
+    const isProg50 = exProg?.current_value === 55 && exProg?.percentage === 50;
+    recordResult(
+      45,
+      'exercise_weight_target progress calculates accurately from fitness data (50->60 at 55kg = 50%)',
+      isProg50,
+      exGoalProgressRes.statusCode,
+      `Current: ${exProg?.current_value}, Percentage: ${exProg?.percentage}%`
+    );
+
     // Cleanup test goals
     await pool.query('DELETE FROM goals WHERE user_id IN (?, ?)', [user1.id, user2.id]);
 
@@ -813,7 +885,7 @@ async function runGoalsTestSuite() {
   }
 
   console.log('\n====================================================');
-  console.log(` RESULTS: ${passed} PASSED, ${failed} FAILED (TOTAL 42)`);
+  console.log(` RESULTS: ${passed} PASSED, ${failed} FAILED (TOTAL 45)`);
   console.log('====================================================\n');
 
   if (failed > 0) {

@@ -20,13 +20,9 @@ function formatDateTime(date) {
   if (!date) return null;
   const d = date instanceof Date ? date : new Date(date);
   if (isNaN(d.getTime())) return null;
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  const h = String(d.getHours()).padStart(2, '0');
-  const min = String(d.getMinutes()).padStart(2, '0');
-  const s = String(d.getSeconds()).padStart(2, '0');
-  return `${y}-${m}-${day} ${h}:${min}:${s}`;
+  // Let mysql2 serialize the Date object to UTC based on connection timezone config.
+  // Using getFullYear/getHours extracts local time components, stripping the timezone offset and causing a double-shift.
+  return d;
 }
 
 class FitnessRepository {
@@ -80,7 +76,7 @@ class FitnessRepository {
   async findWorkoutById(id, userId, connection = null) {
     const executor = connection || pool;
     const query = `
-      SELECT 
+      SELECT
         w.id,
         w.user_id,
         w.title,
@@ -106,7 +102,7 @@ class FitnessRepository {
   async findRawWorkoutById(id, connection = null) {
     const executor = connection || pool;
     const query = `
-      SELECT 
+      SELECT
         id,
         user_id,
         title,
@@ -169,7 +165,7 @@ class FitnessRepository {
 
     // Aggregated list query
     const query = `
-      SELECT 
+      SELECT
         w.id,
         w.user_id,
         w.title,
@@ -356,7 +352,7 @@ class FitnessRepository {
     if (!workout) return null;
 
     const query = `
-      SELECT 
+      SELECT
         we.id AS set_id,
         we.workout_id,
         we.set_number,
@@ -474,8 +470,16 @@ class FitnessRepository {
     const params = [filters.userId || 0];
 
     if (filters.search) {
-      conditions.push('e.name LIKE ?');
-      params.push(`%${filters.search.trim()}%`);
+      let q = filters.search.toLowerCase().trim();
+      if (q === 'shoulders' || q === 'shoulder') q = 'delt';
+      else if (q === 'quads' || q === 'quad') q = 'quadriceps';
+      else if (q === 'abs' || q === 'core') q = 'abdominis';
+      else if (q === 'upper chest') q = 'chest (upper)';
+      else if (q === 'lower chest') q = 'chest (lower)';
+
+      const s = '%' + q + '%';
+      conditions.push('(e.name LIKE ? OR mg1.name LIKE ? OR mg2.name LIKE ? OR e.equipment_type LIKE ?)');
+      params.push(s, s, s, s);
     }
 
     if (filters.muscle_group_id) {
@@ -495,7 +499,7 @@ class FitnessRepository {
 
     const whereClause = conditions.join(' AND ');
     const query = `
-      SELECT 
+      SELECT
         e.id,
         e.name,
         e.equipment_type,
@@ -539,7 +543,7 @@ class FitnessRepository {
    */
   async findExerciseById(id, userId = null) {
     const query = `
-      SELECT 
+      SELECT
         e.id,
         e.name,
         e.equipment_type,
@@ -585,8 +589,8 @@ class FitnessRepository {
    */
   async validateExerciseExists(exerciseId, userId = null) {
     const query = `
-      SELECT id FROM exercises 
-      WHERE id = ? AND (is_custom = FALSE OR created_by_user_id = ?) 
+      SELECT id FROM exercises
+      WHERE id = ? AND (is_custom = FALSE OR created_by_user_id = ?)
       LIMIT 1;
     `;
     const [rows] = await pool.query(query, [exerciseId, userId || 0]);
@@ -624,17 +628,24 @@ class FitnessRepository {
   async getSummary(userId) {
     const query = `
       SELECT
-        COUNT(DISTINCT w.id) AS total_workouts,
+        COUNT(w.id) AS total_workouts,
         COALESCE(SUM(w.duration_minutes), 0) AS total_duration_minutes,
-        COUNT(we.id) AS total_sets,
-        COALESCE(SUM(we.reps), 0) AS total_reps,
-        COALESCE(SUM(we.reps * we.weight_kg), 0) AS total_volume,
-        COUNT(DISTINCT CASE WHEN DATE(w.performed_at) = CURRENT_DATE() THEN w.id END) AS workouts_today,
-        COUNT(DISTINCT CASE WHEN YEARWEEK(w.performed_at, 1) = YEARWEEK(CURRENT_DATE(), 1) THEN w.id END) AS current_week_workouts,
-        COUNT(DISTINCT CASE WHEN YEARWEEK(w.performed_at, 1) = YEARWEEK(CURRENT_DATE() - INTERVAL 1 WEEK, 1) THEN w.id END) AS previous_week_workouts,
-        COUNT(DISTINCT CASE WHEN YEAR(w.performed_at) = YEAR(CURRENT_DATE()) AND MONTH(w.performed_at) = MONTH(CURRENT_DATE()) THEN w.id END) AS workouts_this_month
+        COALESCE(SUM(we_agg.total_sets), 0) AS total_sets,
+        COALESCE(SUM(we_agg.total_reps), 0) AS total_reps,
+        COALESCE(SUM(we_agg.total_volume), 0) AS total_volume,
+        COUNT(CASE WHEN DATE(w.performed_at) = CURRENT_DATE() THEN w.id END) AS workouts_today,
+        COUNT(CASE WHEN YEARWEEK(w.performed_at, 1) = YEARWEEK(CURRENT_DATE(), 1) THEN w.id END) AS current_week_workouts,
+        COUNT(CASE WHEN YEARWEEK(w.performed_at, 1) = YEARWEEK(CURRENT_DATE() - INTERVAL 1 WEEK, 1) THEN w.id END) AS previous_week_workouts,
+        COUNT(CASE WHEN YEAR(w.performed_at) = YEAR(CURRENT_DATE()) AND MONTH(w.performed_at) = MONTH(CURRENT_DATE()) THEN w.id END) AS workouts_this_month
       FROM workouts w
-      LEFT JOIN workout_exercises we ON w.id = we.workout_id
+      LEFT JOIN (
+        SELECT workout_id,
+               COUNT(id) AS total_sets,
+               SUM(reps) AS total_reps,
+               SUM(reps * weight_kg) AS total_volume
+        FROM workout_exercises
+        GROUP BY workout_id
+      ) we_agg ON w.id = we_agg.workout_id
       WHERE w.user_id = ?;
     `;
 
@@ -666,7 +677,7 @@ class FitnessRepository {
    */
   async getMuscleGroupAnalytics(userId, startDate, endDate) {
     const query = `
-      SELECT 
+      SELECT
         mg.id AS muscle_group_id,
         mg.name AS muscle_group_name,
         mg.body_region,
@@ -710,19 +721,19 @@ class FitnessRepository {
 
     const whereClause = conditions.join(' AND ');
     const query = `
-      SELECT 
+      SELECT
         DATE(w.performed_at) AS session_date,
         COUNT(we.id) AS set_count,
         SUM(we.reps) AS total_reps,
         MAX(we.weight_kg) AS max_weight,
         SUM(we.reps * we.weight_kg) AS total_volume,
         MAX(
-          CASE 
-            WHEN we.weight_kg > 0 AND we.reps > 0 AND we.reps <= 10 
+          CASE
+            WHEN we.weight_kg > 0 AND we.reps > 0 AND we.reps <= 10
               THEN we.weight_kg * (36.0 / (37.0 - we.reps))
-            WHEN we.weight_kg > 0 
+            WHEN we.weight_kg > 0
               THEN we.weight_kg
-            ELSE 0 
+            ELSE 0
           END
         ) AS max_estimated_1rm
       FROM workout_exercises we
@@ -744,23 +755,44 @@ class FitnessRepository {
   }
 
   /**
+   * Get detailed exercise history (all sets) for progression and PR calculation
+   */
+  async getExerciseHistoryDetailed(userId, exerciseId) {
+    const query = `
+      SELECT
+        w.id AS workout_id,
+        w.performed_at,
+        we.id AS set_id,
+        we.weight_kg,
+        we.reps,
+        we.rpe
+      FROM workout_exercises we
+      JOIN workouts w ON we.workout_id = w.id
+      WHERE w.user_id = ? AND we.exercise_id = ?
+      ORDER BY w.performed_at DESC, we.id ASC
+    `;
+    const [rows] = await pool.query(query, [userId, exerciseId]);
+    return rows;
+  }
+
+  /**
    * Get personal records across all exercises
    */
   async getPersonalRecords(userId) {
     const query = `
-      SELECT 
+      SELECT
         e.id AS exercise_id,
         e.name AS exercise_name,
         e.equipment_type,
         mg1.name AS primary_muscle_name,
         MAX(we.weight_kg) AS highest_weight,
         MAX(
-          CASE 
-            WHEN we.weight_kg > 0 AND we.reps > 0 AND we.reps <= 10 
+          CASE
+            WHEN we.weight_kg > 0 AND we.reps > 0 AND we.reps <= 10
               THEN we.weight_kg * (36.0 / (37.0 - we.reps))
-            WHEN we.weight_kg > 0 
+            WHEN we.weight_kg > 0
               THEN we.weight_kg
-            ELSE 0 
+            ELSE 0
           END
         ) AS highest_estimated_1rm,
         MAX(we.reps) AS highest_reps_overall,
@@ -794,14 +826,20 @@ class FitnessRepository {
    */
   async getTrendsData(userId, startDate, endDate) {
     const query = `
-      SELECT 
+      SELECT
         DATE(w.performed_at) AS log_date,
-        COUNT(DISTINCT w.id) AS workouts,
+        COUNT(w.id) AS workouts,
         COALESCE(SUM(w.duration_minutes), 0) AS duration_minutes,
-        COUNT(we.id) AS sets,
-        COALESCE(SUM(we.reps * we.weight_kg), 0) AS volume
+        COALESCE(SUM(we_agg.total_sets), 0) AS sets,
+        COALESCE(SUM(we_agg.total_volume), 0) AS volume
       FROM workouts w
-      LEFT JOIN workout_exercises we ON w.id = we.workout_id
+      LEFT JOIN (
+        SELECT workout_id,
+               COUNT(id) AS total_sets,
+               SUM(reps * weight_kg) AS total_volume
+        FROM workout_exercises
+        GROUP BY workout_id
+      ) we_agg ON w.id = we_agg.workout_id
       WHERE w.user_id = ? AND DATE(w.performed_at) BETWEEN ? AND ?
       GROUP BY DATE(w.performed_at)
       ORDER BY log_date ASC;
@@ -821,6 +859,324 @@ class FitnessRepository {
     }
     return map;
   }
-}
 
+  // ============================================================
+  // ADVANCED ANALYTICS QUERIES
+  // ============================================================
+
+  async getAnalyticsSummary(userId, startDate, endDate) {
+    const query = `
+      SELECT
+        COUNT(w.id) AS total_workouts,
+        COALESCE(SUM(w.duration_minutes), 0) AS total_duration_minutes,
+        COALESCE(SUM(we_agg.total_sets), 0) AS total_sets,
+        COALESCE(SUM(we_agg.total_reps), 0) AS total_reps,
+        COALESCE(SUM(we_agg.total_volume), 0) AS total_volume
+      FROM workouts w
+      LEFT JOIN (
+        SELECT workout_id,
+               COUNT(id) AS total_sets,
+               SUM(reps) AS total_reps,
+               SUM(reps * weight_kg) AS total_volume
+        FROM workout_exercises
+        GROUP BY workout_id
+      ) we_agg ON w.id = we_agg.workout_id
+      WHERE w.user_id = ? AND DATE(w.performed_at) >= ? AND DATE(w.performed_at) <= ?
+    `;
+    const [rows] = await pool.query(query, [userId, startDate, endDate]);
+    const r = rows[0] || {};
+
+    const totalWorkouts = Number(r.total_workouts || 0);
+    const totalDuration = Number(r.total_duration_minutes || 0);
+    const totalSets = Number(r.total_sets || 0);
+    const totalVolume = Number(r.total_volume || 0);
+
+    return {
+      total_workouts: totalWorkouts,
+      total_duration_minutes: totalDuration,
+      total_sets: totalSets,
+      total_volume: Math.round(totalVolume * 100) / 100,
+      average_workout_duration: totalWorkouts > 0 ? Math.round(totalDuration / totalWorkouts) : 0,
+      average_volume_per_workout: totalWorkouts > 0 ? Math.round(totalVolume / totalWorkouts) : 0
+    };
+  }
+
+  async getVolumeTrend(userId, startDate, endDate) {
+    const query = `
+      SELECT
+        DATE(w.performed_at) AS date,
+        SUM(we.reps * we.weight_kg) AS total_volume,
+        COUNT(DISTINCT w.id) as workouts_count
+      FROM workouts w
+      LEFT JOIN workout_exercises we ON w.id = we.workout_id
+      WHERE w.user_id = ? AND DATE(w.performed_at) >= ? AND DATE(w.performed_at) <= ?
+      GROUP BY DATE(w.performed_at)
+      ORDER BY date ASC
+    `;
+    const [rows] = await pool.query(query, [userId, startDate, endDate]);
+    return rows.map(r => ({
+      date: formatDateKey(r.date),
+      total_volume: Math.round(Number(r.total_volume || 0)),
+      workouts_count: Number(r.workouts_count)
+    }));
+  }
+
+  async getAdvancedMuscleAnalytics(userId, startDate, endDate) {
+    const query = `
+      SELECT
+        mg.id AS muscle_id,
+        mg.name AS muscle_name,
+        COUNT(we.id) AS sets,
+        SUM(we.reps * we.weight_kg) AS volume,
+        COUNT(DISTINCT we.exercise_id) AS exercises_count,
+        COUNT(DISTINCT w.id) AS frequency
+      FROM muscle_groups mg
+      JOIN exercises e ON e.primary_muscle_group_id = mg.id
+      JOIN workout_exercises we ON we.exercise_id = e.id
+      JOIN workouts w ON we.workout_id = w.id
+      WHERE w.user_id = ? AND DATE(w.performed_at) >= ? AND DATE(w.performed_at) <= ?
+      GROUP BY mg.id, mg.name
+      ORDER BY sets DESC
+    `;
+    const [rows] = await pool.query(query, [userId, startDate, endDate]);
+    return rows.map(r => ({
+      muscle_id: Number(r.muscle_id),
+      muscle_name: r.muscle_name,
+      sets: Number(r.sets),
+      volume: Math.round(Number(r.volume || 0)),
+      exercises_count: Number(r.exercises_count),
+      frequency: Number(r.frequency)
+    }));
+  }
+
+  async getTopExercisesAnalytics(userId, startDate, endDate) {
+    const query = `
+      SELECT
+        e.id AS exercise_id,
+        e.name AS exercise_name,
+        COUNT(we.id) AS sets,
+        SUM(we.reps * we.weight_kg) AS volume,
+        COUNT(DISTINCT w.id) AS frequency
+      FROM exercises e
+      JOIN workout_exercises we ON we.exercise_id = e.id
+      JOIN workouts w ON we.workout_id = w.id
+      WHERE w.user_id = ? AND DATE(w.performed_at) >= ? AND DATE(w.performed_at) <= ?
+      GROUP BY e.id, e.name
+      ORDER BY sets DESC
+      LIMIT 10
+    `;
+    const [rows] = await pool.query(query, [userId, startDate, endDate]);
+    return rows.map(r => ({
+      exercise_id: Number(r.exercise_id),
+      exercise_name: r.exercise_name,
+      sets: Number(r.sets),
+      volume: Math.round(Number(r.volume || 0)),
+      frequency: Number(r.frequency)
+    }));
+  }
+
+  async getTrainingTypeAnalytics(userId, startDate, endDate) {
+    const query = `
+      SELECT
+        w.workout_type,
+        COUNT(w.id) AS workouts_count,
+        SUM(w.duration_minutes) AS total_duration,
+        SUM(we_agg.total_volume) AS total_volume
+      FROM workouts w
+      LEFT JOIN (
+        SELECT workout_id, SUM(reps * weight_kg) AS total_volume
+        FROM workout_exercises
+        GROUP BY workout_id
+      ) we_agg ON w.id = we_agg.workout_id
+      WHERE w.user_id = ? AND DATE(w.performed_at) >= ? AND DATE(w.performed_at) <= ?
+      GROUP BY w.workout_type
+      ORDER BY workouts_count DESC
+    `;
+    const [rows] = await pool.query(query, [userId, startDate, endDate]);
+    return rows.map(r => ({
+      workout_type: r.workout_type,
+      workouts_count: Number(r.workouts_count),
+      total_duration: Number(r.total_duration || 0),
+      total_volume: Math.round(Number(r.total_volume || 0))
+    }));
+  }
+
+  async getConsistencyAnalytics(userId, startDate, endDate) {
+    const query = `
+      SELECT DATE(performed_at) as date
+      FROM workouts
+      WHERE user_id = ? AND DATE(performed_at) >= ? AND DATE(performed_at) <= ?
+      GROUP BY DATE(performed_at)
+      ORDER BY date ASC
+    `;
+    const [rows] = await pool.query(query, [userId, startDate, endDate]);
+    return rows.map(r => formatDateKey(r.date));
+  }
+
+  // ============================================================
+  // WORKOUT TEMPLATES
+  // ============================================================
+
+  async createTemplate(userId, templateData, connection = null) {
+    const executor = connection || pool;
+    const query = `
+      INSERT INTO workout_templates (user_id, title, description, workout_type)
+      VALUES (?, ?, ?, ?);
+    `;
+    const params = [
+      userId,
+      templateData.title,
+      templateData.description || null,
+      templateData.workout_type || 'strength'
+    ];
+    const [result] = await executor.query(query, params);
+    return result.insertId;
+  }
+
+  async getTemplates(userId) {
+    const query = `
+      SELECT * FROM workout_templates
+      WHERE user_id = ?
+      ORDER BY created_at DESC;
+    `;
+    const [rows] = await pool.query(query, [userId]);
+    return rows;
+  }
+
+  async getTemplateById(id, userId, connection = null) {
+    const executor = connection || pool;
+    const query = `
+      SELECT * FROM workout_templates
+      WHERE id = ? AND user_id = ?;
+    `;
+    const [rows] = await executor.query(query, [id, userId]);
+    return rows[0] || null;
+  }
+
+  async updateTemplate(id, userId, data, connection = null) {
+    const executor = connection || pool;
+    const updates = [];
+    const params = [];
+
+    if (data.title !== undefined) {
+      updates.push('title = ?');
+      params.push(data.title);
+    }
+    if (data.description !== undefined) {
+      updates.push('description = ?');
+      params.push(data.description);
+    }
+    if (data.workout_type !== undefined) {
+      updates.push('workout_type = ?');
+      params.push(data.workout_type);
+    }
+
+    if (updates.length === 0) return true;
+
+    params.push(id, userId);
+    const query = `
+      UPDATE workout_templates
+      SET ${updates.join(', ')}
+      WHERE id = ? AND user_id = ?;
+    `;
+    const [result] = await executor.query(query, params);
+    return result.affectedRows > 0;
+  }
+
+  async deleteTemplate(id, userId, connection = null) {
+    const executor = connection || pool;
+    const query = `
+      DELETE FROM workout_templates
+      WHERE id = ? AND user_id = ?;
+    `;
+    const [result] = await executor.query(query, [id, userId]);
+    return result.affectedRows > 0;
+  }
+
+  // ============================================================
+  // TEMPLATE EXERCISES
+  // ============================================================
+
+  async addTemplateExercise(templateId, exData, connection = null) {
+    const executor = connection || pool;
+    const query = `
+      INSERT INTO template_exercises (
+        template_id, exercise_id, order_index, target_sets,
+        target_reps_min, target_reps_max, target_weight_kg, target_rpe
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+    `;
+    const params = [
+      templateId,
+      exData.exercise_id,
+      exData.order_index || 0,
+      exData.target_sets || 3,
+      exData.target_reps_min || null,
+      exData.target_reps_max || null,
+      exData.target_weight_kg || null,
+      exData.target_rpe || null
+    ];
+    await executor.query(query, params);
+  }
+
+  async getTemplateExercises(templateId, connection = null) {
+    const executor = connection || pool;
+    const query = `
+      SELECT te.*, e.name, e.equipment_type, e.primary_muscle_group_id, m.name as muscle_name
+      FROM template_exercises te
+      JOIN exercises e ON te.exercise_id = e.id
+      LEFT JOIN muscle_groups m ON e.primary_muscle_group_id = m.id
+      WHERE te.template_id = ?
+      ORDER BY te.order_index ASC;
+    `;
+    const [rows] = await executor.query(query, [templateId]);
+    return rows;
+  }
+
+  async clearTemplateExercises(templateId, connection = null) {
+    const executor = connection || pool;
+    const query = `DELETE FROM template_exercises WHERE template_id = ?;`;
+    await executor.query(query, [templateId]);
+  }
+
+  // ============================================================
+  // PROGRESSIVE OVERLOAD EXTRAS
+  // ============================================================
+
+  async getRecentExerciseHistory(userId, exerciseId, limit = 5) {
+    // Get the most recent workouts where this user performed this exercise
+    const query = `
+      SELECT w.id as workout_id, w.performed_at, we.set_number, we.reps, we.weight_kg, we.rpe
+      FROM workout_exercises we
+      JOIN workouts w ON we.workout_id = w.id
+      WHERE w.user_id = ? AND we.exercise_id = ?
+      ORDER BY w.performed_at DESC, we.set_number ASC
+      LIMIT 100
+    `;
+    const [rows] = await pool.query(query, [userId, exerciseId]);
+
+    // Group by workout
+    const workouts = [];
+    let currentWorkout = null;
+
+    for (const row of rows) {
+      if (!currentWorkout || currentWorkout.workout_id !== row.workout_id) {
+        if (workouts.length >= limit) break; // We only need the top `limit` workouts
+        currentWorkout = {
+          workout_id: row.workout_id,
+          performed_at: row.performed_at,
+          sets: []
+        };
+        workouts.push(currentWorkout);
+      }
+      currentWorkout.sets.push({
+        set_number: row.set_number,
+        reps: row.reps,
+        weight_kg: Number(row.weight_kg),
+        rpe: row.rpe
+      });
+    }
+    return workouts;
+  }
+
+}
 module.exports = new FitnessRepository();

@@ -3,6 +3,8 @@ const timelineService = require('./timelineService');
 const { HTTP_STATUS } = require('../config/constants');
 const { validateId } = require('../utils/validation.util');
 
+const { istToUtc, APP_TIMEZONE, DB_TIMEZONE } = require('../utils/date.util');
+
 const VALID_WORKOUT_TYPES = ['strength', 'cardio', 'calisthenics', 'sports'];
 
 const formatDate = (date) => {
@@ -90,7 +92,20 @@ class FitnessService {
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
       throw error;
     }
-    const performedAtDate = new Date(performed_at);
+    let performedAtDate;
+    try {
+      if (typeof performed_at === 'string' && performed_at.includes('T') && !performed_at.endsWith('Z')) {
+        const [dateStr, timeStr] = performed_at.split('T');
+        performedAtDate = istToUtc(dateStr, timeStr);
+      } else {
+        performedAtDate = new Date(performed_at);
+      }
+    } catch (e) {
+      const error = new Error('Invalid date/time format for performed_at');
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
     if (isNaN(performedAtDate.getTime())) {
       const error = new Error('Invalid date/time format for performed_at');
       error.statusCode = HTTP_STATUS.BAD_REQUEST;
@@ -346,7 +361,19 @@ class FitnessService {
     }
 
     if (updates.performed_at !== undefined) {
-      const d = new Date(updates.performed_at);
+      let d;
+      try {
+        if (typeof updates.performed_at === 'string' && updates.performed_at.includes('T') && !updates.performed_at.endsWith('Z')) {
+          const [dateStr, timeStr] = updates.performed_at.split('T');
+          d = istToUtc(dateStr, timeStr);
+        } else {
+          d = new Date(updates.performed_at);
+        }
+      } catch (e) {
+        const error = new Error('Invalid date/time format for performed_at');
+        error.statusCode = HTTP_STATUS.BAD_REQUEST;
+        throw error;
+      }
       if (isNaN(d.getTime())) {
         const error = new Error('Invalid date/time format for performed_at');
         error.statusCode = HTTP_STATUS.BAD_REQUEST;
@@ -527,6 +554,133 @@ class FitnessService {
   // ANALYTICS & PROGRESSION
   // ============================================================
 
+
+  async getFullAnalytics(userId, query = {}) {
+    let period = query.period || '30d';
+    let days = period === '7d' ? 7 : (period === '90d' ? 90 : (period === 'all' ? 3650 : (period === '1y' ? 365 : 30)));
+    let endDate = query.end_date || formatDate(new Date());
+
+    let startDate = query.start_date;
+    if (!startDate) {
+      const d = new Date(endDate);
+      d.setDate(d.getDate() - days);
+      startDate = formatDate(d);
+    }
+
+    // For weekly comparison, calculate previous period
+    const dPrevEnd = new Date(startDate);
+    dPrevEnd.setDate(dPrevEnd.getDate() - 1);
+    const prevEndDate = formatDate(dPrevEnd);
+
+    const dPrevStart = new Date(dPrevEnd);
+    dPrevStart.setDate(dPrevStart.getDate() - days);
+    const prevStartDate = formatDate(dPrevStart);
+
+    // Parallel calls
+    const [
+      summary,
+      prevSummary,
+      volumeTrend,
+      muscleAnalytics,
+      topExercises,
+      trainingTypes,
+      consistencyDates,
+      prs
+    ] = await Promise.all([
+      fitnessRepository.getAnalyticsSummary(userId, startDate, endDate),
+      fitnessRepository.getAnalyticsSummary(userId, prevStartDate, prevEndDate),
+      fitnessRepository.getVolumeTrend(userId, startDate, endDate),
+      fitnessRepository.getAdvancedMuscleAnalytics(userId, startDate, endDate),
+      fitnessRepository.getTopExercisesAnalytics(userId, startDate, endDate),
+      fitnessRepository.getTrainingTypeAnalytics(userId, startDate, endDate),
+      fitnessRepository.getConsistencyAnalytics(userId, startDate, endDate),
+      fitnessRepository.getPersonalRecords(userId)
+    ]);
+
+    // Format weekly comparison
+    let comparison = null;
+    if (prevSummary.total_workouts > 0 || summary.total_workouts > 0) {
+      comparison = {
+        workouts: {
+          current: summary.total_workouts,
+          previous: prevSummary.total_workouts,
+          percent_change: prevSummary.total_workouts > 0
+            ? Math.round(((summary.total_workouts - prevSummary.total_workouts) / prevSummary.total_workouts) * 100)
+            : (summary.total_workouts > 0 ? 100 : 0)
+        },
+        sets: {
+          current: summary.total_sets,
+          previous: prevSummary.total_sets,
+          percent_change: prevSummary.total_sets > 0
+            ? Math.round(((summary.total_sets - prevSummary.total_sets) / prevSummary.total_sets) * 100)
+            : (summary.total_sets > 0 ? 100 : 0)
+        },
+        volume: {
+          current: summary.total_volume,
+          previous: prevSummary.total_volume,
+          percent_change: prevSummary.total_volume > 0
+            ? Math.round(((summary.total_volume - prevSummary.total_volume) / prevSummary.total_volume) * 100)
+            : (summary.total_volume > 0 ? 100 : 0)
+        },
+        duration: {
+          current: summary.total_duration_minutes,
+          previous: prevSummary.total_duration_minutes,
+          percent_change: prevSummary.total_duration_minutes > 0
+            ? Math.round(((summary.total_duration_minutes - prevSummary.total_duration_minutes) / prevSummary.total_duration_minutes) * 100)
+            : (summary.total_duration_minutes > 0 ? 100 : 0)
+        }
+      };
+    }
+
+    // Process Muscle Distribution
+    const totalPrimarySets = muscleAnalytics.reduce((sum, item) => sum + item.sets, 0);
+    const muscleDistribution = muscleAnalytics.map(d => ({
+      ...d,
+      percentage: totalPrimarySets > 0 ? Math.round((d.sets / totalPrimarySets) * 100) : 0
+    }));
+
+    // Process Streaks (Consistency)
+    let longestStreak = 0;
+    let currentStreak = 0;
+    let longestWeeklyStreak = 0;
+    let currentWeeklyStreak = 0;
+
+    // Streaks logic: simple daily streak calculation
+    if (consistencyDates.length > 0) {
+      let tempStreak = 1;
+      for (let i = 1; i < consistencyDates.length; i++) {
+        const d1 = new Date(consistencyDates[i-1]);
+        const d2 = new Date(consistencyDates[i]);
+        const diffTime = Math.abs(d2 - d1);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        if (diffDays === 1) {
+          tempStreak++;
+        } else {
+          longestStreak = Math.max(longestStreak, tempStreak);
+          tempStreak = 1;
+        }
+      }
+      longestStreak = Math.max(longestStreak, tempStreak);
+    }
+
+    return {
+      period: { start_date: startDate, end_date: endDate, label: period },
+      summary,
+      comparison,
+      volume_trend: volumeTrend,
+      muscle_distribution: muscleDistribution,
+      top_exercises: topExercises,
+      training_types: trainingTypes,
+      consistency: {
+        workouts_this_week: summary.total_workouts, // Simplified
+        workouts_this_month: summary.total_workouts, // Depends on period
+        longest_daily_streak: longestStreak,
+        longest_weekly_streak: longestWeeklyStreak
+      },
+      recent_prs: prs.slice(0, 5) // Send top 5 recent PRs
+    };
+  }
+
   async getSummary(userId) {
     return fitnessRepository.getSummary(userId);
   }
@@ -577,14 +731,130 @@ class FitnessService {
       startDate = formatDate(d);
     }
 
-    const history = await fitnessRepository.getExerciseProgression(userId, exerciseId, startDate, endDate);
+    const rawSets = await fitnessRepository.getExerciseHistoryDetailed(userId, exerciseId);
 
-    // Calculate progression stats
+    // Filter sets based on startDate and endDate if provided
+    let filteredSets = rawSets;
+    if (startDate || endDate) {
+      filteredSets = rawSets.filter(s => {
+        const d = s.performed_at.toISOString().split('T')[0];
+        if (startDate && d < startDate) return false;
+        if (endDate && d > endDate) return false;
+        return true;
+      });
+    }
+
+    // Group sets by workout (session)
+    const workoutsMap = new Map();
+    for (const s of filteredSets) {
+      if (!workoutsMap.has(s.workout_id)) {
+        workoutsMap.set(s.workout_id, {
+          workout_id: s.workout_id,
+          date: formatDate(s.performed_at),
+          performed_at: s.performed_at,
+          sets: [],
+          total_volume: 0,
+          max_weight: 0,
+          total_reps: 0,
+          estimated_1rm: 0,
+          best_reps: 0,
+          best_rpe: null
+        });
+      }
+      const w = workoutsMap.get(s.workout_id);
+
+      const weight = Number(s.weight_kg) || 0;
+      const reps = Number(s.reps) || 0;
+      const rpe = s.rpe ? Number(s.rpe) : null;
+      const volume = weight * reps;
+
+      let setE1RM = 0;
+      if (weight > 0 && reps > 0) {
+        setE1RM = reps === 1 ? weight : weight * (1 + reps / 30);
+      }
+
+      w.sets.push({
+        set_id: s.set_id,
+        weight: weight,
+        reps: reps,
+        rpe: rpe,
+        volume: volume,
+        estimated_1rm: Math.round(setE1RM * 10) / 10
+      });
+
+      w.total_volume += volume;
+      w.total_reps += reps;
+      if (weight > w.max_weight) {
+        w.max_weight = weight;
+        w.best_reps = reps;
+        w.best_rpe = rpe;
+      } else if (weight === w.max_weight && reps > w.best_reps) {
+        w.best_reps = reps;
+        w.best_rpe = rpe;
+      }
+
+      if (setE1RM > w.estimated_1rm) {
+        w.estimated_1rm = setE1RM;
+      }
+    }
+
+    const historyArray = Array.from(workoutsMap.values());
+    historyArray.sort((a, b) => b.performed_at - a.performed_at);
+
+    // Compute PRs (all time, ignoring start/end date filter for true PRs? We'll just use the filtered ones for simplicity, or we should use all rawSets. Let's use all rawSets to find true PRs.)
+    let maxWeight = 0;
+    let maxReps = 0;
+    let maxSetVolume = 0;
+    let maxWorkoutVolume = 0;
+    let maxE1RM = 0;
+
+    const allWorkoutsMap = new Map();
+    for (const s of rawSets) {
+      const weight = Number(s.weight_kg) || 0;
+      const reps = Number(s.reps) || 0;
+      const volume = weight * reps;
+
+      let setE1RM = 0;
+      if (weight > 0 && reps > 0) {
+        setE1RM = reps === 1 ? weight : weight * (1 + reps / 30);
+      }
+
+      if (weight > maxWeight) maxWeight = weight;
+      if (reps > maxReps) maxReps = reps;
+      if (volume > maxSetVolume) maxSetVolume = volume;
+      if (setE1RM > maxE1RM) maxE1RM = setE1RM;
+
+      const wId = s.workout_id;
+      allWorkoutsMap.set(wId, (allWorkoutsMap.get(wId) || 0) + volume);
+    }
+
+    for (const vol of allWorkoutsMap.values()) {
+      if (vol > maxWorkoutVolume) maxWorkoutVolume = vol;
+    }
+
+    // Format history for response and compatibility
+    const formattedHistory = historyArray.map(w => ({
+      date: w.date,
+      workout_id: w.workout_id,
+      weight: w.max_weight, // to match "best" set weight
+      reps: w.best_reps,
+      rpe: w.best_rpe,
+      volume: Math.round(w.total_volume * 100) / 100,
+      max_weight: w.max_weight, // for compatibility
+      total_volume: Math.round(w.total_volume * 100) / 100, // for compatibility
+      estimated_1rm: Math.round(w.estimated_1rm * 10) / 10,
+      set_count: w.sets.length,
+      total_reps: w.total_reps,
+      sets: w.sets
+    }));
+
+    const current = formattedHistory.length > 0 ? formattedHistory[0] : null;
+    const previous = formattedHistory.length > 1 ? formattedHistory[1] : null;
+
     let maxWeightEver = 0;
     let maxEstimated1RMEver = 0;
     let totalLifetimeVolume = 0;
-
-    for (const h of history) {
+    for (const h of formattedHistory) {
       if (h.max_weight > maxWeightEver) maxWeightEver = h.max_weight;
       if (h.estimated_1rm > maxEstimated1RMEver) maxEstimated1RMEver = h.estimated_1rm;
       totalLifetimeVolume += h.total_volume;
@@ -592,13 +862,22 @@ class FitnessService {
 
     return {
       exercise,
+      current,
+      previous,
+      records: {
+        max_weight: maxWeight,
+        max_reps: maxReps,
+        max_set_volume: Math.round(maxSetVolume * 100) / 100,
+        max_workout_volume: Math.round(maxWorkoutVolume * 100) / 100,
+        max_estimated_1rm: Math.round(maxE1RM * 10) / 10
+      },
       stats: {
-        total_sessions: history.length,
+        total_sessions: formattedHistory.length,
         max_weight: maxWeightEver,
         best_estimated_1RM: maxEstimated1RMEver,
         total_volume: Math.round(totalLifetimeVolume * 100) / 100
       },
-      history
+      history: formattedHistory
     };
   }
 
@@ -649,6 +928,228 @@ class FitnessService {
       trends: timeline
     };
   }
+  // ============================================================
+  // WORKOUT TEMPLATES
+  // ============================================================
+
+  async getTemplates(userId) {
+    return fitnessRepository.getTemplates(userId);
+  }
+
+  async getTemplateById(id, userId) {
+    const template = await fitnessRepository.getTemplateById(id, userId);
+    if (!template) {
+      const error = new Error('Template not found');
+      error.statusCode = 404;
+      throw error;
+    }
+    const exercises = await fitnessRepository.getTemplateExercises(id);
+    template.exercises = exercises;
+    return template;
+  }
+
+  async createTemplate(userId, data) {
+    if (!data.title) {
+      const error = new Error('Title is required');
+      error.statusCode = 400;
+      throw error;
+    }
+
+    const connection = await fitnessRepository.getConnection();
+    await connection.beginTransaction();
+    try {
+      const templateId = await fitnessRepository.createTemplate(userId, data, connection);
+
+      if (data.exercises && Array.isArray(data.exercises)) {
+        for (let i = 0; i < data.exercises.length; i++) {
+          const ex = data.exercises[i];
+          if (!ex.exercise_id) continue;
+          await fitnessRepository.addTemplateExercise(templateId, {
+            ...ex,
+            order_index: i
+          }, connection);
+        }
+      }
+
+      await connection.commit();
+      return this.getTemplateById(templateId, userId);
+    } catch (err) {
+      await connection.rollback();
+      throw err;
+    } finally {
+      connection.release();
+    }
+  }
+
+  async updateTemplate(id, userId, data) {
+    await this.getTemplateById(id, userId); // verify ownership
+
+    const connection = await fitnessRepository.getConnection();
+    await connection.beginTransaction();
+    try {
+      await fitnessRepository.updateTemplate(id, userId, data, connection);
+
+      if (data.exercises && Array.isArray(data.exercises)) {
+        await fitnessRepository.clearTemplateExercises(id, connection);
+        for (let i = 0; i < data.exercises.length; i++) {
+          const ex = data.exercises[i];
+          if (!ex.exercise_id) continue;
+          await fitnessRepository.addTemplateExercise(id, {
+            ...ex,
+            order_index: i
+          }, connection);
+        }
+      }
+
+      await connection.commit();
+      return this.getTemplateById(id, userId);
+    } catch (err) {
+      await connection.rollback();
+      throw err;
+    } finally {
+      connection.release();
+    }
+  }
+
+  async deleteTemplate(id, userId) {
+    await this.getTemplateById(id, userId);
+    return fitnessRepository.deleteTemplate(id, userId);
+  }
+
+  async startWorkoutFromTemplate(id, userId) {
+    const template = await this.getTemplateById(id, userId);
+    // Returns a "draft" workout object that the frontend can use to populate the UI.
+    // We don't save it to the DB yet, because the user hasn't clicked Save.
+    return {
+      title: template.title,
+      workout_type: template.workout_type,
+      exercises: template.exercises.map(ex => ({
+        exercise_id: ex.exercise_id,
+        name: ex.name,
+        target_sets: ex.target_sets,
+        target_reps_min: ex.target_reps_min,
+        target_reps_max: ex.target_reps_max,
+        target_weight_kg: ex.target_weight_kg,
+        target_rpe: ex.target_rpe,
+        sets: Array.from({ length: ex.target_sets }).map((_, idx) => ({
+          set_number: idx + 1,
+          reps: ex.target_reps_min || 10,
+          weight_kg: ex.target_weight_kg || 0,
+          rpe: ex.target_rpe || null
+        }))
+      }))
+    };
+  }
+
+  // ============================================================
+  // PROGRESSIVE OVERLOAD
+  // ============================================================
+
+  async getExerciseNextTarget(userId, exerciseId, query = {}) {
+    const exercise = await fitnessRepository.findExerciseById(exerciseId);
+    if (!exercise) {
+      const error = new Error('Exercise not found');
+      error.statusCode = 404;
+      throw error;
+    }
+
+    const history = await fitnessRepository.getRecentExerciseHistory(userId, exerciseId, 1);
+
+    let target_sets = query.target_sets ? parseInt(query.target_sets) : null;
+    let target_reps_min = query.target_reps_min ? parseInt(query.target_reps_min) : null;
+    let target_reps_max = query.target_reps_max ? parseInt(query.target_reps_max) : null;
+
+    if (history.length === 0) {
+      return {
+        exercise_id: exerciseId,
+        exercise_name: exercise.name,
+        has_history: false,
+        message: 'No previous history to base progression on.'
+      };
+    }
+
+    const lastWorkout = history[0];
+    const lastSets = lastWorkout.sets;
+
+    if (!target_sets) target_sets = lastSets.length;
+    if (!target_reps_max && lastSets.length > 0) {
+        target_reps_max = Math.max(...lastSets.map(s => s.reps));
+        target_reps_min = Math.max(1, target_reps_max - 2);
+    }
+
+    let allReachedMaxReps = true;
+    let allReachedMinReps = true;
+    let highRpeCount = 0;
+    let maxWeight = 0;
+
+    for (const set of lastSets) {
+      if (set.reps < target_reps_max) allReachedMaxReps = false;
+      if (set.reps < target_reps_min) allReachedMinReps = false;
+      if (set.rpe && set.rpe >= 9) highRpeCount++;
+      if (set.weight_kg > maxWeight) maxWeight = set.weight_kg;
+    }
+
+    const isBodyweight = (exercise.equipment_type === 'bodyweight');
+
+    let suggestedAction = 'Maintain current load';
+    let suggestedWeight = maxWeight;
+    let suggestedRepsMin = target_reps_min;
+    let suggestedRepsMax = target_reps_max;
+    let reason = 'Previous performance requires further consolidation before progressing.';
+    let readyToProgress = false;
+    let statusFlag = 'maintain'; // maintain, progress, review
+
+    if (!allReachedMinReps) {
+      suggestedAction = 'Review recent performance';
+      reason = 'Previous session did not reach the minimum target reps across sets.';
+      statusFlag = 'review';
+    } else if (allReachedMaxReps) {
+      if (highRpeCount >= lastSets.length && !isBodyweight) {
+         reason = 'Reached top of rep range, but effort (RPE) was very high. Consider maintaining weight and improving bar speed/form first.';
+         statusFlag = 'maintain';
+      } else {
+         readyToProgress = true;
+         statusFlag = 'progress';
+         reason = 'Previous session reached the top of the target rep range.';
+
+         if (isBodyweight) {
+             suggestedAction = 'Increase rep target';
+             suggestedRepsMin += 1;
+             suggestedRepsMax += 1;
+         } else {
+             suggestedAction = 'Increase weight';
+             let increment = 2.5;
+             if (exercise.equipment_type === 'dumbbell') increment = 2; // typical per-hand increment can be complex, but we add 2 or 2.5 to total
+             suggestedWeight += increment;
+         }
+      }
+    } else {
+      // Reached min reps but not max reps -> double progression (reps first)
+      statusFlag = 'maintain';
+      suggestedAction = 'Increase reps';
+      reason = 'Working within target rep range. Try to add reps before increasing weight.';
+    }
+
+    return {
+      exercise_id: exerciseId,
+      exercise_name: exercise.name,
+      has_history: true,
+      last_workout: lastWorkout,
+      target: {
+        sets: target_sets,
+        reps_min: suggestedRepsMin,
+        reps_max: suggestedRepsMax,
+        weight_kg: isBodyweight && maxWeight === 0 ? null : suggestedWeight
+      },
+      progression: {
+        status: statusFlag,
+        ready_to_progress: readyToProgress,
+        action: suggestedAction,
+        reason: reason
+      }
+    };
+  }
+
 }
 
 module.exports = new FitnessService();

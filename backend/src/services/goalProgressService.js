@@ -100,10 +100,32 @@ class GoalProgressService {
         break;
       }
 
+      case 'exercise_weight_target': {
+        currentValue = await goalRepository.getMaxExerciseWeight(userId, startDate, endDate, goal.filter_entity_id);
+        if (!initialValue || initialValue === 0) {
+           initialValue = 0;
+        }
+        if (targetValue === initialValue) {
+           percentage = currentValue >= targetValue ? 100 : 0;
+           remaining = currentValue >= targetValue ? 0 : targetValue - currentValue;
+        } else if (targetValue > initialValue) { // Increasing weight goal
+           const totalDiff = targetValue - initialValue;
+           const currentDiff = currentValue - initialValue;
+           percentage = Math.min(100, Math.max(0, Math.round((currentDiff / totalDiff) * 100)));
+           remaining = Math.max(0, Math.round((targetValue - currentValue) * 100) / 100);
+           if (currentValue >= targetValue) isCompleted = true;
+        } else { // Maintain or don't know
+           percentage = targetValue > 0 ? Math.min(100, Math.max(0, Math.round((currentValue / targetValue) * 100))) : 0;
+           remaining = Math.max(0, Math.round((targetValue - currentValue) * 100) / 100);
+           if (currentValue >= targetValue && targetValue > 0) isCompleted = true;
+        }
+        break;
+      }
+
       case 'weight_target': {
         // Retrieve latest weight in goal window
         const latestWeight = await goalRepository.getLatestWeight(userId, startDate, endDate);
-        
+
         // If initialValue not set or 0, fallback to baseline before startDate
         if (!initialValue || initialValue === 0) {
           const baseline = await goalRepository.getBaselineWeight(userId, startDate);

@@ -128,8 +128,8 @@ async function runTestSuite() {
     // -------------------------------------------------------------------------
     const discovered = discoverMigrations(DEFAULT_MIGRATIONS_DIR);
     assert(
-      Array.isArray(discovered) && discovered.length === 15,
-      `Discovers all 15 existing migration files from database/migrations (Found: ${discovered.length})`
+      Array.isArray(discovered) && discovered.length >= 15,
+      `Discovers all ${discovered.length} existing migration files from database/migrations`
     );
 
     // -------------------------------------------------------------------------
@@ -197,7 +197,7 @@ async function runTestSuite() {
     const tempMigDir = createTempDir();
     fs.writeFileSync(path.join(tempMigDir, '001_create_alpha.sql'), 'CREATE TABLE alpha (id INT PRIMARY KEY);');
     fs.writeFileSync(path.join(tempMigDir, '002_create_beta.sql'), 'CREATE TABLE beta (id INT PRIMARY KEY);');
-    
+
     const initialStatus = await getMigrationStatus({
       migrationsDir: tempMigDir,
       configOverrides: { database: TEST_DB_NAME }
@@ -374,14 +374,50 @@ async function runTestSuite() {
       host: dbConfig.host,
       port: dbConfig.port,
       user: dbConfig.user,
-      password: dbConfig.password
+      password: dbConfig.password,
+      multipleStatements: true
     });
     await rootConn.query(`DROP DATABASE IF EXISTS \`${FRESH_TEST_DB}\``);
     await rootConn.query(`CREATE DATABASE \`${FRESH_TEST_DB}\``);
 
+    // Prerequisite seed state: Provide base schema plus prerequisite reference data (muscle_groups)
+    // required by subsequent migration 020 foreign key constraints
+    const tempSchemaDir = createTempDir();
+    const baseSchemaContent = fs.readFileSync(DEFAULT_SCHEMA_FILE, 'utf8');
+    const muscleGroupsSeedSql = `
+      INSERT IGNORE INTO muscle_groups (id, name, body_region) VALUES
+      (1, 'Chest (Upper)', 'upper_push'),
+      (2, 'Chest (Lower)', 'upper_push'),
+      (3, 'Chest (Mid/Overall)', 'upper_push'),
+      (4, 'Lats (Back Width)', 'upper_pull'),
+      (5, 'Traps', 'upper_pull'),
+      (6, 'Rhomboids / Mid-Back', 'upper_pull'),
+      (7, 'Lower Back / Erectors', 'upper_pull'),
+      (8, 'Front Delts', 'upper_push'),
+      (9, 'Side Delts', 'upper_push'),
+      (10, 'Rear Delts', 'upper_pull'),
+      (11, 'Biceps', 'upper_pull'),
+      (12, 'Triceps', 'upper_push'),
+      (13, 'Forearms', 'upper_pull'),
+      (14, 'Quadriceps', 'legs'),
+      (15, 'Hamstrings', 'legs'),
+      (16, 'Glutes', 'legs'),
+      (17, 'Adductors (Inner Thigh)', 'legs'),
+      (18, 'Abductors (Outer Hip)', 'legs'),
+      (19, 'Calves', 'legs'),
+      (20, 'Hip Flexors', 'legs'),
+      (21, 'Core / Rectus Abdominis', 'core'),
+      (22, 'Obliques', 'core'),
+      (23, 'Transverse Abdominis (Deep Core)', 'core'),
+      (24, 'Neck', 'upper_pull'),
+      (25, 'Full Body / Cardio', 'core');
+    `;
+    const testSchemaFile = path.join(tempSchemaDir, 'test_schema.sql');
+    fs.writeFileSync(testSchemaFile, baseSchemaContent + '\n' + muscleGroupsSeedSql);
+
     const freshRunResult = await runMigrations({
       migrationsDir: DEFAULT_MIGRATIONS_DIR,
-      schemaFile: DEFAULT_SCHEMA_FILE,
+      schemaFile: testSchemaFile,
       configOverrides: { database: FRESH_TEST_DB },
       logger: silentLogger
     });
@@ -396,12 +432,13 @@ async function runTestSuite() {
     const [freshTables] = await freshConn.query('SHOW TABLES');
     const freshApplied = await getAppliedMigrations(freshConn);
     await freshConn.end();
+    removeTempDir(tempSchemaDir);
     await rootConn.query(`DROP DATABASE IF EXISTS \`${FRESH_TEST_DB}\``);
     await rootConn.end();
 
     assert(
-      freshRunResult.appliedCount === 15 && freshApplied.length === 15 && freshTables.length >= 20,
-      `Fresh empty database automatically bootstraps base schema and applies all 15 migrations (Tables: ${freshTables.length}, Applied: ${freshApplied.length})`
+      freshRunResult.appliedCount === discovered.length && freshApplied.length === discovered.length && freshTables.length >= 20,
+      `Fresh empty database automatically bootstraps base schema and applies all ${discovered.length} migrations (Tables: ${freshTables.length}, Applied: ${freshApplied.length})`
     );
 
     // -------------------------------------------------------------------------
