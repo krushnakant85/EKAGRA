@@ -66,7 +66,8 @@ async function runTests() {
       { path: '/nutrition', titleSnippet: 'Nutrition' },
       { path: '/weight-calories', titleSnippet: 'Weight' },
       { path: '/analytics', titleSnippet: 'Analytics' },
-      { path: '/timeline', titleSnippet: 'Timeline' }
+      { path: '/timeline', titleSnippet: 'Timeline' },
+      { path: '/insights', titleSnippet: 'Insights' }
     ];
 
     // 1. Verify all clean routes return 200 and relevant HTML
@@ -296,6 +297,82 @@ async function runTests() {
       }
     }
     assert('No hardcoded backend API URLs outside config.js', hardcodedUrlsFound === 0);
+
+    // 6l. Personal Insights & Recommendations UI Checks (Module 19)
+    console.log('\n--- Personal Insights & Recommendations UI Checks (Module 19) ---');
+    const insightsHtmlPath = path.join(__dirname, 'insights.html');
+    assert('Frontend page insights.html exists on disk', fs.existsSync(insightsHtmlPath));
+    const insightsHtml = fs.readFileSync(insightsHtmlPath, 'utf8');
+    assert('insights.html links css/main.css', insightsHtml.includes('css/main.css'));
+    assert('insights.html links css/pages/insights.css', insightsHtml.includes('css/pages/insights.css'));
+    assert('insights.html includes navbar.js', insightsHtml.includes('js/components/navbar.js'));
+    assert('insights.html includes insightsView.js', insightsHtml.includes('js/views/insightsView.js'));
+
+    // Period selector
+    assert('insights.html contains period selector with 7, 30, 90 days',
+      insightsHtml.includes('data-range="7"') &&
+      insightsHtml.includes('data-range="30"') &&
+      insightsHtml.includes('data-range="90"')
+    );
+
+    // Consistency score card
+    assert('insights.html contains Consistency Score card',
+      insightsHtml.includes('id="consistency-card"') &&
+      insightsHtml.includes('id="consistency-score-val"') &&
+      insightsHtml.includes('id="consistency-rating-badge"') &&
+      insightsHtml.includes('id="strong-points-list"') &&
+      insightsHtml.includes('id="needs-attention-list"')
+    );
+
+    // Period / Weekly report
+    assert('insights.html contains Period Summary Report with 5 pillars',
+      insightsHtml.includes('id="report-biggest-win"') &&
+      insightsHtml.includes('id="report-biggest-improvement"') &&
+      insightsHtml.includes('id="report-needs-attention"') &&
+      insightsHtml.includes('id="report-important-trend"') &&
+      insightsHtml.includes('id="report-recommended-focus"')
+    );
+
+    // Recommendations, Cross-domain, and Domain containers
+    assert('insights.html contains Actionable Recommendations container', insightsHtml.includes('id="recommendations-container"'));
+    assert('insights.html contains Cross-Domain Insights container', insightsHtml.includes('id="cross-domain-container"'));
+    assert('insights.html contains Domain Insights container', insightsHtml.includes('id="domains-container"'));
+
+    // Loading, error, and empty states
+    assert('insights.html contains loading state', insightsHtml.includes('id="insights-loading"'));
+    assert('insights.html contains error state with retry button', insightsHtml.includes('id="insights-error"') && insightsHtml.includes('id="retry-btn"'));
+    assert('insights.html contains empty state with helpful guidance', insightsHtml.includes('id="insights-empty"'));
+
+    // Controller logic in insightsView.js
+    const insightsViewPath = path.join(__dirname, 'js/views/insightsView.js');
+    assert('Frontend view insightsView.js exists', fs.existsSync(insightsViewPath));
+    const insightsViewContent = fs.readFileSync(insightsViewPath, 'utf8');
+    assert('insightsView.js initializes navbar', insightsViewContent.includes('initNavbar()'));
+    assert('insightsView.js fetches /insights with range parameter', insightsViewContent.includes('/insights?range='));
+    assert('insightsView.js renders consistency score & ratings', insightsViewContent.includes('renderConsistency'));
+    assert('insightsView.js renders weekly report', insightsViewContent.includes('renderWeeklyReport'));
+    assert('insightsView.js renders prioritized recommendations', insightsViewContent.includes('renderRecommendations'));
+    assert('insightsView.js renders cross-domain relationships', insightsViewContent.includes('renderCrossDomain'));
+    assert('insightsView.js renders domain cards conditionally', insightsViewContent.includes('renderDomainCards'));
+    assert('insightsView.js handles empty state', insightsViewContent.includes('setViewState(\'empty\')'));
+    assert('insightsView.js handles error state', insightsViewContent.includes('setViewState(\'error\''));
+
+    // Styling & responsiveness in insights.css
+    const insightsCssPath = path.join(__dirname, 'css/pages/insights.css');
+    assert('Frontend stylesheet insights.css exists', fs.existsSync(insightsCssPath));
+    const insightsCssContent = fs.readFileSync(insightsCssPath, 'utf8');
+    assert('insights.css defines recommendation priority borders',
+      insightsCssContent.includes('.priority-high') &&
+      insightsCssContent.includes('.priority-medium') &&
+      insightsCssContent.includes('.priority-low')
+    );
+    assert('insights.css defines consistency rating badges',
+      insightsCssContent.includes('.rating-exceptional') &&
+      insightsCssContent.includes('.rating-good') &&
+      insightsCssContent.includes('.rating-moderate') &&
+      insightsCssContent.includes('.rating-attention')
+    );
+    assert('insights.css defines responsive mobile styles', insightsCssContent.includes('@media (max-width: 600px)'));
 
   } catch (err) {
     console.error('Unexpected test error:', err);

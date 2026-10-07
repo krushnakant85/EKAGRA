@@ -3,117 +3,238 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Insights - Student Life OS</title>
-  
-  <link rel="stylesheet" href="/css/main.css">
-  <link rel="stylesheet" href="/css/components/navbar.css">
-  <link rel="stylesheet" href="/css/components/modals.css">
-  <link rel="stylesheet" href="/css/pages/insights.css">
-  
+  <title>Personal Insights - Student Life OS</title>
+  <meta name="description" content="Understand your progress. Decide what to improve next. Deterministic personal insights and actionable recommendations for Student Life OS.">
+
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/components/navbar.css">
+  <link rel="stylesheet" href="css/components/cards.css">
+  <link rel="stylesheet" href="css/components/modals.css">
+  <link rel="stylesheet" href="css/pages/dashboard.css">
+  <link rel="stylesheet" href="css/pages/insights.css">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body class="theme-dark">
-  <div class="page-shell">
-    <div id="navbar-container"></div>
-    
-    <main class="main-content" id="main-content">
-      <div class="content-container">
-        
-        <header class="page-header">
-          <div class="header-titles">
-            <h1 class="page-title">Personal Insights</h1>
-            <p class="page-subtitle">Understand your activity. Measure your consistency. Improve your routine.</p>
-          </div>
-          
-          <div class="header-actions">
-            <div class="period-selector">
-              <button class="btn btn-sm btn-outline active" data-period="today">Today</button>
-              <button class="btn btn-sm btn-outline" data-period="week">This Week</button>
-              <button class="btn btn-sm btn-outline" data-period="month">This Month</button>
-            </div>
-          </div>
-        </header>
-        
-        <div id="insights-loading" class="loading-state hidden">
-          <div class="spinner"></div>
-          <p>Analyzing your activity patterns...</p>
+  <!-- Header & Navigation -->
+  <header class="app-header" id="appHeader">
+    <div class="nav-container">
+      <a href="/" class="brand-link" aria-label="Student Life OS Dashboard">
+        <div class="brand-icon" aria-hidden="true">OS</div>
+        <span class="brand-title">Student Life OS</span>
+      </a>
+      <div class="nav-user-actions">
+        <div class="user-tag" id="navUserTag">
+          <div class="user-avatar-badge" id="userAvatarInitials">--</div>
+          <span id="userDisplayName">Student</span>
         </div>
-        
-        <div id="insights-error" class="error-state hidden">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm nav-logout-btn" aria-label="Sign out of account" data-nav-logout>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
           </svg>
-          <p>Unable to load insights. Please try again.</p>
-          <button id="retry-btn" class="btn btn-primary">Retry</button>
-        </div>
-        
-        <div id="insights-empty" class="empty-state hidden">
-          <div class="empty-icon-wrapper">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="16" y1="13" x2="8" y2="13"></line>
-              <line x1="16" y1="17" x2="8" y2="17"></line>
-              <polyline points="10 9 9 9 8 9"></polyline>
-            </svg>
-          </div>
-          <h3>No Data Available</h3>
-          <p>No activity data available for this period yet.</p>
-        </div>
-        
-        <div id="insights-content" class="insights-dashboard hidden">
-          <!-- Overview Cards -->
-          <section class="insights-section">
-            <h2 class="section-title">Overview</h2>
-            <div class="overview-grid" id="overview-grid">
-              <!-- Cards injected by JS -->
-            </div>
-          </section>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-          <!-- Top Insights -->
-          <section class="insights-section" id="key-insights-section">
-            <h2 class="section-title">Key Insights</h2>
-            <div class="insights-list" id="insights-list">
-              <!-- Insight cards injected by JS -->
-            </div>
-          </section>
-          
-          <div class="insights-row">
-            <!-- Patterns -->
-            <section class="insights-section insights-column">
-              <h2 class="section-title">Productivity Patterns</h2>
-              <div class="pattern-card">
-                <div class="pattern-item">
-                  <span class="pattern-label">Most Active Day</span>
-                  <span class="pattern-value" id="pattern-most-active-day">-</span>
-                </div>
-                <div class="pattern-item">
-                  <span class="pattern-label">Most Frequent Activity</span>
-                  <span class="pattern-value" id="pattern-most-frequent">-</span>
-                </div>
-                <div class="pattern-item">
-                  <span class="pattern-label">Total Activities</span>
-                  <span class="pattern-value" id="pattern-total">-</span>
-                </div>
-              </div>
-            </section>
-            
-            <!-- Goals -->
-            <section class="insights-section insights-column">
-              <h2 class="section-title">Goal Progress</h2>
-              <div class="goals-list" id="goals-list">
-                <!-- Goals injected by JS -->
-              </div>
-            </section>
+  <main class="insights-container">
+    <div class="page-shell">
+
+      <!-- Page Header -->
+      <header class="page-header">
+        <div class="header-titles">
+          <h1 class="page-title">Personal Insights</h1>
+          <p class="page-subtitle">Understand your progress. Decide what to improve next.</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="period-selector" role="group" aria-label="Time period selector">
+            <button type="button" class="btn btn-sm btn-outline active" data-range="7" id="range7Btn">7 Days</button>
+            <button type="button" class="btn btn-sm btn-outline" data-range="30" id="range30Btn">30 Days</button>
+            <button type="button" class="btn btn-sm btn-outline" data-range="90" id="range90Btn">90 Days</button>
           </div>
         </div>
+      </header>
+
+      <!-- Loading State -->
+      <div id="insights-loading" class="loading-state hidden">
+        <div class="spinner"></div>
+        <p>Analyzing activity patterns and generating personal insights...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="insights-error" class="error-state hidden">
+        <div class="error-icon">⚠️</div>
+        <h3>Unable to Load Personal Insights</h3>
+        <p id="insights-error-msg">Something went wrong while retrieving your insights.</p>
+        <button type="button" id="retry-btn" class="btn btn-primary btn-sm">Try Again</button>
+      </div>
+
+      <!-- Empty State -->
+      <div id="insights-empty" class="empty-state hidden">
+        <div class="empty-icon-wrapper">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <circle cx="12" cy="14" r="3"></circle>
+            <line x1="12" y1="2" x2="12" y2="4"></line>
+          </svg>
+        </div>
+        <h3>Not enough data yet</h3>
+        <p>Keep tracking your activities. Personal insights will appear as enough data is collected.</p>
+      </div>
+
+      <!-- Main Content Dashboard -->
+      <div id="insights-content" class="insights-dashboard hidden">
+
+        <!-- Consistency Card -->
+        <section class="insights-section consistency-section" id="consistency-card" aria-labelledby="consistency-title">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-title" id="consistency-title">Consistency Score</h2>
+              <p class="section-subtitle">Deterministic formula based on your active tracking across domains.</p>
+            </div>
+            <div id="consistency-rating-badge" class="rating-badge rating-good">Good consistency</div>
+          </div>
+
+          <div class="consistency-body">
+            <div class="consistency-gauge-wrapper">
+              <div class="consistency-score-circle">
+                <span class="score-number" id="consistency-score-val">--</span>
+                <span class="score-denominator">/ 100</span>
+              </div>
+              <p class="formula-caption">Weighted multi-domain consistency</p>
+            </div>
+
+            <div class="consistency-breakdown">
+              <div class="breakdown-col">
+                <h4 class="breakdown-heading strong-heading">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  Strong Points
+                </h4>
+                <ul class="breakdown-list" id="strong-points-list">
+                  <!-- Injected by JS -->
+                </ul>
+              </div>
+
+              <div class="breakdown-col">
+                <h4 class="breakdown-heading attention-heading">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                  Needs Attention
+                </h4>
+                <ul class="breakdown-list" id="needs-attention-list">
+                  <!-- Injected by JS -->
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Weekly Personal Report (Selected Period) -->
+        <section class="insights-section weekly-report-section" id="weekly-report-card" aria-labelledby="report-title">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-title" id="report-title">Period Summary Report</h2>
+              <p class="section-subtitle">Key retrospective highlights comparing this period with the previous one.</p>
+            </div>
+            <span class="period-dates-pill" id="period-dates-label">Last 7 Days</span>
+          </div>
+
+          <div class="report-grid">
+            <div class="report-card card-win">
+              <div class="report-card-header">
+                <span class="report-icon">🏆</span>
+                <span class="report-tag">Biggest Win</span>
+              </div>
+              <p class="report-card-text" id="report-biggest-win">--</p>
+            </div>
+
+            <div class="report-card card-improvement">
+              <div class="report-card-header">
+                <span class="report-icon">📈</span>
+                <span class="report-tag">Biggest Improvement</span>
+              </div>
+              <p class="report-card-text" id="report-biggest-improvement">--</p>
+            </div>
+
+            <div class="report-card card-attention">
+              <div class="report-card-header">
+                <span class="report-icon">⚠️</span>
+                <span class="report-tag">Needs Attention</span>
+              </div>
+              <p class="report-card-text" id="report-needs-attention">--</p>
+            </div>
+
+            <div class="report-card card-trend">
+              <div class="report-card-header">
+                <span class="report-icon">📊</span>
+                <span class="report-tag">Important Trend</span>
+              </div>
+              <p class="report-card-text" id="report-important-trend">--</p>
+            </div>
+
+            <div class="report-card card-focus">
+              <div class="report-card-header">
+                <span class="report-icon">🎯</span>
+                <span class="report-tag">Recommended Focus</span>
+              </div>
+              <p class="report-card-text" id="report-recommended-focus">--</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recommendations Engine -->
+        <section class="insights-section recommendations-section" id="recommendations-container" aria-labelledby="recs-title">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-title" id="recs-title">Actionable Recommendations</h2>
+              <p class="section-subtitle">Deterministic suggestions based on your recent activity trends (Max 5).</p>
+            </div>
+          </div>
+          <div class="recommendations-grid" id="recommendations-list">
+            <!-- Injected by JS -->
+          </div>
+        </section>
+
+        <!-- Cross-Domain Insights -->
+        <section class="insights-section cross-domain-section" id="cross-domain-container" aria-labelledby="cross-title">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-title" id="cross-title">Cross-Domain Insights</h2>
+              <p class="section-subtitle">Meaningful interactions observed between different tracked domains.</p>
+            </div>
+          </div>
+          <div class="cross-domain-grid" id="cross-domain-list">
+            <!-- Injected by JS -->
+          </div>
+        </section>
+
+        <!-- Domain Insights -->
+        <section class="insights-section domains-section" id="domains-container" aria-labelledby="domains-title">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-title" id="domains-title">Domain Insights</h2>
+              <p class="section-subtitle">Deep dive into specific tracking domains where data is available.</p>
+            </div>
+          </div>
+
+          <div class="domain-cards-grid" id="domain-cards-grid">
+            <!-- Domain cards injected by JS -->
+          </div>
+        </section>
 
       </div>
-    </main>
-  </div>
-  
-  <script type="module" src="/js/views/insightsView.js"></script>
+
+    </div>
+  </main>
+
+  <script type="module" src="js/components/navbar.js"></script>
+  <script type="module" src="js/views/insightsView.js"></script>
 </body>
 </html>
