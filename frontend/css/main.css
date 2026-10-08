@@ -118,7 +118,9 @@ a:hover {
 .timeline-container,
 .profile-container,
 .analytics-container,
-.weight-calories-container {
+.weight-calories-container,
+.insights-container,
+.planner-container {
   width: calc(100% - var(--sidebar-width));
   margin-left: var(--sidebar-width);
   max-width: 100%;
@@ -145,7 +147,9 @@ a:hover {
   .timeline-container,
   .profile-container,
   .analytics-container,
-  .weight-calories-container {
+  .weight-calories-container,
+  .insights-container,
+  .planner-container {
     width: calc(100% - var(--sidebar-width-collapsed));
     margin-left: var(--sidebar-width-collapsed);
     padding: var(--space-16) var(--space-24) var(--space-32);
@@ -165,7 +169,9 @@ a:hover {
   .timeline-container,
   .profile-container,
   .analytics-container,
-  .weight-calories-container {
+  .weight-calories-container,
+  .insights-container,
+  .planner-container {
     width: 100%;
     margin-left: 0;
     padding: var(--space-16) var(--space-16) var(--space-32);

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Planner - Student Life OS</title>
+  <meta name="description" content="Smart Daily Planner and Execution System for Student Life OS. Plan, execute, track, adjust, and complete your daily goals.">
+
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/components/navbar.css">
+  <link rel="stylesheet" href="css/components/cards.css">
+  <link rel="stylesheet" href="css/components/modals.css">
+  <link rel="stylesheet" href="css/pages/dashboard.css">
+  <link rel="stylesheet" href="css/pages/planner.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="theme-dark">
+  <!-- Header & Navigation -->
+  <header class="app-header" id="appHeader">
+    <div class="nav-container">
+      <a href="/" class="brand-link" aria-label="Student Life OS Dashboard">
+        <div class="brand-icon" aria-hidden="true">OS</div>
+        <span class="brand-title">Student Life OS</span>
+      </a>
+      <div class="nav-user-actions">
+        <div class="user-tag" id="navUserTag">
+          <div class="user-avatar-badge" id="userAvatarInitials">--</div>
+          <span id="userDisplayName">Student</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm nav-logout-btn" aria-label="Sign out of account" data-nav-logout>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="planner-container">
+    <div class="page-shell">
+
+      <!-- Page Header & Date Navigator -->
+      <header class="page-header planner-header">
+        <div class="header-titles">
+          <h1 class="page-title">Daily Planner</h1>
+          <p class="page-subtitle">Plan &bull; Execute &bull; Track &bull; Adjust &bull; Complete</p>
+        </div>
+
+        <div class="header-actions">
+          <div class="date-navigator" role="group" aria-label="Day navigation">
+            <button type="button" class="btn btn-sm btn-outline nav-arrow-btn" id="prevDayBtn" title="Previous Day" aria-label="Previous Day">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline active-date-pill" id="todayBtn" title="Go to Today">Today</button>
+            <button type="button" class="btn btn-sm btn-outline nav-arrow-btn" id="nextDayBtn" title="Next Day" aria-label="Next Day">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            <input type="date" id="datePickerInput" class="planner-date-input" aria-label="Select target date">
+            <button type="button" class="btn btn-sm btn-outline refresh-btn" id="refreshBtn" title="Refresh plan" aria-label="Refresh">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Current Date Banner -->
+      <div class="current-date-banner">
+        <div class="date-badge-wrapper">
+          <span class="calendar-icon" aria-hidden="true">📅</span>
+          <h2 class="formatted-date-heading" id="formattedDateDisplay">Loading schedule...</h2>
+          <span class="day-status-pill hidden" id="isTodayBadge">Today</span>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="planner-loading" class="loading-state hidden">
+        <div class="spinner"></div>
+        <p>Structuring your daily plan and computing priorities...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="planner-error" class="error-state hidden">
+        <div class="error-icon">⚠️</div>
+        <h3>Unable to Load Daily Plan</h3>
+        <p id="planner-error-msg">Something went wrong while retrieving your planner items.</p>
+        <button type="button" id="retry-btn" class="btn btn-primary btn-sm">Try Again</button>
+      </div>
+
+      <!-- Main Planner Content Area -->
+      <div id="planner-content" class="planner-layout">
+
+        <!-- Quick Actions Top Bar -->
+        <section class="quick-actions-bar" id="quick-actions-bar" aria-label="Quick Actions">
+          <span class="quick-actions-label">Quick Actions:</span>
+          <div class="quick-actions-chips">
+            <a href="/tasks-habits" class="quick-action-chip" id="quickAddTask">
+              <span class="chip-icon">+</span> Add Task
+            </a>
+            <a href="/tasks-habits" class="quick-action-chip" id="quickAddHabit">
+              <span class="chip-icon">+</span> Add Habit
+            </a>
+            <a href="/learning" class="quick-action-chip" id="quickStartLearning">
+              <span class="chip-icon">⏱️</span> Start Learning
+            </a>
+            <a href="/calendar" class="quick-action-chip" id="quickAddReminder">
+              <span class="chip-icon">🔔</span> Add Reminder
+            </a>
+            <a href="/fitness" class="quick-action-chip" id="quickStartWorkout">
+              <span class="chip-icon">💪</span> Start Workout
+            </a>
+            <a href="/goals" class="quick-action-chip" id="quickCreateGoal">
+              <span class="chip-icon">🎯</span> Create Goal
+            </a>
+          </div>
+        </section>
+
+        <!-- Insights & Recommendations Banner Strip (if any) -->
+        <section class="planner-insights-strip hidden" id="planner-insights-strip" aria-label="Personal Recommendations">
+          <div class="strip-header">
+            <div class="strip-title-row">
+              <span class="strip-icon">💡</span>
+              <h3 class="strip-title">Insights for Today</h3>
+            </div>
+          </div>
+          <div class="recommendations-container" id="recommendations-list">
+            <!-- Injected by JS -->
+          </div>
+        </section>
+
+        <!-- Progress Summary Card -->
+        <section class="planner-card progress-summary-card" id="planner-progress-card" aria-labelledby="progress-title">
+          <div class="progress-card-header">
+            <div class="card-titles">
+              <h2 class="card-title" id="progress-title">Daily Execution Progress</h2>
+              <p class="card-subtitle">Real-time completion metrics for scheduled goals and activities</p>
+            </div>
+            <div class="status-badge-container">
+              <span class="progress-status-badge badge-neutral" id="progress-status-badge">Not Started</span>
+            </div>
+          </div>
+
+          <div class="progress-bar-wrapper">
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+            </div>
+            <div class="progress-labels">
+              <span class="progress-percentage-label" id="progress-percentage-label">0%</span>
+              <span class="progress-detail-label" id="progress-detail-label">0 of 0 completed</span>
+            </div>
+          </div>
+
+          <div class="stats-metric-grid">
+            <div class="stat-metric-card stat-total">
+              <span class="stat-number" id="stat-total-items">0</span>
+              <span class="stat-label">Total Scheduled</span>
+            </div>
+            <div class="stat-metric-card stat-completed">
+              <span class="stat-number" id="stat-completed-items">0</span>
+              <span class="stat-label">Completed</span>
+            </div>
+            <div class="stat-metric-card stat-remaining">
+              <span class="stat-number" id="stat-remaining-items">0</span>
+              <span class="stat-label">Remaining</span>
+            </div>
+            <div class="stat-metric-card stat-overdue">
+              <span class="stat-number" id="stat-overdue-items">0</span>
+              <span class="stat-label">Overdue</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Next Best Action Card (Hero) -->
+        <section class="planner-card next-action-card hidden" id="next-action-card" aria-labelledby="next-action-title-heading">
+          <div class="next-action-header">
+            <div class="next-action-badge-row">
+              <span class="next-action-tag">⚡ NEXT BEST ACTION</span>
+              <span class="priority-pill" id="next-action-priority">HIGH</span>
+              <span class="type-pill" id="next-action-type">Task</span>
+            </div>
+          </div>
+          <div class="next-action-body">
+            <div class="next-action-info">
+              <h3 class="next-action-item-title" id="next-action-title">High Priority Item</h3>
+              <p class="next-action-reason" id="next-action-reason">Recommended based on priority and due time.</p>
+            </div>
+            <div class="next-action-action">
+              <button type="button" class="btn btn-primary next-action-cta-btn" id="next-action-btn">
+                <span id="next-action-btn-text">Execute Now</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Empty State (When no scheduled activities) -->
+        <div id="planner-empty" class="empty-state hidden">
+          <div class="empty-icon-wrapper">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </div>
+          <h3>No plans scheduled for this day</h3>
+          <p>Plan your day to stay focused and productive! Add tasks, schedule habits, or plan a workout.</p>
+          <div class="empty-state-actions">
+            <a href="/tasks-habits" class="btn btn-primary btn-sm">+ Add Task / Habit</a>
+            <a href="/fitness" class="btn btn-outline btn-sm">+ Plan Workout</a>
+            <a href="/learning" class="btn btn-outline btn-sm">+ Study Session</a>
+          </div>
+        </div>
+
+        <!-- Priority Buckets Section -->
+        <section class="planner-section priority-buckets-section" id="priority-buckets-section" aria-labelledby="priority-buckets-title">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-title" id="priority-buckets-title">Prioritized Execution Queue</h2>
+              <p class="section-subtitle">Focus on what matters most today without getting overwhelmed</p>
+            </div>
+          </div>
+
+          <div class="priority-buckets-grid">
+            <!-- High Priority Column -->
+            <div class="priority-bucket-column bucket-high" id="bucket-high-container">
+              <div class="bucket-header">
+                <div class="bucket-title-group">
+                  <span class="bucket-dot dot-high"></span>
+                  <h3 class="bucket-name">Must Do Today</h3>
+                </div>
+                <span class="bucket-count" id="count-high">0</span>
+              </div>
+              <div class="bucket-items-list" id="high-priority-list">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- Medium Priority Column -->
+            <div class="priority-bucket-column bucket-medium" id="bucket-medium-container">
+              <div class="bucket-header">
+                <div class="bucket-title-group">
+                  <span class="bucket-dot dot-medium"></span>
+                  <h3 class="bucket-name">Should Do Today</h3>
+                </div>
+                <span class="bucket-count" id="count-medium">0</span>
+              </div>
+              <div class="bucket-items-list" id="medium-priority-list">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- Low Priority Column -->
+            <div class="priority-bucket-column bucket-low" id="bucket-low-container">
+              <div class="bucket-header">
+                <div class="bucket-title-group">
+                  <span class="bucket-dot dot-low"></span>
+                  <h3 class="bucket-name">Nice to Do Today</h3>
+                </div>
+                <span class="bucket-count" id="count-low">0</span>
+              </div>
+              <div class="bucket-items-list" id="low-priority-list">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Activity Breakdown Section -->
+        <section class="planner-section breakdown-section" id="breakdown-section" aria-labelledby="breakdown-title">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-title" id="breakdown-title">Activity Breakdown</h2>
+              <p class="section-subtitle">Structured schedule across all modules for this day</p>
+            </div>
+          </div>
+
+          <div class="breakdown-grid" id="breakdown-grid">
+            <!-- Tasks Module Card -->
+            <div class="breakdown-card" id="breakdown-tasks-card">
+              <div class="breakdown-card-header">
+                <div class="breakdown-title-row">
+                  <span class="breakdown-icon">📝</span>
+                  <h4>Tasks Due Today</h4>
+                </div>
+                <span class="breakdown-counter" id="breakdown-tasks-count">0</span>
+              </div>
+              <div class="breakdown-card-body" id="breakdown-tasks-list">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- Habits Module Card -->
+            <div class="breakdown-card" id="breakdown-habits-card">
+              <div class="breakdown-card-header">
+                <div class="breakdown-title-row">
+                  <span class="breakdown-icon">🔄</span>
+                  <h4>Daily Habits</h4>
+                </div>
+                <span class="breakdown-counter" id="breakdown-habits-count">0</span>
+              </div>
+              <div class="breakdown-card-body" id="breakdown-habits-list">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- Reminders Module Card -->
+            <div class="breakdown-card" id="breakdown-reminders-card">
+              <div class="breakdown-card-header">
+                <div class="breakdown-title-row">
+                  <span class="breakdown-icon">🔔</span>
+                  <h4>Reminders & Alerts</h4>
+                </div>
+                <span class="breakdown-counter" id="breakdown-reminders-count">0</span>
+              </div>
+              <div class="breakdown-card-body" id="breakdown-reminders-list">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- Calendar Events Card -->
+            <div class="breakdown-card" id="breakdown-calendar-card">
+              <div class="breakdown-card-header">
+                <div class="breakdown-title-row">
+                  <span class="breakdown-icon">📆</span>
+                  <h4>Calendar Events</h4>
+                </div>
+                <span class="breakdown-counter" id="breakdown-calendar-count">0</span>
+              </div>
+              <div class="breakdown-card-body" id="breakdown-calendar-list">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- Learning Card -->
+            <div class="breakdown-card" id="breakdown-learning-card">
+              <div class="breakdown-card-header">
+                <div class="breakdown-title-row">
+                  <span class="breakdown-icon">📚</span>
+                  <h4>Learning & Study</h4>
+                </div>
+                <span class="breakdown-counter" id="breakdown-learning-count">0</span>
+              </div>
+              <div class="breakdown-card-body" id="breakdown-learning-list">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- Coding Card -->
+            <div class="breakdown-card" id="breakdown-coding-card">
+              <div class="breakdown-card-header">
+                <div class="breakdown-title-row">
+                  <span class="breakdown-icon">💻</span>
+                  <h4>Coding Sessions</h4>
+                </div>
+                <span class="breakdown-counter" id="breakdown-coding-count">0</span>
+              </div>
+              <div class="breakdown-card-body" id="breakdown-coding-list">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- Fitness Card -->
+            <div class="breakdown-card" id="breakdown-fitness-card">
+              <div class="breakdown-card-header">
+                <div class="breakdown-title-row">
+                  <span class="breakdown-icon">🏋️</span>
+                  <h4>Fitness & Workouts</h4>
+                </div>
+                <span class="breakdown-counter" id="breakdown-fitness-count">0</span>
+              </div>
+              <div class="breakdown-card-body" id="breakdown-workouts-list">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+
+            <!-- Goals Card -->
+            <div class="breakdown-card" id="breakdown-goals-card">
+              <div class="breakdown-card-header">
+                <div class="breakdown-title-row">
+                  <span class="breakdown-icon">🎯</span>
+                  <h4>Target Goals</h4>
+                </div>
+                <span class="breakdown-counter" id="breakdown-goals-count">0</span>
+              </div>
+              <div class="breakdown-card-body" id="breakdown-goals-list">
+                <!-- Injected by JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Completed Drawer / Collapsible -->
+        <section class="planner-card completed-drawer-card" id="completed-drawer-card" aria-labelledby="completed-drawer-title">
+          <button type="button" class="completed-drawer-header" id="completed-toggle-btn" aria-expanded="false" aria-controls="completed-items-wrapper">
+            <div class="completed-header-title">
+              <span class="check-circle-icon">✓</span>
+              <h3 class="card-title" id="completed-drawer-title">Completed Activities</h3>
+              <span class="badge-count" id="completed-count-badge">0</span>
+            </div>
+            <div class="drawer-toggle-indicator">
+              <span class="toggle-text">Show</span>
+              <svg class="chevron-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </div>
+          </button>
+          <div class="completed-items-wrapper hidden" id="completed-items-wrapper">
+            <div class="completed-items-list" id="completed-items-list">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+        </section>
+
+      </div>
+      <!-- /planner-content -->
+
+    </div>
+  </main>
+
+  <script type="module" src="js/components/navbar.js"></script>
+  <script type="module" src="js/views/plannerView.js"></script>
+</body>
+</html>

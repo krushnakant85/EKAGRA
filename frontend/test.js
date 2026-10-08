@@ -61,6 +61,7 @@ async function runTests() {
       { path: '/learning', titleSnippet: 'Learning' },
       { path: '/coding', titleSnippet: 'Coding' },
       { path: '/tasks-habits', titleSnippet: 'Tasks' },
+      { path: '/planner', titleSnippet: 'Daily Planner' },
       { path: '/goals', titleSnippet: 'Goals' },
       { path: '/fitness', titleSnippet: 'Fitness' },
       { path: '/nutrition', titleSnippet: 'Nutrition' },
@@ -95,6 +96,13 @@ async function runTests() {
       'Direct .html route /coding.html returns 200',
       codingHtmlRes.statusCode === 200 && codingHtmlRes.headers['content-type'].includes('text/html'),
       `(Status: ${codingHtmlRes.statusCode})`
+    );
+
+    const plannerHtmlRes = await makeRequest(server, '/planner.html');
+    assert(
+      'Direct .html route /planner.html returns 200',
+      plannerHtmlRes.statusCode === 200 && plannerHtmlRes.headers['content-type'].includes('text/html'),
+      `(Status: ${plannerHtmlRes.statusCode})`
     );
 
     // 3. Verify static assets return 200 with correct Content-Type
@@ -373,6 +381,109 @@ async function runTests() {
       insightsCssContent.includes('.rating-attention')
     );
     assert('insights.css defines responsive mobile styles', insightsCssContent.includes('@media (max-width: 600px)'));
+
+    // =========================================================================
+    // MODULE 20: SMART DAILY PLANNER & EXECUTION SYSTEM VERIFICATION
+    // =========================================================================
+    console.log('\n--- Module 20: Daily Planner & Execution Verification ---');
+
+    const plannerHtmlPath = path.join(__dirname, 'planner.html');
+    assert('planner.html exists in frontend directory', fs.existsSync(plannerHtmlPath));
+    const plannerHtml = fs.readFileSync(plannerHtmlPath, 'utf8');
+
+    // Title and structure
+    assert('planner.html includes Daily Planner title', plannerHtml.includes('Daily Planner - Student Life OS'));
+    assert('planner.html includes date navigator controls',
+      plannerHtml.includes('id="prevDayBtn"') &&
+      plannerHtml.includes('id="todayBtn"') &&
+      plannerHtml.includes('id="nextDayBtn"') &&
+      plannerHtml.includes('id="datePickerInput"') &&
+      plannerHtml.includes('id="formattedDateDisplay"')
+    );
+    assert('planner.html includes daily progress card',
+      plannerHtml.includes('id="planner-progress-card"') &&
+      plannerHtml.includes('id="progress-bar-fill"') &&
+      plannerHtml.includes('id="stat-total-items"') &&
+      plannerHtml.includes('id="stat-completed-items"') &&
+      plannerHtml.includes('id="stat-remaining-items"') &&
+      plannerHtml.includes('id="stat-overdue-items"')
+    );
+    assert('planner.html includes Next Best Action hero card',
+      plannerHtml.includes('id="next-action-card"') &&
+      plannerHtml.includes('id="next-action-title"') &&
+      plannerHtml.includes('id="next-action-reason"') &&
+      plannerHtml.includes('id="next-action-btn"')
+    );
+    assert('planner.html includes priority buckets section',
+      plannerHtml.includes('id="priority-buckets-section"') &&
+      plannerHtml.includes('id="high-priority-list"') &&
+      plannerHtml.includes('id="medium-priority-list"') &&
+      plannerHtml.includes('id="low-priority-list"')
+    );
+    assert('planner.html includes activity breakdown across domains',
+      plannerHtml.includes('id="breakdown-section"') &&
+      plannerHtml.includes('id="breakdown-tasks-list"') &&
+      plannerHtml.includes('id="breakdown-habits-list"') &&
+      plannerHtml.includes('id="breakdown-reminders-list"') &&
+      plannerHtml.includes('id="breakdown-calendar-list"') &&
+      plannerHtml.includes('id="breakdown-learning-list"') &&
+      plannerHtml.includes('id="breakdown-coding-list"') &&
+      plannerHtml.includes('id="breakdown-workouts-list"') &&
+      plannerHtml.includes('id="breakdown-goals-list"')
+    );
+    assert('planner.html includes completed collapsible drawer',
+      plannerHtml.includes('id="completed-drawer-card"') &&
+      plannerHtml.includes('id="completed-toggle-btn"') &&
+      plannerHtml.includes('id="completed-items-wrapper"')
+    );
+    assert('planner.html includes quick actions bar',
+      plannerHtml.includes('id="quick-actions-bar"') &&
+      plannerHtml.includes('id="quickAddTask"') &&
+      plannerHtml.includes('id="quickAddHabit"') &&
+      plannerHtml.includes('id="quickStartLearning"') &&
+      plannerHtml.includes('id="quickStartWorkout"')
+    );
+    assert('planner.html includes loading, error, and empty states',
+      plannerHtml.includes('id="planner-loading"') &&
+      plannerHtml.includes('id="planner-error"') &&
+      plannerHtml.includes('id="planner-empty"')
+    );
+
+    // Controller logic in plannerView.js
+    const plannerViewPath = path.join(__dirname, 'js/views/plannerView.js');
+    assert('Frontend view plannerView.js exists', fs.existsSync(plannerViewPath));
+    const plannerViewContent = fs.readFileSync(plannerViewPath, 'utf8');
+    assert('plannerView.js initializes navbar', plannerViewContent.includes('initNavbar()'));
+    assert('plannerView.js fetches /planner endpoint with date', plannerViewContent.includes('/planner?date='));
+    assert('plannerView.js supports date offset navigation', plannerViewContent.includes('changeDay('));
+    assert('plannerView.js renders progress and stats', plannerViewContent.includes('renderProgress'));
+    assert('plannerView.js renders Next Best Action', plannerViewContent.includes('renderNextAction'));
+    assert('plannerView.js renders priority buckets', plannerViewContent.includes('renderPriorityBuckets'));
+    assert('plannerView.js renders activity breakdown', plannerViewContent.includes('renderBreakdown'));
+    assert('plannerView.js renders completed items', plannerViewContent.includes('renderCompletedItems'));
+    assert('plannerView.js handles item completion toggle', plannerViewContent.includes('toggleItemCompletion'));
+    assert('plannerView.js calls complete and reopen endpoints',
+      plannerViewContent.includes('complete') &&
+      plannerViewContent.includes('reopen')
+    );
+
+    // Stylesheet planner.css
+    const plannerCssPath = path.join(__dirname, 'css/pages/planner.css');
+    assert('Frontend stylesheet planner.css exists', fs.existsSync(plannerCssPath));
+    const plannerCssContent = fs.readFileSync(plannerCssPath, 'utf8');
+    assert('planner.css defines priority pill classes',
+      plannerCssContent.includes('.priority-high') &&
+      plannerCssContent.includes('.priority-medium') &&
+      plannerCssContent.includes('.priority-low')
+    );
+    assert('planner.css defines priority bucket column borders',
+      plannerCssContent.includes('.bucket-high') &&
+      plannerCssContent.includes('.bucket-medium') &&
+      plannerCssContent.includes('.bucket-low')
+    );
+    assert('planner.css defines mobile responsive media queries',
+      plannerCssContent.includes('@media (max-width: 768px)')
+    );
 
   } catch (err) {
     console.error('Unexpected test error:', err);
