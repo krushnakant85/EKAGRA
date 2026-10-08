@@ -163,6 +163,8 @@ document.addEventListener('DOMContentLoaded', () => {
       // Asynchronously populate Analytics & Trends preview cards (non-blocking)
       loadAnalyticsPreview();
       loadRecentActivities();
+      loadRecentPRs();
+      loadRecentAchievements();
 
     } catch (error) {
       console.error('Error loading dashboard summary:', error);
@@ -328,8 +330,8 @@ async function loadRecentPRs() {
 
     container.innerHTML = topRecords.map(r => `
       <div class="stat-card" style="padding: 1rem;">
-        <div style="font-weight:600; font-size:0.95rem; margin-bottom:0.25rem;">${}</div>
-        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom: 0.5rem;">${}</div>
+        <div style="font-weight:600; font-size:0.95rem; margin-bottom:0.25rem;">${r.exercise_name || 'Exercise'}</div>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom: 0.5rem;">${r.primary_muscle || 'Muscle Group'}</div>
         <div style="font-weight:700; font-size:1.1rem; color:#818cf8;">${r.highest_weight} kg</div>
         <div style="font-size:0.75rem; color:var(--text-muted);">Est. 1RM: ${r.estimated_1RM} kg</div>
       </div>
@@ -337,5 +339,61 @@ async function loadRecentPRs() {
 
   } catch (err) {
     container.innerHTML = '<div style="color:var(--error-color); font-size:0.9rem;">Failed to load PRs.</div>';
+  }
+}
+
+async function loadRecentAchievements() {
+  const container = document.getElementById('dashboardRecentAchievements');
+  if (!container) return;
+
+  try {
+    const token = authService.getToken();
+    if (!token) return;
+
+    const res = await fetch('/api/achievements/summary', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) return;
+
+    const body = await res.json();
+    const summary = body.data;
+    if (!summary) return;
+
+    const recent = summary.recentUnlocks || [];
+    const topStreak = summary.topStreak;
+
+    if (recent.length === 0 && (!topStreak || topStreak.current === 0)) {
+      container.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem; grid-column:1/-1;">No achievements unlocked yet. Keep tracking your activities to earn milestones!</div>';
+      return;
+    }
+
+    let cardsHtml = '';
+    if (topStreak && topStreak.current > 0) {
+      cardsHtml += `
+        <div class="stat-card" style="padding: 1rem; border-color: rgba(245, 158, 11, 0.4); background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(239, 68, 68, 0.05) 100%);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+            <span style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:#fbbf24;">Top Streak</span>
+            <span style="font-size:1.1rem;">🔥</span>
+          </div>
+          <div style="font-weight:700; font-size:1.2rem; color:var(--text-primary); margin-bottom:0.25rem;">${topStreak.current} Days</div>
+          <div style="font-size:0.75rem; color:var(--text-muted);">${topStreak.label}</div>
+        </div>
+      `;
+    }
+
+    cardsHtml += recent.slice(0, 3).map(ach => `
+      <div class="stat-card" style="padding: 1rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
+          <span style="font-weight:600; font-size:0.9rem; color:var(--text-primary);">${ach.title}</span>
+          <span style="font-size:0.7rem; font-weight:700; text-transform:uppercase; color:#818cf8;">${ach.tier}</span>
+        </div>
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:0.4rem;">${ach.description}</div>
+        <div style="font-size:0.72rem; color:#34d399; font-weight:600;">✓ Unlocked</div>
+      </div>
+    `).join('');
+
+    container.innerHTML = cardsHtml;
+  } catch (err) {
+    container.innerHTML = '<div style="color:var(--text-muted); font-size:0.9rem; grid-column:1/-1;">Achievement summary preview unavailable.</div>';
   }
 }

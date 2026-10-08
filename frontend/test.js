@@ -68,7 +68,8 @@ async function runTests() {
       { path: '/weight-calories', titleSnippet: 'Weight' },
       { path: '/analytics', titleSnippet: 'Analytics' },
       { path: '/timeline', titleSnippet: 'Timeline' },
-      { path: '/insights', titleSnippet: 'Insights' }
+      { path: '/insights', titleSnippet: 'Insights' },
+      { path: '/achievements', titleSnippet: 'Achievements' }
     ];
 
     // 1. Verify all clean routes return 200 and relevant HTML
@@ -103,6 +104,13 @@ async function runTests() {
       'Direct .html route /planner.html returns 200',
       plannerHtmlRes.statusCode === 200 && plannerHtmlRes.headers['content-type'].includes('text/html'),
       `(Status: ${plannerHtmlRes.statusCode})`
+    );
+
+    const achievementsHtmlRes = await makeRequest(server, '/achievements.html');
+    assert(
+      'Direct .html route /achievements.html returns 200',
+      achievementsHtmlRes.statusCode === 200 && achievementsHtmlRes.headers['content-type'].includes('text/html'),
+      `(Status: ${achievementsHtmlRes.statusCode})`
     );
 
     // 3. Verify static assets return 200 with correct Content-Type
@@ -483,6 +491,141 @@ async function runTests() {
     );
     assert('planner.css defines mobile responsive media queries',
       plannerCssContent.includes('@media (max-width: 768px)')
+    );
+
+    // =========================================================================
+    // Module 21: Achievements, Streaks & Milestones Frontend Assertions
+    // =========================================================================
+    console.log('\n--- Module 21: Achievements, Streaks & Milestones ---');
+
+    // Template structure: achievements.html
+    const achievementsHtmlPath = path.join(__dirname, 'achievements.html');
+    assert('Frontend template achievements.html exists', fs.existsSync(achievementsHtmlPath));
+    const achievementsHtml = fs.readFileSync(achievementsHtmlPath, 'utf8');
+    assert('achievements.html includes title and header',
+      achievementsHtml.includes('Achievements - Student Life OS') &&
+      achievementsHtml.includes('Achievements & Milestones') &&
+      achievementsHtml.includes("Recognize the progress you've earned")
+    );
+    assert('achievements.html includes sync reconcile button',
+      achievementsHtml.includes('id="reconcileBtn"')
+    );
+    assert('achievements.html includes mastery progress overview card',
+      achievementsHtml.includes('id="unlockedCount"') &&
+      achievementsHtml.includes('id="totalCount"') &&
+      achievementsHtml.includes('id="summaryPercentageLabel"') &&
+      achievementsHtml.includes('id="summaryProgressBar"')
+    );
+    assert('achievements.html includes active consistency streaks section',
+      achievementsHtml.includes('id="streaks-grid"')
+    );
+    assert('achievements.html includes recently unlocked showcase section',
+      achievementsHtml.includes('id="recent-unlocks-section"') &&
+      achievementsHtml.includes('id="recent-unlocks-list"')
+    );
+    assert('achievements.html includes category filter pills',
+      achievementsHtml.includes('class="category-filters"') &&
+      achievementsHtml.includes('data-category="all"') &&
+      achievementsHtml.includes('data-category="learning"') &&
+      achievementsHtml.includes('data-category="coding"') &&
+      achievementsHtml.includes('data-category="fitness"') &&
+      achievementsHtml.includes('data-category="goals"') &&
+      achievementsHtml.includes('data-category="productivity"') &&
+      achievementsHtml.includes('data-category="nutrition"')
+    );
+    assert('achievements.html includes all achievements grid and states',
+      achievementsHtml.includes('id="achievements-grid"') &&
+      achievementsHtml.includes('id="achievements-loading"') &&
+      achievementsHtml.includes('id="achievements-error"') &&
+      achievementsHtml.includes('id="achievements-empty"')
+    );
+    assert('achievements.html includes in-app toast notification container',
+      achievementsHtml.includes('id="unlockToastContainer"')
+    );
+
+    // Controller logic: achievementsView.js
+    const achievementsViewPath = path.join(__dirname, 'js/views/achievementsView.js');
+    assert('Frontend view achievementsView.js exists', fs.existsSync(achievementsViewPath));
+    const achievementsViewContent = fs.readFileSync(achievementsViewPath, 'utf8');
+    assert('achievementsView.js initializes navbar', achievementsViewContent.includes('initNavbar()'));
+    assert('achievementsView.js fetches /achievements and /achievements/summary',
+      achievementsViewContent.includes('/achievements') &&
+      achievementsViewContent.includes('/achievements/summary')
+    );
+    assert('achievementsView.js supports manual reconciliation',
+      achievementsViewContent.includes('/achievements/reconcile')
+    );
+    assert('achievementsView.js renders mastery summary card',
+      achievementsViewContent.includes('renderSummary(')
+    );
+    assert('achievementsView.js renders active consistency streaks',
+      achievementsViewContent.includes('renderStreaks(')
+    );
+    assert('achievementsView.js renders recently unlocked achievements',
+      achievementsViewContent.includes('renderRecentUnlocks(')
+    );
+    assert('achievementsView.js renders achievement cards with progress',
+      achievementsViewContent.includes('renderAchievementsList(') &&
+      achievementsViewContent.includes('ach-progress-fill')
+    );
+    assert('achievementsView.js filters achievements by category',
+      achievementsViewContent.includes('state.category') &&
+      achievementsViewContent.includes('bindEvents')
+    );
+    assert('achievementsView.js supports in-app toast notifications with grouping',
+      achievementsViewContent.includes('showUnlockToast(')
+    );
+
+    // Stylesheet: achievements.css
+    const achievementsCssPath = path.join(__dirname, 'css/pages/achievements.css');
+    assert('Frontend stylesheet achievements.css exists', fs.existsSync(achievementsCssPath));
+    const achievementsCssContent = fs.readFileSync(achievementsCssPath, 'utf8');
+    assert('achievements.css defines tier badges and cards',
+      achievementsCssContent.includes('.tier-bronze') &&
+      achievementsCssContent.includes('.tier-silver') &&
+      achievementsCssContent.includes('.tier-gold') &&
+      achievementsCssContent.includes('.tier-milestone')
+    );
+    assert('achievements.css defines streak card styles and animations',
+      achievementsCssContent.includes('.streak-card') &&
+      achievementsCssContent.includes('.streak-count') &&
+      achievementsCssContent.includes('.streak-flame')
+    );
+    assert('achievements.css defines achievement card lock and unlock states',
+      achievementsCssContent.includes('.achievement-card.is-unlocked') &&
+      achievementsCssContent.includes('.achievement-card.is-locked')
+    );
+    assert('achievements.css defines toast animations and responsive media queries',
+      achievementsCssContent.includes('.unlock-toast') &&
+      achievementsCssContent.includes('@media (max-width: 768px)')
+    );
+
+    // Main layout integration: css/main.css offset rule
+    const achievementsMainCssContent = fs.readFileSync(path.join(__dirname, 'css/main.css'), 'utf8');
+    assert('css/main.css defines sidebar layout offset for achievements-container',
+      achievementsMainCssContent.includes('.achievements-container')
+    );
+
+    // Dashboard integration: index.html & dashboardView.js
+    const indexHtmlPath = path.join(__dirname, 'index.html');
+    const indexHtmlContent = fs.readFileSync(indexHtmlPath, 'utf8');
+    assert('index.html contains Recent Achievements dashboard section',
+      indexHtmlContent.includes('id="dashboardRecentAchievements"')
+    );
+    const dashboardViewPath = path.join(__dirname, 'js/views/dashboardView.js');
+    const dashboardViewContent = fs.readFileSync(dashboardViewPath, 'utf8');
+    assert('dashboardView.js loads /achievements/summary and renders widgets',
+      dashboardViewContent.includes('/api/achievements/summary') &&
+      dashboardViewContent.includes('loadRecentAchievements')
+    );
+
+    // Daily Planner integration: planner.html & plannerView.js
+    assert('planner.html includes streak motivational badge container',
+      plannerHtml.includes('id="plannerStreakBadge"')
+    );
+    assert('plannerView.js loads top streak badge from /achievements/summary',
+      plannerViewContent.includes('/achievements/summary') &&
+      plannerViewContent.includes('plannerStreakBadge')
     );
 
   } catch (err) {

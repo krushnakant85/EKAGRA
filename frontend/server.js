@@ -46,7 +46,8 @@ const cleanRoutes = {
   '/calendar': 'calendar.html',
   '/settings': 'settings.html',
   '/insights': 'insights.html',
-  '/planner': 'planner.html'
+  '/planner': 'planner.html',
+  '/achievements': 'achievements.html'
 };
 
 // Register explicit clean route handlers

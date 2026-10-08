@@ -26,6 +26,7 @@ const calendarRoutes = require('./calendar.routes');
 const settingsRoutes = require('./settings.routes');
 const insightsRoutes = require('./insights.routes');
 const plannerRoutes = require('./planner.routes');
+const achievementRoutes = require('./achievement.routes');
 
 const router = express.Router();
 
@@ -53,6 +54,7 @@ router.use('/calendar', calendarRoutes);
 router.use('/settings', settingsRoutes);
 router.use('/insights', insightsRoutes);
 router.use('/planner', plannerRoutes);
+router.use('/achievements', achievementRoutes);
 
 
 

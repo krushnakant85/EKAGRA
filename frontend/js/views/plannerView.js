@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     refreshBtn: document.getElementById('refreshBtn'),
     formattedDateDisplay: document.getElementById('formattedDateDisplay'),
     isTodayBadge: document.getElementById('isTodayBadge'),
+    plannerStreakBadge: document.getElementById('plannerStreakBadge'),
     loading: document.getElementById('planner-loading'),
     error: document.getElementById('planner-error'),
     errorMsg: document.getElementById('planner-error-msg'),
@@ -210,6 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderPriorityBuckets(plan.priorityBuckets);
     renderBreakdown(plan.breakdown);
     renderCompletedItems(plan.completedItems);
+    renderStreakBadge();
 
     const hasAnyItems = (plan.progress && plan.progress.total > 0) ||
       (plan.completedItems && plan.completedItems.length > 0);
@@ -222,6 +224,28 @@ document.addEventListener('DOMContentLoaded', () => {
       if (els.empty) els.empty.classList.add('hidden');
       const bucketsSection = document.getElementById('priority-buckets-section');
       if (bucketsSection) bucketsSection.classList.remove('hidden');
+    }
+  }
+
+  async function renderStreakBadge() {
+    if (!els.plannerStreakBadge) return;
+    try {
+      const token = authService.getToken();
+      if (!token) return;
+      const res = await fetch(`${API_BASE_URL}/achievements/summary`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) return;
+      const body = await res.json();
+      const topStreak = body.data?.topStreak;
+      if (topStreak && topStreak.current > 0) {
+        els.plannerStreakBadge.textContent = `🔥 ${topStreak.current}-day ${topStreak.type} streak`;
+        els.plannerStreakBadge.classList.remove('hidden');
+      } else {
+        els.plannerStreakBadge.classList.add('hidden');
+      }
+    } catch {
+      // Non-blocking
     }
   }
 

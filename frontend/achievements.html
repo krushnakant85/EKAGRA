@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Achievements - Student Life OS</title>
+  <meta name="description" content="Recognize the progress you've earned. Track streaks, milestones, personal records, and meaningful accomplishments across Student Life OS.">
+
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/components/navbar.css">
+  <link rel="stylesheet" href="css/components/cards.css">
+  <link rel="stylesheet" href="css/components/modals.css">
+  <link rel="stylesheet" href="css/pages/dashboard.css">
+  <link rel="stylesheet" href="css/pages/achievements.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="theme-dark">
+  <!-- Header & Navigation -->
+  <header class="app-header" id="appHeader">
+    <div class="nav-container">
+      <a href="/" class="brand-link" aria-label="Student Life OS Dashboard">
+        <div class="brand-icon" aria-hidden="true">OS</div>
+        <span class="brand-title">Student Life OS</span>
+      </a>
+      <div class="nav-user-actions">
+        <div class="user-tag" id="navUserTag">
+          <div class="user-avatar-badge" id="userAvatarInitials">--</div>
+          <span id="userDisplayName">Student</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm nav-logout-btn" aria-label="Sign out of account" data-nav-logout>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="achievements-container">
+    <div class="page-shell">
+
+      <!-- Page Header -->
+      <header class="page-header achievements-header">
+        <div class="header-titles">
+          <h1 class="page-title">Achievements & Milestones</h1>
+          <p class="page-subtitle">Recognize the progress you've earned &bull; Backed by real tracking data</p>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm btn-outline reconcile-btn" id="reconcileBtn" title="Sync & Recalculate Achievements" aria-label="Sync Achievements">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            <span>Sync Progress</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Loading State -->
+      <div id="achievements-loading" class="loading-state hidden">
+        <div class="spinner"></div>
+        <p>Evaluating your accomplishments and tracking streaks...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="achievements-error" class="error-state hidden">
+        <div class="error-icon">⚠️</div>
+        <h3>Unable to Load Achievements</h3>
+        <p id="achievements-error-msg">Something went wrong while retrieving your milestones.</p>
+        <button type="button" id="retry-btn" class="btn btn-primary btn-sm">Try Again</button>
+      </div>
+
+      <!-- Content Area -->
+      <div id="achievements-content" class="achievements-layout">
+
+        <!-- In-App Toast Container for New Unlocks -->
+        <div id="unlockToastContainer" class="unlock-toast-container hidden" aria-live="polite"></div>
+
+        <!-- Summary & Completion Card -->
+        <section class="achievements-card summary-card" id="achievements-summary-card" aria-labelledby="summary-title">
+          <div class="summary-card-header">
+            <div class="card-titles">
+              <h2 class="card-title" id="summary-title">Mastery Progress</h2>
+              <p class="card-subtitle">Lifetime accomplishment milestones across all 8 modules</p>
+            </div>
+            <div class="summary-metric-pill" id="completionPill">
+              <span class="pill-number" id="unlockedCount">0</span>
+              <span class="pill-divider">/</span>
+              <span class="pill-total" id="totalCount">39</span>
+              <span class="pill-label">Unlocked</span>
+            </div>
+          </div>
+
+          <div class="progress-bar-wrapper">
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="summaryProgressBar" style="width: 0%;"></div>
+            </div>
+            <div class="progress-labels">
+              <span class="progress-percentage-label" id="summaryPercentageLabel">0%</span>
+              <span class="progress-detail-label" id="summaryDetailLabel">0 of 39 milestones achieved</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Current Streaks Section -->
+        <section class="achievements-section streaks-section" id="streaks-section" aria-labelledby="streaks-title">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-title" id="streaks-title">Active Consistency Streaks</h2>
+              <p class="section-subtitle">Consecutive active calendar days in application timezone (IST)</p>
+            </div>
+          </div>
+
+          <div class="streaks-grid" id="streaks-grid">
+            <!-- Learning Streak Card -->
+            <div class="streak-card" id="streak-card-learning">
+              <div class="streak-card-header">
+                <span class="streak-icon">📚</span>
+                <span class="streak-title">Learning</span>
+                <span class="streak-badge-active" id="badge-learning-status">Inactive</span>
+              </div>
+              <div class="streak-card-body">
+                <div class="streak-value-row">
+                  <span class="streak-flame">🔥</span>
+                  <span class="streak-count" id="streak-learning-current">0</span>
+                  <span class="streak-days-label">days</span>
+                </div>
+                <div class="streak-meta-row">
+                  <span class="streak-longest-label">Best: <strong id="streak-learning-longest">0</strong> days</span>
+                  <span class="streak-guidance" id="streak-learning-guidance">Study today to keep your streak alive.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Coding Streak Card -->
+            <div class="streak-card" id="streak-card-coding">
+              <div class="streak-card-header">
+                <span class="streak-icon">💻</span>
+                <span class="streak-title">Coding</span>
+                <span class="streak-badge-active" id="badge-coding-status">Inactive</span>
+              </div>
+              <div class="streak-card-body">
+                <div class="streak-value-row">
+                  <span class="streak-flame">🔥</span>
+                  <span class="streak-count" id="streak-coding-current">0</span>
+                  <span class="streak-days-label">days</span>
+                </div>
+                <div class="streak-meta-row">
+                  <span class="streak-longest-label">Best: <strong id="streak-coding-longest">0</strong> days</span>
+                  <span class="streak-guidance" id="streak-coding-guidance">Code today to keep your streak alive.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fitness Streak Card -->
+            <div class="streak-card" id="streak-card-fitness">
+              <div class="streak-card-header">
+                <span class="streak-icon">🏋️</span>
+                <span class="streak-title">Fitness</span>
+                <span class="streak-badge-active" id="badge-fitness-status">Inactive</span>
+              </div>
+              <div class="streak-card-body">
+                <div class="streak-value-row">
+                  <span class="streak-flame">🔥</span>
+                  <span class="streak-count" id="streak-fitness-current">0</span>
+                  <span class="streak-days-label">days</span>
+                </div>
+                <div class="streak-meta-row">
+                  <span class="streak-longest-label">Best: <strong id="streak-fitness-longest">0</strong> days</span>
+                  <span class="streak-guidance" id="streak-fitness-guidance">Workout today to keep your streak alive.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Habits Streak Card -->
+            <div class="streak-card" id="streak-card-habits">
+              <div class="streak-card-header">
+                <span class="streak-icon">🔄</span>
+                <span class="streak-title">Habits</span>
+                <span class="streak-badge-active" id="badge-habits-status">Inactive</span>
+              </div>
+              <div class="streak-card-body">
+                <div class="streak-value-row">
+                  <span class="streak-flame">🔥</span>
+                  <span class="streak-count" id="streak-habits-current">0</span>
+                  <span class="streak-days-label">days</span>
+                </div>
+                <div class="streak-meta-row">
+                  <span class="streak-longest-label">Best: <strong id="streak-habits-longest">0</strong> days</span>
+                  <span class="streak-guidance" id="streak-habits-guidance">Complete a habit today.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Nutrition Streak Card -->
+            <div class="streak-card" id="streak-card-nutrition">
+              <div class="streak-card-header">
+                <span class="streak-icon">🥗</span>
+                <span class="streak-title">Nutrition</span>
+                <span class="streak-badge-active" id="badge-nutrition-status">Inactive</span>
+              </div>
+              <div class="streak-card-body">
+                <div class="streak-value-row">
+                  <span class="streak-flame">🔥</span>
+                  <span class="streak-count" id="streak-nutrition-current">0</span>
+                  <span class="streak-days-label">days</span>
+                </div>
+                <div class="streak-meta-row">
+                  <span class="streak-longest-label">Best: <strong id="streak-nutrition-longest">0</strong> days</span>
+                  <span class="streak-guidance" id="streak-nutrition-guidance">Log meals today.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- General Activity Streak Card -->
+            <div class="streak-card" id="streak-card-general">
+              <div class="streak-card-header">
+                <span class="streak-icon">⚡</span>
+                <span class="streak-title">Overall OS</span>
+                <span class="streak-badge-active" id="badge-general-status">Inactive</span>
+              </div>
+              <div class="streak-card-body">
+                <div class="streak-value-row">
+                  <span class="streak-flame">🔥</span>
+                  <span class="streak-count" id="streak-general-current">0</span>
+                  <span class="streak-days-label">days</span>
+                </div>
+                <div class="streak-meta-row">
+                  <span class="streak-longest-label">Best: <strong id="streak-general-longest">0</strong> days</span>
+                  <span class="streak-guidance" id="streak-general-guidance">Stay active on Student Life OS today.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recently Unlocked Section -->
+        <section class="achievements-section recent-unlocks-section" id="recent-unlocks-section" aria-labelledby="recent-title">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-title" id="recent-title">Recently Unlocked</h2>
+              <p class="section-subtitle">Your latest accomplishments and milestones</p>
+            </div>
+          </div>
+          <div class="recent-unlocks-grid" id="recent-unlocks-list">
+            <!-- Injected by JS -->
+          </div>
+        </section>
+
+        <!-- All Achievements Catalog with Filters -->
+        <section class="achievements-section all-achievements-section" id="all-achievements-section" aria-labelledby="catalog-title">
+          <div class="section-header-row catalog-header-row">
+            <div>
+              <h2 class="section-title" id="catalog-title">Achievement Catalog</h2>
+              <p class="section-subtitle">All trackable milestones with real-time progression</p>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="category-filters" role="group" aria-label="Achievement Category Filters">
+              <button type="button" class="filter-pill active" data-category="all" id="filter-all">All</button>
+              <button type="button" class="filter-pill" data-category="learning" id="filter-learning">Learning</button>
+              <button type="button" class="filter-pill" data-category="coding" id="filter-coding">Coding</button>
+              <button type="button" class="filter-pill" data-category="fitness" id="filter-fitness">Fitness</button>
+              <button type="button" class="filter-pill" data-category="goals" id="filter-goals">Goals</button>
+              <button type="button" class="filter-pill" data-category="tasks_habits" id="filter-tasks-habits">Tasks & Habits</button>
+              <button type="button" class="filter-pill" data-category="productivity" id="filter-productivity">Productivity</button>
+              <button type="button" class="filter-pill" data-category="nutrition" id="filter-nutrition">Nutrition</button>
+              <button type="button" class="filter-pill" data-category="weight" id="filter-weight">Weight</button>
+            </div>
+          </div>
+
+          <!-- Achievements Grid -->
+          <div class="achievements-grid" id="achievements-grid">
+            <!-- Injected by JS -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="achievements-empty" class="empty-state hidden">
+            <div class="empty-icon-wrapper">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="8" r="7"/>
+                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+              </svg>
+            </div>
+            <h3>No achievements found</h3>
+            <p>No achievements match the selected category filter.</p>
+          </div>
+        </section>
+
+      </div>
+      <!-- /achievements-content -->
+
+    </div>
+  </main>
+
+  <script type="module" src="js/components/navbar.js"></script>
+  <script type="module" src="js/views/achievementsView.js"></script>
+</body>
+</html>
