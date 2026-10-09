@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Quality - Student Life OS</title>
+  <meta name="description" content="Audit data health, detect duplicates, flag suspicious entries, and maintain personal tracking integrity across Student Life OS.">
+
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/components/navbar.css">
+  <link rel="stylesheet" href="css/components/cards.css">
+  <link rel="stylesheet" href="css/components/modals.css">
+  <link rel="stylesheet" href="css/pages/dashboard.css">
+  <link rel="stylesheet" href="css/pages/dataQuality.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="theme-dark">
+  <!-- Header & Navigation -->
+  <header class="app-header" id="appHeader">
+    <div class="nav-container">
+      <a href="/" class="brand-link" aria-label="Student Life OS Dashboard">
+        <div class="brand-icon" aria-hidden="true">OS</div>
+        <span class="brand-title">Student Life OS</span>
+      </a>
+      <div class="nav-user-actions">
+        <div class="user-tag" id="navUserTag">
+          <div class="user-avatar-badge" id="userAvatarInitials">--</div>
+          <span id="userDisplayName">Student</span>
+        </div>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm nav-logout-btn" aria-label="Sign out of account" data-nav-logout>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="data-quality-container">
+    <div class="page-shell">
+
+      <!-- Page Header -->
+      <header class="page-header dq-header">
+        <div class="header-titles">
+          <h1 class="page-title">Data Quality & Health</h1>
+          <p class="page-subtitle">Inspect anomalies, eliminate duplicates, and maintain audit-grade tracking accuracy</p>
+        </div>
+
+        <div class="header-actions">
+          <a href="/history" class="btn btn-sm btn-outline history-link-btn" aria-label="View Full Activity History">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Activity History</span>
+          </a>
+          <button type="button" class="btn btn-sm btn-outline rescan-btn" id="rescanQualityBtn" title="Run instant data audit" aria-label="Re-scan Data Quality">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            <span>Re-Scan Quality</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Loading State -->
+      <div id="quality-loading" class="loading-state hidden">
+        <div class="spinner"></div>
+        <p>Analyzing personal data integrity and scanning anomalies...</p>
+      </div>
+
+      <!-- Error State -->
+      <div id="quality-error" class="error-state hidden">
+        <div class="error-icon">⚠️</div>
+        <h3>Unable to Run Quality Audit</h3>
+        <p id="quality-error-msg">Something went wrong while auditing database records.</p>
+        <button type="button" id="retryQualityBtn" class="btn btn-primary btn-sm">Try Again</button>
+      </div>
+
+      <!-- Content Area -->
+      <div id="quality-content" class="quality-content-layout">
+
+        <!-- Score Overview Card -->
+        <section class="quality-card score-hero-card" id="qualityScoreHeroCard" aria-labelledby="dqScoreTitle">
+          <div class="score-card-layout">
+            <div class="score-left">
+              <div class="score-numeric-wrap">
+                <span class="score-number" id="qualityScoreValue">--</span>
+                <span class="score-scale">/100</span>
+              </div>
+              <div class="score-label-wrap">
+                <div class="score-badge" id="qualityRatingBadge">Assessing...</div>
+                <h2 class="card-title" id="dqScoreTitle">Health Score</h2>
+              </div>
+            </div>
+
+            <div class="score-center">
+              <div class="formula-box">
+                <span class="formula-title">Transparent Quality Formula:</span>
+                <code>Quality Score = 100 - (Duplicates &times; 4 + Suspicious &times; 5 + Incomplete &times; 3 + Orphans &times; 2)</code>
+                <p class="formula-description" id="scoreFormulaDesc">Every record is evaluated against domain thresholds. No black boxes.</p>
+              </div>
+            </div>
+
+            <div class="score-right">
+              <div class="stat-pill">
+                <span class="stat-num" id="totalRecordsAudited">0</span>
+                <span class="stat-lbl">Records Audited</span>
+              </div>
+              <div class="stat-pill stat-pill-issues">
+                <span class="stat-num" id="totalIssuesDetected">0</span>
+                <span class="stat-lbl">Issues Detected</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Category Metric Cards -->
+        <section class="dq-categories-grid" aria-label="Issue Categories Breakdown">
+          <div class="category-card" id="catCardDuplicates">
+            <div class="cat-header">
+              <span class="cat-icon">📑</span>
+              <span class="cat-count-badge" id="countDuplicates">0</span>
+            </div>
+            <h3 class="cat-title">Potential Duplicates</h3>
+            <p class="cat-desc">Records logged with identical titles, times, or values on the same day.</p>
+          </div>
+
+          <div class="category-card" id="catCardSuspicious">
+            <div class="cat-header">
+              <span class="cat-icon">⚠️</span>
+              <span class="cat-count-badge cat-count-danger" id="countSuspicious">0</span>
+            </div>
+            <h3 class="cat-title">Suspicious Values</h3>
+            <p class="cat-desc">Physically unrealistic body weights, extreme calories, or future-dated events.</p>
+          </div>
+
+          <div class="category-card" id="catCardIncomplete">
+            <div class="cat-header">
+              <span class="cat-icon">📝</span>
+              <span class="cat-count-badge" id="countIncomplete">0</span>
+            </div>
+            <h3 class="cat-title">Incomplete Records</h3>
+            <p class="cat-desc">Zero-minute study sessions, blank meal items, or tasks with empty titles.</p>
+          </div>
+
+          <div class="category-card" id="catCardOrphans">
+            <div class="cat-header">
+              <span class="cat-icon">🔗</span>
+              <span class="cat-count-badge" id="countOrphans">0</span>
+            </div>
+            <h3 class="cat-title">Orphaned Entities</h3>
+            <p class="cat-desc">Timeline feed events referencing deleted underlying records.</p>
+          </div>
+        </section>
+
+        <!-- Issues List Section -->
+        <section class="dq-issues-section" aria-labelledby="dqIssuesTitle">
+          <div class="issues-header-row">
+            <div>
+              <h2 class="section-title" id="dqIssuesTitle">Audit Findings</h2>
+              <p class="section-subtitle">Review and resolve detected inconsistencies</p>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="issue-filter-pills" role="group" aria-label="Issue category filter">
+              <button type="button" class="issue-filter-btn active" data-filter="all" id="filterAllIssues">All Findings</button>
+              <button type="button" class="issue-filter-btn" data-filter="duplicates" id="filterDuplicates">Duplicates</button>
+              <button type="button" class="issue-filter-btn" data-filter="suspicious" id="filterSuspicious">Suspicious</button>
+              <button type="button" class="issue-filter-btn" data-filter="incomplete" id="filterIncomplete">Incomplete</button>
+              <button type="button" class="issue-filter-btn" data-filter="orphans" id="filterOrphans">Orphans</button>
+            </div>
+          </div>
+
+          <!-- Issues Table / List Container -->
+          <div class="issues-table-container">
+            <table class="issues-table" id="issuesTable">
+              <thead>
+                <tr>
+                  <th class="col-issue-cat">Category</th>
+                  <th class="col-issue-domain">Domain</th>
+                  <th class="col-issue-desc">Finding Details & Reason</th>
+                  <th class="col-issue-severity">Severity</th>
+                  <th class="col-issue-actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="issuesTableBody">
+                <!-- Dynamically populated by dataQualityView.js -->
+              </tbody>
+            </table>
+
+            <!-- Zero Issues Clean State -->
+            <div id="quality-clean-state" class="empty-state hidden">
+              <div class="clean-icon-wrapper">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2">
+                  <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                  <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+              </div>
+              <h3>Audit Passed &bull; 100% Clean</h3>
+              <p>No duplicate records, unrealistic values, incomplete data, or orphaned entries detected.</p>
+            </div>
+
+            <!-- Insufficient Data State -->
+            <div id="quality-insufficient-state" class="empty-state hidden">
+              <div class="empty-icon-wrapper">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+              </div>
+              <h3>Not Enough Tracking Data</h3>
+              <p>Track tasks, habits, study sessions, workouts, or meals to evaluate personal data quality.</p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+      <!-- /quality-content -->
+
+    </div>
+  </main>
+
+  <!-- Delete Single Confirmation Modal -->
+  <div id="dqDeleteConfirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="dqDeleteModalTitle">
+    <div class="modal-window modal-window-sm">
+      <header class="modal-header modal-header-danger">
+        <h3 class="modal-title" id="dqDeleteModalTitle">Confirm Deletion</h3>
+        <button type="button" class="modal-close-btn" id="closeDqDeleteModalBtn" aria-label="Close dialog">&times;</button>
+      </header>
+      <div class="modal-body">
+        <p class="delete-warning-text">Are you sure you want to remove this questionable record?</p>
+        <div class="delete-item-preview" id="dqDeleteItemPreview">
+          <!-- Item details -->
+        </div>
+        <div class="impact-warning-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <p>This action is irreversible and will automatically reconcile your achievements, streaks, and analytics.</p>
+        </div>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" id="cancelDqDeleteBtn" class="btn btn-sm btn-secondary">Cancel</button>
+        <button type="button" id="confirmDqDeleteBtn" class="btn btn-sm btn-danger">Yes, Delete Record</button>
+      </footer>
+    </div>
+  </div>
+
+  <script type="module" src="js/components/navbar.js"></script>
+  <script type="module" src="js/views/dataQualityView.js"></script>
+</body>
+</html>

@@ -1,0 +1,512 @@
+/* =============================================================================
+   Student Life OS — Data Quality & Health Stylesheet
+   Module 22: Activity History, Data Quality & Bulk Management
+   ============================================================================= */
+
+.data-quality-container {
+  min-height: calc(100vh - 64px);
+}
+
+/* Header */
+.dq-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.dq-header .header-titles .page-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 0.25rem 0;
+  letter-spacing: -0.02em;
+}
+
+.dq-header .header-titles .page-subtitle {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.dq-header .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.rescan-btn,
+.history-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.rescan-btn:hover,
+.history-link-btn:hover {
+  background: var(--bg-card-hover, rgba(255, 255, 255, 0.08));
+  border-color: var(--accent-primary, #6366f1);
+}
+
+/* Score Hero Card */
+.score-hero-card {
+  background: var(--bg-card, #12161f);
+  border: 1px solid var(--border-card, #1e2430);
+  border-radius: var(--radius-lg, 14px);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.score-card-layout {
+  display: grid;
+  grid-template-columns: 200px 1fr 220px;
+  gap: 2rem;
+  align-items: center;
+}
+
+.score-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+.score-numeric-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 0.2rem;
+}
+
+.score-number {
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #34d399;
+}
+
+.score-scale {
+  font-size: 1.1rem;
+  color: var(--text-muted, #94a3b8);
+  font-weight: 500;
+}
+
+.score-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.25rem;
+}
+
+.rating-excellent {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.rating-good {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.rating-warning {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.rating-danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.rating-neutral {
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.score-label-wrap .card-title {
+  font-size: 0.85rem;
+  color: var(--text-secondary, #cbd5e1);
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Formula Box */
+.score-center {
+  border-left: 1px solid var(--border-subtle, #334155);
+  border-right: 1px solid var(--border-subtle, #334155);
+  padding: 0 1.5rem;
+}
+
+.formula-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.formula-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted, #94a3b8);
+}
+
+.formula-box code {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid var(--border-subtle, #334155);
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8rem;
+  color: #a5b4fc;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.formula-description {
+  font-size: 0.8rem;
+  color: var(--text-muted, #94a3b8);
+  margin: 0;
+}
+
+/* Score Right - Stats */
+.score-right {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.stat-pill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid var(--border-subtle, #334155);
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+}
+
+.stat-pill-issues {
+  border-color: rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.stat-num {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-family: var(--font-heading, sans-serif);
+  color: var(--text-primary);
+}
+
+.stat-lbl {
+  font-size: 0.775rem;
+  color: var(--text-muted, #94a3b8);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Category Grid */
+.dq-categories-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.category-card {
+  background: var(--bg-card, #12161f);
+  border: 1px solid var(--border-card, #1e2430);
+  border-radius: var(--radius-lg, 14px);
+  padding: 1.25rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.category-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(99, 102, 241, 0.4);
+}
+
+.cat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.cat-icon {
+  font-size: 1.5rem;
+}
+
+.cat-count-badge {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.cat-count-danger {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+.cat-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 0.35rem 0;
+}
+
+.cat-desc {
+  font-size: 0.8rem;
+  color: var(--text-secondary, #cbd5e1);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Issues Section */
+.dq-issues-section {
+  background: var(--bg-card, #12161f);
+  border: 1px solid var(--border-card, #1e2430);
+  border-radius: var(--radius-lg, 14px);
+  padding: 1.5rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.issues-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.issues-header-row .section-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 0.25rem 0;
+}
+
+.issues-header-row .section-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.issue-filter-pills {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.issue-filter-btn {
+  background: transparent;
+  border: 1px solid var(--border-subtle, #334155);
+  color: var(--text-muted, #94a3b8);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.issue-filter-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.issue-filter-btn.active {
+  background: var(--accent-primary, #6366f1);
+  border-color: var(--accent-primary, #6366f1);
+  color: white;
+}
+
+/* Issues Table */
+.issues-table-container {
+  overflow-x: auto;
+  border-radius: var(--radius-md, 8px);
+  border: 1px solid var(--border-subtle, #334155);
+}
+
+.issues-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  text-align: left;
+}
+
+.issues-table thead {
+  background: rgba(15, 23, 42, 0.8);
+  border-bottom: 1px solid var(--border-subtle, #334155);
+}
+
+.issues-table th {
+  padding: 0.85rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted, #94a3b8);
+}
+
+.issues-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  vertical-align: middle;
+  color: var(--text-secondary, #cbd5e1);
+}
+
+.issues-table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+.col-issue-cat { width: 140px; }
+.col-issue-domain { width: 120px; }
+.col-issue-desc { min-width: 300px; }
+.col-issue-severity { width: 100px; }
+.col-issue-actions { width: 180px; text-align: right; }
+
+/* Issue Badges */
+.badge-cat {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.badge-duplicate {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.badge-suspicious {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.badge-incomplete {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.badge-orphan {
+  background: rgba(168, 85, 247, 0.15);
+  color: #c084fc;
+  border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.severity-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+}
+
+.severity-high {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+.severity-medium {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fbbf24;
+}
+
+.severity-low {
+  background: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+}
+
+.issue-entity-title {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.2rem;
+}
+
+.issue-reason-text {
+  font-size: 0.8rem;
+  color: var(--text-muted, #94a3b8);
+}
+
+/* Clean State */
+.clean-icon-wrapper {
+  margin-bottom: 1rem;
+}
+
+/* Responsive Media Queries */
+@media (max-width: 1024px) {
+  .score-card-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .score-center {
+    grid-column: span 2;
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid var(--border-subtle, #334155);
+    border-bottom: 1px solid var(--border-subtle, #334155);
+    padding: 1rem 0;
+  }
+
+  .dq-categories-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .score-card-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .score-center {
+    grid-column: span 1;
+  }
+
+  .dq-categories-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dq-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .issues-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

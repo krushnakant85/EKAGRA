@@ -69,7 +69,9 @@ async function runTests() {
       { path: '/analytics', titleSnippet: 'Analytics' },
       { path: '/timeline', titleSnippet: 'Timeline' },
       { path: '/insights', titleSnippet: 'Insights' },
-      { path: '/achievements', titleSnippet: 'Achievements' }
+      { path: '/achievements', titleSnippet: 'Achievements' },
+      { path: '/history', titleSnippet: 'Activity History' },
+      { path: '/data-quality', titleSnippet: 'Data Quality' }
     ];
 
     // 1. Verify all clean routes return 200 and relevant HTML
@@ -111,6 +113,20 @@ async function runTests() {
       'Direct .html route /achievements.html returns 200',
       achievementsHtmlRes.statusCode === 200 && achievementsHtmlRes.headers['content-type'].includes('text/html'),
       `(Status: ${achievementsHtmlRes.statusCode})`
+    );
+
+    const historyHtmlRes = await makeRequest(server, '/history.html');
+    assert(
+      'Direct .html route /history.html returns 200',
+      historyHtmlRes.statusCode === 200 && historyHtmlRes.headers['content-type'].includes('text/html'),
+      `(Status: ${historyHtmlRes.statusCode})`
+    );
+
+    const dataQualityHtmlRes = await makeRequest(server, '/data-quality.html');
+    assert(
+      'Direct .html route /data-quality.html returns 200',
+      dataQualityHtmlRes.statusCode === 200 && dataQualityHtmlRes.headers['content-type'].includes('text/html'),
+      `(Status: ${dataQualityHtmlRes.statusCode})`
     );
 
     // 3. Verify static assets return 200 with correct Content-Type
@@ -626,6 +642,174 @@ async function runTests() {
     assert('plannerView.js loads top streak badge from /achievements/summary',
       plannerViewContent.includes('/achievements/summary') &&
       plannerViewContent.includes('plannerStreakBadge')
+    );
+
+    // =========================================================================
+    // Module 22: Data Quality, Activity History & Bulk Management Verification
+    // =========================================================================
+    console.log('\n--- Module 22: Activity History & Data Quality UI Checks ---');
+
+    // History Page: history.html
+    const historyHtmlPath = path.join(__dirname, 'history.html');
+    assert('Frontend template history.html exists on disk', fs.existsSync(historyHtmlPath));
+    const historyHtml = fs.readFileSync(historyHtmlPath, 'utf8');
+    assert('history.html links css/main.css', historyHtml.includes('href="css/main.css"'));
+    assert('history.html links css/pages/history.css', historyHtml.includes('href="css/pages/history.css"'));
+    assert('history.html links css/components/modals.css', historyHtml.includes('href="css/components/modals.css"'));
+    assert('history.html imports navbar.js module', historyHtml.includes('src="js/components/navbar.js"'));
+    assert('history.html imports historyView.js module', historyHtml.includes('src="js/views/historyView.js"'));
+    assert('history.html includes search input and clear button',
+      historyHtml.includes('id="historySearchInput"') &&
+      historyHtml.includes('id="clearSearchBtn"')
+    );
+    assert('history.html includes activity type dropdown', historyHtml.includes('id="historyTypeSelect"'));
+    assert('history.html includes start and end date pickers',
+      historyHtml.includes('id="historyStartDate"') &&
+      historyHtml.includes('id="historyEndDate"')
+    );
+    assert('history.html includes sort order selector', historyHtml.includes('id="historySortSelect"'));
+    assert('history.html includes bulk action floating bar',
+      historyHtml.includes('id="bulkActionBar"') &&
+      historyHtml.includes('id="bulkDeleteBtn"')
+    );
+    assert('history.html includes activity table and select-all checkbox',
+      historyHtml.includes('id="historyTable"') &&
+      historyHtml.includes('id="selectAllCheckbox"')
+    );
+    assert('history.html includes pagination controls',
+      historyHtml.includes('id="historyPagination"') &&
+      historyHtml.includes('id="prevPageBtn"') &&
+      historyHtml.includes('id="nextPageBtn"')
+    );
+    assert('history.html includes activity detail modal',
+      historyHtml.includes('id="activityDetailModal"') &&
+      historyHtml.includes('id="detailModalBody"')
+    );
+    assert('history.html includes single delete confirmation modal',
+      historyHtml.includes('id="deleteConfirmModal"') &&
+      historyHtml.includes('id="confirmDeleteBtn"')
+    );
+    assert('history.html includes bulk delete confirmation modal',
+      historyHtml.includes('id="bulkDeleteConfirmModal"') &&
+      historyHtml.includes('id="confirmBulkDeleteBtn"')
+    );
+
+    // History View: historyView.js
+    const historyViewPath = path.join(__dirname, 'js/views/historyView.js');
+    assert('Frontend view historyView.js exists on disk', fs.existsSync(historyViewPath));
+    const historyViewContent = fs.readFileSync(historyViewPath, 'utf8');
+    assert('historyView.js initializes navbar', historyViewContent.includes('initNavbar()'));
+    assert('historyView.js queries /activity-history with pagination and filters',
+      historyViewContent.includes('/activity-history') &&
+      historyViewContent.includes('loadHistory')
+    );
+    assert('historyView.js supports single item deletion',
+      historyViewContent.includes('executeSingleDelete') &&
+      historyViewContent.includes('DELETE')
+    );
+    assert('historyView.js supports bulk deletion',
+      historyViewContent.includes('executeBulkDelete') &&
+      historyViewContent.includes('/activity-history/bulk-delete')
+    );
+    assert('historyView.js supports CSV history export',
+      historyViewContent.includes('exportHistory') &&
+      historyViewContent.includes('/activity-history/export')
+    );
+    assert('historyView.js formats timestamps in IST (Asia/Kolkata)',
+      historyViewContent.includes('Asia/Kolkata')
+    );
+
+    // History Stylesheet: history.css
+    const historyCssPath = path.join(__dirname, 'css/pages/history.css');
+    assert('Frontend stylesheet history.css exists on disk', fs.existsSync(historyCssPath));
+    const historyCssContent = fs.readFileSync(historyCssPath, 'utf8');
+    assert('history.css styles domain type badges',
+      historyCssContent.includes('.type-task') &&
+      historyCssContent.includes('.type-study') &&
+      historyCssContent.includes('.type-workout')
+    );
+    assert('history.css styles bulk action floating bar', historyCssContent.includes('.bulk-action-bar'));
+    assert('history.css defines mobile responsive media queries', historyCssContent.includes('@media (max-width: 768px)'));
+
+    // Data Quality Page: data-quality.html
+    const dataQualityHtmlPath = path.join(__dirname, 'data-quality.html');
+    assert('Frontend template data-quality.html exists on disk', fs.existsSync(dataQualityHtmlPath));
+    const dataQualityHtml = fs.readFileSync(dataQualityHtmlPath, 'utf8');
+    assert('data-quality.html links css/main.css', dataQualityHtml.includes('href="css/main.css"'));
+    assert('data-quality.html links css/pages/dataQuality.css', dataQualityHtml.includes('href="css/pages/dataQuality.css"'));
+    assert('data-quality.html imports navbar.js module', dataQualityHtml.includes('src="js/components/navbar.js"'));
+    assert('data-quality.html imports dataQualityView.js module', dataQualityHtml.includes('src="js/views/dataQualityView.js"'));
+    assert('data-quality.html displays transparent scoring hero card',
+      dataQualityHtml.includes('id="qualityScoreHeroCard"') &&
+      dataQualityHtml.includes('id="qualityScoreValue"')
+    );
+    assert('data-quality.html displays category breakdown cards',
+      dataQualityHtml.includes('id="catCardDuplicates"') &&
+      dataQualityHtml.includes('id="catCardSuspicious"') &&
+      dataQualityHtml.includes('id="catCardIncomplete"') &&
+      dataQualityHtml.includes('id="catCardOrphans"')
+    );
+    assert('data-quality.html displays findings table and filter pills',
+      dataQualityHtml.includes('id="issuesTable"') &&
+      dataQualityHtml.includes('id="filterAllIssues"')
+    );
+    assert('data-quality.html displays clean state and insufficient state',
+      dataQualityHtml.includes('id="quality-clean-state"') &&
+      dataQualityHtml.includes('id="quality-insufficient-state"')
+    );
+    assert('data-quality.html includes delete confirmation modal',
+      dataQualityHtml.includes('id="dqDeleteConfirmModal"') &&
+      dataQualityHtml.includes('id="confirmDqDeleteBtn"')
+    );
+
+    // Data Quality View: dataQualityView.js
+    const dataQualityViewPath = path.join(__dirname, 'js/views/dataQualityView.js');
+    assert('Frontend view dataQualityView.js exists on disk', fs.existsSync(dataQualityViewPath));
+    const dataQualityViewContent = fs.readFileSync(dataQualityViewPath, 'utf8');
+    assert('dataQualityView.js initializes navbar', dataQualityViewContent.includes('initNavbar()'));
+    assert('dataQualityView.js fetches /data-quality endpoint', dataQualityViewContent.includes('/data-quality'));
+    assert('dataQualityView.js renders health score and rating badge',
+      dataQualityViewContent.includes('renderScore') &&
+      dataQualityViewContent.includes('ratingBadge')
+    );
+    assert('dataQualityView.js renders category breakdown counters',
+      dataQualityViewContent.includes('countDuplicates') &&
+      dataQualityViewContent.includes('countSuspicious') &&
+      dataQualityViewContent.includes('countIncomplete') &&
+      dataQualityViewContent.includes('countOrphans')
+    );
+    assert('dataQualityView.js supports filtering findings by category',
+      dataQualityViewContent.includes('renderFindings') &&
+      dataQualityViewContent.includes('filterButtons')
+    );
+    assert('dataQualityView.js supports resolving/deleting problematic records',
+      dataQualityViewContent.includes('executeDelete') &&
+      dataQualityViewContent.includes('DELETE')
+    );
+
+    // Data Quality Stylesheet: dataQuality.css
+    const dataQualityCssPath = path.join(__dirname, 'css/pages/dataQuality.css');
+    assert('Frontend stylesheet dataQuality.css exists on disk', fs.existsSync(dataQualityCssPath));
+    const dataQualityCssContent = fs.readFileSync(dataQualityCssPath, 'utf8');
+    assert('dataQuality.css styles rating badges',
+      dataQualityCssContent.includes('.rating-excellent') &&
+      dataQualityCssContent.includes('.rating-good') &&
+      dataQualityCssContent.includes('.rating-danger')
+    );
+    assert('dataQuality.css styles category and severity badges',
+      dataQualityCssContent.includes('.badge-duplicate') &&
+      dataQualityCssContent.includes('.badge-suspicious') &&
+      dataQualityCssContent.includes('.severity-high')
+    );
+    assert('dataQuality.css defines responsive media queries', dataQualityCssContent.includes('@media (max-width: 768px)'));
+
+    // Layout integration: css/main.css offset rule
+    const module22MainCssContent = fs.readFileSync(path.join(__dirname, 'css/main.css'), 'utf8');
+    assert('css/main.css defines sidebar layout offset for history-container',
+      module22MainCssContent.includes('.history-container')
+    );
+    assert('css/main.css defines sidebar layout offset for data-quality-container',
+      module22MainCssContent.includes('.data-quality-container')
     );
 
   } catch (err) {

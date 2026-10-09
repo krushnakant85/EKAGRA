@@ -159,6 +159,8 @@ async function runTests() {
     '/insights',
     '/achievements',
     '/timeline',
+    '/history',
+    '/data-quality',
     '/calendar',
     '/settings',
     '/profile'
@@ -171,7 +173,7 @@ async function runTests() {
 
   recordResult(
     3,
-    'All 16 clean navigation routes are defined in NAV_ITEMS',
+    'All 18 clean navigation routes are defined in NAV_ITEMS',
     routesMatch,
     `Actual: ${JSON.stringify(actualRoutes)}`
   );
@@ -475,7 +477,7 @@ async function runTests() {
     typeof navbarModule.normalizePath === 'function' &&
     typeof navbarModule.getInitials === 'function' &&
     Array.isArray(navbarModule.NAV_ITEMS) &&
-    navbarModule.NAV_ITEMS.length === 16;
+    navbarModule.NAV_ITEMS.length === 18;
 
   recordResult(
     14,

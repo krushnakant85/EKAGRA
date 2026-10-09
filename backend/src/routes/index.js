@@ -27,6 +27,8 @@ const settingsRoutes = require('./settings.routes');
 const insightsRoutes = require('./insights.routes');
 const plannerRoutes = require('./planner.routes');
 const achievementRoutes = require('./achievement.routes');
+const historyRoutes = require('./history.routes');
+const dataQualityRoutes = require('./dataQuality.routes');
 
 const router = express.Router();
 
@@ -55,6 +57,8 @@ router.use('/settings', settingsRoutes);
 router.use('/insights', insightsRoutes);
 router.use('/planner', plannerRoutes);
 router.use('/achievements', achievementRoutes);
+router.use('/activity-history', historyRoutes);
+router.use('/data-quality', dataQualityRoutes);
 
 
 
