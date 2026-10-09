@@ -71,7 +71,9 @@ async function runTests() {
       { path: '/insights', titleSnippet: 'Insights' },
       { path: '/achievements', titleSnippet: 'Achievements' },
       { path: '/history', titleSnippet: 'Activity History' },
-      { path: '/data-quality', titleSnippet: 'Data Quality' }
+      { path: '/data-quality', titleSnippet: 'Data Quality' },
+      { path: '/backup', titleSnippet: 'Backup & Restore' },
+      { path: '/backup-restore', titleSnippet: 'Backup & Restore' }
     ];
 
     // 1. Verify all clean routes return 200 and relevant HTML
@@ -810,6 +812,108 @@ async function runTests() {
     );
     assert('css/main.css defines sidebar layout offset for data-quality-container',
       module22MainCssContent.includes('.data-quality-container')
+    );
+
+    // Module 23: Data Backup, Import & Restore UI & Asset Checks
+    console.log('\n--- Module 23: Data Backup, Import & Restore UI Checks ---');
+
+    // Frontend Template: backup.html
+    const backupHtmlPath = path.join(__dirname, 'backup.html');
+    assert('Frontend template backup.html exists on disk', fs.existsSync(backupHtmlPath));
+    const backupHtml = fs.readFileSync(backupHtmlPath, 'utf8');
+    assert('backup.html links css/main.css', backupHtml.includes('css/main.css'));
+    assert('backup.html links css/pages/backup.css', backupHtml.includes('css/pages/backup.css'));
+    assert('backup.html links css/components/modals.css', backupHtml.includes('css/components/modals.css'));
+    assert('backup.html imports navbar.js module', backupHtml.includes('js/components/navbar.js'));
+    assert('backup.html imports backupView.js module', backupHtml.includes('js/views/backupView.js'));
+    assert('backup.html includes create backup button and header',
+      backupHtml.includes('id="btnCreateBackup"') &&
+      backupHtml.includes('Backup & Restore Center')
+    );
+    assert('backup.html displays overview card and 15 entity chips',
+      backupHtml.includes('id="entitiesChipsGrid"') &&
+      backupHtml.includes('Subjects') &&
+      backupHtml.includes('User Settings')
+    );
+    assert('backup.html displays persistent backup history table and refresh button',
+      backupHtml.includes('id="backupHistoryTable"') &&
+      backupHtml.includes('id="backupHistoryTableBody"') &&
+      backupHtml.includes('id="btnRefreshHistory"') &&
+      backupHtml.includes('id="historyEmptyState"')
+    );
+    assert('backup.html includes upload dropzone and hidden file input',
+      backupHtml.includes('id="uploadDropzone"') &&
+      backupHtml.includes('id="backupFileInput"') &&
+      backupHtml.includes('accept=".json,.csv"')
+    );
+    assert('backup.html includes selected file meta card',
+      backupHtml.includes('id="selectedFileInfo"') &&
+      backupHtml.includes('id="btnPreviewImport"') &&
+      backupHtml.includes('id="btnRemoveFile"')
+    );
+    assert('backup.html includes pre-import preview dry run analysis card',
+      backupHtml.includes('id="importPreviewCard"') &&
+      backupHtml.includes('id="previewValidationBadge"') &&
+      backupHtml.includes('id="previewTotalRecords"') &&
+      backupHtml.includes('id="previewEntityPills"')
+    );
+    assert('backup.html includes duplicates conflict box and items list',
+      backupHtml.includes('id="previewConflictsBox"') &&
+      backupHtml.includes('id="duplicatesList"')
+    );
+    assert('backup.html provides restore strategy selector with merge and replace',
+      backupHtml.includes('id="radioStrategyMerge"') &&
+      backupHtml.includes('id="radioStrategyReplace"') &&
+      backupHtml.includes('id="replaceWarningContainer"') &&
+      backupHtml.includes('id="chkConfirmReplace"')
+    );
+    assert('backup.html includes replace safety confirmation modal with RESTORE input',
+      backupHtml.includes('id="modalConfirmReplace"') &&
+      backupHtml.includes('id="replaceConfirmInput"') &&
+      backupHtml.includes('id="btnConfirmReplaceModal"')
+    );
+    assert('backup.html includes snapshot deletion confirmation modal',
+      backupHtml.includes('id="modalDeleteBackup"') &&
+      backupHtml.includes('id="btnConfirmDeleteBackupModal"')
+    );
+
+    // Frontend View: backupView.js
+    const backupViewPath = path.join(__dirname, 'js/views/backupView.js');
+    assert('Frontend view backupView.js exists on disk', fs.existsSync(backupViewPath));
+    const backupViewContent = fs.readFileSync(backupViewPath, 'utf8');
+    assert('backupView.js initializes navbar', backupViewContent.includes('initNavbar()'));
+    assert('backupView.js queries /backup/history endpoint', backupViewContent.includes('/backup/history'));
+    assert('backupView.js calls /backup/create endpoint', backupViewContent.includes('/backup/create'));
+    assert('backupView.js calls /backup/preview endpoint', backupViewContent.includes('/backup/preview'));
+    assert('backupView.js calls /backup/restore endpoint', backupViewContent.includes('/backup/restore'));
+    assert('backupView.js supports snapshot download', backupViewContent.includes('/download'));
+    assert('backupView.js supports snapshot deletion', backupViewContent.includes('DELETE'));
+    assert('backupView.js formats timestamps in IST (Asia/Kolkata)', backupViewContent.includes('Asia/Kolkata'));
+
+    // Frontend Stylesheet: backup.css
+    const backupCssPath = path.join(__dirname, 'css/pages/backup.css');
+    assert('Frontend stylesheet backup.css exists on disk', fs.existsSync(backupCssPath));
+    const backupCssContent = fs.readFileSync(backupCssPath, 'utf8');
+    assert('backup.css styles backup cards and overview',
+      backupCssContent.includes('.backup-card') &&
+      backupCssContent.includes('.overview-card') &&
+      backupCssContent.includes('.entity-chip')
+    );
+    assert('backup.css styles upload dropzone with drag hover state',
+      backupCssContent.includes('.upload-dropzone') &&
+      backupCssContent.includes('.upload-dropzone.dragover')
+    );
+    assert('backup.css styles strategy options and tags',
+      backupCssContent.includes('.strategy-option') &&
+      backupCssContent.includes('.tag-safe') &&
+      backupCssContent.includes('.tag-destructive')
+    );
+    assert('backup.css defines responsive media queries', backupCssContent.includes('@media (max-width: 640px)'));
+
+    // Layout integration: css/main.css offset rule
+    const module23MainCssContent = fs.readFileSync(path.join(__dirname, 'css/main.css'), 'utf8');
+    assert('css/main.css defines sidebar layout offset for backup-container',
+      module23MainCssContent.includes('.backup-container')
     );
 
   } catch (err) {

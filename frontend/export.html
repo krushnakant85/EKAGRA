@@ -83,10 +83,16 @@
   <!-- Main Container -->
   <main class="dashboard-container">
     <div class="page-shell">
-      <header class="animate-fade-in" style="margin-bottom: 2rem;">
+      <header class="animate-fade-in" style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
         <div>
           <h1 style="font-size: 1.75rem; font-weight: 700; color: var(--text-main);">Data Export & Backup</h1>
           <p style="color: var(--text-secondary); margin-top: 0.5rem;">Securely download your personal data for backup and analysis.</p>
+        </div>
+        <div>
+          <a href="/backup" class="btn btn-outline btn-sm" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+            <span>Backup & Restore Center</span>
+          </a>
         </div>
       </header>
 

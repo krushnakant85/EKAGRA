@@ -29,6 +29,7 @@ const plannerRoutes = require('./planner.routes');
 const achievementRoutes = require('./achievement.routes');
 const historyRoutes = require('./history.routes');
 const dataQualityRoutes = require('./dataQuality.routes');
+const backupRoutes = require('./backup.routes');
 
 const router = express.Router();
 
@@ -59,6 +60,7 @@ router.use('/planner', plannerRoutes);
 router.use('/achievements', achievementRoutes);
 router.use('/activity-history', historyRoutes);
 router.use('/data-quality', dataQualityRoutes);
+router.use('/backup', backupRoutes);
 
 
 

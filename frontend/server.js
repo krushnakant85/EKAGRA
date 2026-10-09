@@ -49,7 +49,9 @@ const cleanRoutes = {
   '/planner': 'planner.html',
   '/achievements': 'achievements.html',
   '/history': 'history.html',
-  '/data-quality': 'data-quality.html'
+  '/data-quality': 'data-quality.html',
+  '/backup': 'backup.html',
+  '/backup-restore': 'backup.html'
 };
 
 // Register explicit clean route handlers

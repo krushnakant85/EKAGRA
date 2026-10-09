@@ -161,9 +161,13 @@ export function getInitials(name) {
 export function buildNavbarMarkup(currentPath) {
   const normCurrent = normalizePath(currentPath);
 
-  // Determine current page title
   const currentItem = NAV_ITEMS.find((item) => item.path === normCurrent);
-  const pageTitle = currentItem ? currentItem.label : 'Dashboard';
+  let pageTitle = currentItem ? currentItem.label : 'Dashboard';
+  if (normCurrent === '/backup' || normCurrent === '/backup-restore') {
+    pageTitle = 'Backup & Restore';
+  } else if (normCurrent === '/export') {
+    pageTitle = 'Export Data';
+  }
 
   // Desktop sidebar navigation links
   const desktopLinksHtml = NAV_ITEMS.map((item) => {
