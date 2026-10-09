@@ -73,7 +73,9 @@ async function runTests() {
       { path: '/history', titleSnippet: 'Activity History' },
       { path: '/data-quality', titleSnippet: 'Data Quality' },
       { path: '/backup', titleSnippet: 'Backup & Restore' },
-      { path: '/backup-restore', titleSnippet: 'Backup & Restore' }
+      { path: '/backup-restore', titleSnippet: 'Backup & Restore' },
+      { path: '/reports', titleSnippet: 'Progress Reports' },
+      { path: '/progress-reports', titleSnippet: 'Progress Reports' }
     ];
 
     // 1. Verify all clean routes return 200 and relevant HTML
@@ -1014,6 +1016,113 @@ async function runTests() {
     const module24MainCssContent = fs.readFileSync(path.join(__dirname, 'css/main.css'), 'utf8');
     assert('css/main.css defines sidebar layout offset for search-container',
       module24MainCssContent.includes('.search-container')
+    );
+
+    // Module 25: Progress Reports & Period Comparisons UI & Asset Checks
+    console.log('\n--- Module 25: Progress Reports & Period Comparisons UI Checks ---');
+
+    // Clean routes
+    const resReportsRoute = await makeRequest(server, '/reports');
+    assert('Clean route /reports serves 200 OK', resReportsRoute.statusCode === 200);
+
+    const resProgReportsRoute = await makeRequest(server, '/progress-reports');
+    assert('Clean route /progress-reports serves 200 OK', resProgReportsRoute.statusCode === 200);
+
+    // Frontend Template: reports.html
+    const reportsHtmlPath = path.join(__dirname, 'reports.html');
+    assert('Frontend template reports.html exists on disk', fs.existsSync(reportsHtmlPath));
+    const reportsHtml = fs.readFileSync(reportsHtmlPath, 'utf8');
+    assert('reports.html links css/main.css', reportsHtml.includes('href="css/main.css"'));
+    assert('reports.html links css/pages/reports.css', reportsHtml.includes('href="css/pages/reports.css"'));
+    assert('reports.html imports navbar.js module', reportsHtml.includes('src="js/components/navbar.js"'));
+    assert('reports.html imports reportsView.js module', reportsHtml.includes('src="js/views/reportsView.js"'));
+    assert('reports.html includes print report and export CSV buttons',
+      reportsHtml.includes('id="printReportBtn"') &&
+      reportsHtml.includes('id="exportReportCsvBtn"') &&
+      reportsHtml.includes('id="refreshReportBtn"')
+    );
+    assert('reports.html includes period presets group (this_week, last_week, this_month, etc.)',
+      reportsHtml.includes('id="periodPresetsGroup"') &&
+      reportsHtml.includes('data-period="this_week"') &&
+      reportsHtml.includes('data-period="last_week"') &&
+      reportsHtml.includes('data-period="this_month"') &&
+      reportsHtml.includes('data-period="last_month"') &&
+      reportsHtml.includes('data-period="last_7_days"') &&
+      reportsHtml.includes('data-period="last_30_days"')
+    );
+    assert('reports.html includes custom range form with date fields',
+      reportsHtml.includes('id="customRangeForm"') &&
+      reportsHtml.includes('id="reportStartDate"') &&
+      reportsHtml.includes('id="reportEndDate"') &&
+      reportsHtml.includes('id="applyCustomRangeBtn"')
+    );
+    assert('reports.html includes explicit reporting boundaries bar',
+      reportsHtml.includes('id="periodBoundariesBar"') &&
+      reportsHtml.includes('id="curPeriodDateRange"') &&
+      reportsHtml.includes('id="prevPeriodDateRange"')
+    );
+    assert('reports.html includes transparent scorecard section and highlights',
+      reportsHtml.includes('id="scorecardCard"') &&
+      reportsHtml.includes('id="scorecardConfidencePill"') &&
+      reportsHtml.includes('id="scorecardImprovementsList"') &&
+      reportsHtml.includes('id="scorecardDeclinesList"') &&
+      reportsHtml.includes('id="scorecardTargetsList"') &&
+      reportsHtml.includes('id="scorecardGapsList"')
+    );
+    assert('reports.html includes summary KPI cards across core domains',
+      reportsHtml.includes('id="kpiGrid"') &&
+      reportsHtml.includes('id="kpiStudyHours"') &&
+      reportsHtml.includes('id="kpiCodingHours"') &&
+      reportsHtml.includes('id="kpiTasksDone"') &&
+      reportsHtml.includes('id="kpiGoalsAchieved"') &&
+      reportsHtml.includes('id="kpiWorkoutsCount"') &&
+      reportsHtml.includes('id="kpiCaloriesAvg"')
+    );
+    assert('reports.html includes period comparison table, goals in period, achievements in period, and trends',
+      reportsHtml.includes('id="summaryComparisonTable"') &&
+      reportsHtml.includes('id="goalsCompletedContainer"') &&
+      reportsHtml.includes('id="achievementsUnlockedContainer"') &&
+      reportsHtml.includes('id="dailyTrendTable"')
+    );
+
+    // Frontend View: reportsView.js
+    const reportsViewPath = path.join(__dirname, 'js/views/reportsView.js');
+    assert('Frontend view reportsView.js exists on disk', fs.existsSync(reportsViewPath));
+    const reportsViewContent = fs.readFileSync(reportsViewPath, 'utf8');
+    assert('reportsView.js initializes navbar', reportsViewContent.includes('renderNavbar()'));
+    assert('reportsView.js fetches report data via reportsService', reportsViewContent.includes('reportsService.getProgressReport'));
+    assert('reportsView.js triggers CSV export', reportsViewContent.includes('reportsService.downloadReportCsv'));
+    assert('reportsView.js supports window.print', reportsViewContent.includes('window.print()'));
+
+    // Frontend Service: reportsService.js
+    const reportsServicePath = path.join(__dirname, 'js/services/reportsService.js');
+    assert('Frontend service reportsService.js exists on disk', fs.existsSync(reportsServicePath));
+    const reportsServiceContent = fs.readFileSync(reportsServicePath, 'utf8');
+    assert('reportsService.js calls /reports/progress and /reports/export/csv',
+      reportsServiceContent.includes('/reports/progress') &&
+      reportsServiceContent.includes('/reports/export/csv')
+    );
+
+    // Frontend Stylesheet: reports.css
+    const reportsCssPath = path.join(__dirname, 'css/pages/reports.css');
+    assert('Frontend stylesheet reports.css exists on disk', fs.existsSync(reportsCssPath));
+    const reportsCssContent = fs.readFileSync(reportsCssPath, 'utf8');
+    assert('reports.css styles delta badges and scorecard confidence',
+      reportsCssContent.includes('.kpi-diff-badge') &&
+      reportsCssContent.includes('.badge-improved') &&
+      reportsCssContent.includes('.badge-declined') &&
+      reportsCssContent.includes('.confidence-pill')
+    );
+    assert('reports.css defines print media styles (@media print)',
+      reportsCssContent.includes('@media print') &&
+      reportsCssContent.includes('page-break-inside')
+    );
+    assert('reports.css defines responsive media queries', reportsCssContent.includes('@media (max-width: 768px)'));
+
+    // Layout integration: css/main.css offset rule
+    const module25MainCssContent = fs.readFileSync(path.join(__dirname, 'css/main.css'), 'utf8');
+    assert('css/main.css defines sidebar layout offset for reports-container',
+      module25MainCssContent.includes('.reports-container')
     );
 
   } catch (err) {

@@ -169,6 +169,8 @@ export function buildNavbarMarkup(currentPath) {
     pageTitle = 'Export Data';
   } else if (normCurrent === '/search') {
     pageTitle = 'Advanced Search & Views';
+  } else if (normCurrent === '/reports' || normCurrent === '/progress-reports') {
+    pageTitle = 'Progress Reports';
   }
 
   // Desktop sidebar navigation links
