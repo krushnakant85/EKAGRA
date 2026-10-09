@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced Search &amp; Saved Views - Student Life OS</title>
+  <meta name="description" content="Unified search across tasks, habits, goals, learning, coding, workouts, meals, and history with powerful filters and user-scoped saved views.">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/pages/search.css">
+  <link rel="stylesheet" href="css/components/modals.css">
+</head>
+<body>
+  <!-- Persistent Navigation Header (Sidebar + Slim Topbar) -->
+  <header class="app-header" id="appHeader"></header>
+
+  <main class="search-container" id="searchContainer">
+    <div class="page-shell">
+      <!-- Page Header & Action Bar -->
+      <section class="search-header-section" aria-labelledby="searchPageHeading">
+        <div class="search-title-wrapper">
+          <div class="search-title-icon" aria-hidden="true">🔍</div>
+          <div>
+            <h1 id="searchPageHeading" class="search-title">Advanced Search &amp; Saved Views</h1>
+            <p class="search-subtitle">Search, filter, and inspect records across your entire Student Life OS with user-scoped saved views.</p>
+          </div>
+        </div>
+        <div class="search-header-actions">
+          <button type="button" class="btn btn-secondary" id="saveCurrentViewBtn" title="Save current search &amp; filter configuration">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Save Current View
+          </button>
+        </div>
+      </section>
+
+      <!-- Saved Views Bar -->
+      <section class="saved-views-section" id="savedViewsSection" aria-label="Saved Views">
+        <div class="saved-views-header">
+          <span class="saved-views-label">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Saved Views:
+          </span>
+          <div class="saved-views-list" id="savedViewsList">
+            <span class="saved-views-loading text-muted">Loading saved views...</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active View Notice Banner (Shown when a saved view is currently loaded) -->
+      <div class="active-view-banner hidden" id="activeViewBanner" role="status">
+        <div class="active-view-meta">
+          <span class="active-view-tag">Active Saved View</span>
+          <strong id="activeViewName" class="active-view-name">View Name</strong>
+          <span id="activeViewDesc" class="active-view-desc text-muted"></span>
+        </div>
+        <div class="active-view-actions">
+          <button type="button" class="btn btn-sm btn-secondary" id="updateLoadedViewBtn">Update View</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="clearActiveViewBtn" title="Detach from saved view">Detach &times;</button>
+        </div>
+      </div>
+
+      <!-- Search Toolbar Card -->
+      <section class="search-toolbar-card" aria-label="Search Controls">
+        <!-- Main Search Bar -->
+        <div class="search-input-group">
+          <svg class="search-input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="search" id="advancedSearchInput" class="search-input-field" placeholder="Search tasks, habits, goals, learning, coding, workouts, meals, history..." autocomplete="off" spellcheck="false" aria-label="Search records">
+          <button type="button" class="search-clear-btn hidden" id="advancedSearchClearBtn" aria-label="Clear query">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- Domain Filter Pills -->
+        <div class="domain-filter-pills" id="domainFilterPills" role="tablist" aria-label="Filter search domain">
+          <button type="button" class="domain-pill active" data-type="all" role="tab" aria-selected="true">All Domains</button>
+          <button type="button" class="domain-pill" data-type="tasks" role="tab" aria-selected="false">Tasks</button>
+          <button type="button" class="domain-pill" data-type="habits" role="tab" aria-selected="false">Habits</button>
+          <button type="button" class="domain-pill" data-type="goals" role="tab" aria-selected="false">Goals</button>
+          <button type="button" class="domain-pill" data-type="learning" role="tab" aria-selected="false">Learning</button>
+          <button type="button" class="domain-pill" data-type="coding" role="tab" aria-selected="false">Coding</button>
+          <button type="button" class="domain-pill" data-type="fitness" role="tab" aria-selected="false">Workouts</button>
+          <button type="button" class="domain-pill" data-type="meals" role="tab" aria-selected="false">Meals</button>
+          <button type="button" class="domain-pill" data-type="activity_history" role="tab" aria-selected="false">History</button>
+          <button type="button" class="domain-pill" data-type="reminders" role="tab" aria-selected="false">Reminders</button>
+          <button type="button" class="domain-pill" data-type="notifications" role="tab" aria-selected="false">Notifications</button>
+        </div>
+
+        <!-- Advanced Filter Controls -->
+        <div class="advanced-filters-panel" id="advancedFiltersPanel">
+          <div class="filters-row">
+            <!-- Date Range -->
+            <div class="filter-field">
+              <label for="filterStartDate" class="filter-label">From Date</label>
+              <input type="date" id="filterStartDate" class="filter-input">
+            </div>
+
+            <div class="filter-field">
+              <label for="filterEndDate" class="filter-label">To Date</label>
+              <input type="date" id="filterEndDate" class="filter-input">
+            </div>
+
+            <!-- Status Dropdown -->
+            <div class="filter-field">
+              <label for="filterStatus" class="filter-label">Status</label>
+              <select id="filterStatus" class="filter-input">
+                <option value="">Any Status</option>
+                <option value="pending">Pending</option>
+                <option value="in_progress">In Progress</option>
+                <option value="completed">Completed</option>
+                <option value="active">Active</option>
+                <option value="archived">Archived</option>
+                <option value="paused">Paused</option>
+              </select>
+            </div>
+
+            <!-- Priority Dropdown (Tasks) -->
+            <div class="filter-field" id="priorityFilterGroup">
+              <label for="filterPriority" class="filter-label">Priority</label>
+              <select id="filterPriority" class="filter-input">
+                <option value="">Any Priority</option>
+                <option value="urgent">Urgent</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+
+            <!-- Category / Platform text -->
+            <div class="filter-field">
+              <label for="filterCategory" class="filter-label">Category / Platform</label>
+              <input type="text" id="filterCategory" class="filter-input" placeholder="e.g. academic, LeetCode">
+            </div>
+
+            <!-- Sort By -->
+            <div class="filter-field">
+              <label for="filterSortBy" class="filter-label">Sort By</label>
+              <select id="filterSortBy" class="filter-input">
+                <option value="created_at">Date Created</option>
+                <option value="due_date">Due Date</option>
+                <option value="title">Title / Name</option>
+                <option value="priority">Priority</option>
+                <option value="duration_minutes">Duration</option>
+                <option value="log_date">Log Date</option>
+                <option value="consumed_at">Consumed At</option>
+              </select>
+            </div>
+
+            <!-- Sort Order -->
+            <div class="filter-field">
+              <label for="filterSortOrder" class="filter-label">Order</label>
+              <select id="filterSortOrder" class="filter-input">
+                <option value="desc">Newest First (DESC)</option>
+                <option value="asc">Oldest First (ASC)</option>
+              </select>
+            </div>
+
+            <!-- Page Size -->
+            <div class="filter-field">
+              <label for="filterPageSize" class="filter-label">Page Size</label>
+              <select id="filterPageSize" class="filter-input">
+                <option value="10">10 / page</option>
+                <option value="20" selected>20 / page</option>
+                <option value="50">50 / page</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="filter-actions-bar">
+            <div class="filter-active-count" id="activeFilterBadge">0 filters applied</div>
+            <div class="filter-button-group">
+              <button type="button" class="btn btn-secondary btn-sm" id="clearAllFiltersBtn">Clear All Filters</button>
+              <button type="button" class="btn btn-primary btn-sm" id="applyFiltersBtn">Apply Filters</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Search Results Area -->
+      <section class="search-results-section" aria-label="Search Results">
+        <div class="results-header">
+          <div class="results-count-title" id="resultsCountTitle">Loading results...</div>
+          <div class="results-pagination-summary" id="resultsPaginationSummary"></div>
+        </div>
+
+        <!-- Results List Container -->
+        <div class="results-container" id="resultsContainer" role="region" aria-live="polite">
+          <!-- Dynamic Results -->
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="pagination-bar hidden" id="paginationBar">
+          <button type="button" class="btn btn-secondary btn-sm" id="prevPageBtn" disabled>&larr; Previous</button>
+          <span class="pagination-info" id="paginationInfo">Page 1 of 1</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="nextPageBtn" disabled>Next &rarr;</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Save View Modal -->
+  <div class="modal-overlay hidden" id="saveViewModal" role="dialog" aria-modal="true" aria-labelledby="saveViewModalTitle">
+    <div class="modal-window save-view-dialog">
+      <div class="modal-header">
+        <h3 id="saveViewModalTitle">Save Current Search &amp; Filters</h3>
+        <button type="button" class="modal-close-btn" id="closeSaveViewModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="saveViewForm" class="modal-body">
+        <div class="form-group">
+          <label for="savedViewNameInput">View Name <span class="text-danger">*</span></label>
+          <input type="text" id="savedViewNameInput" class="form-input" placeholder="e.g. Urgent Academic Tasks, Weekly LeetCode" required maxlength="100">
+          <span class="form-help">Must be unique among your saved views.</span>
+        </div>
+        <div class="form-group">
+          <label for="savedViewDescInput">Description (Optional)</label>
+          <input type="text" id="savedViewDescInput" class="form-input" placeholder="Brief note about when to use this view" maxlength="255">
+        </div>
+        <div class="saved-view-preview-card">
+          <span class="preview-card-title">Configuration Snapshot:</span>
+          <div id="saveViewConfigSummary" class="preview-card-content text-muted"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelSaveViewBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="confirmSaveViewBtn">Save View</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Rename View Modal -->
+  <div class="modal-overlay hidden" id="renameViewModal" role="dialog" aria-modal="true" aria-labelledby="renameViewModalTitle">
+    <div class="modal-window save-view-dialog">
+      <div class="modal-header">
+        <h3 id="renameViewModalTitle">Rename Saved View</h3>
+        <button type="button" class="modal-close-btn" id="closeRenameViewModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="renameViewForm" class="modal-body">
+        <input type="hidden" id="renameViewId">
+        <div class="form-group">
+          <label for="renameViewNameInput">New Name <span class="text-danger">*</span></label>
+          <input type="text" id="renameViewNameInput" class="form-input" required maxlength="100">
+        </div>
+        <div class="form-group">
+          <label for="renameViewDescInput">Description (Optional)</label>
+          <input type="text" id="renameViewDescInput" class="form-input" maxlength="255">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelRenameViewBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="confirmRenameViewBtn">Update View</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete View Confirmation Modal -->
+  <div class="modal-overlay hidden" id="deleteViewModal" role="dialog" aria-modal="true" aria-labelledby="deleteViewModalTitle">
+    <div class="modal-window modal-sm">
+      <div class="modal-header">
+        <h3 id="deleteViewModalTitle">Delete Saved View</h3>
+        <button type="button" class="modal-close-btn" id="closeDeleteViewModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete the saved view <strong id="deleteViewTargetName"></strong>?</p>
+        <p class="text-muted text-sm">Your underlying personal records will not be deleted.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelDeleteViewBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteViewBtn">Delete View</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Module ES Scripts -->
+  <script type="module" src="js/views/searchView.js"></script>
+</body>
+</html>

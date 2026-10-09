@@ -167,6 +167,8 @@ export function buildNavbarMarkup(currentPath) {
     pageTitle = 'Backup & Restore';
   } else if (normCurrent === '/export') {
     pageTitle = 'Export Data';
+  } else if (normCurrent === '/search') {
+    pageTitle = 'Advanced Search & Views';
   }
 
   // Desktop sidebar navigation links
@@ -564,7 +566,10 @@ export function buildNavbarMarkup(currentPath) {
             <span><kbd>↵</kbd> Select</span>
             <span><kbd>ESC</kbd> Close</span>
           </div>
-          <div class="search-results-count" id="searchResultsCount">0 results</div>
+          <div class="search-footer-actions">
+            <a href="/search" class="open-advanced-search-link" id="openAdvancedSearchLink">Advanced Search & Saved Views &rarr;</a>
+            <div class="search-results-count" id="searchResultsCount">0 results</div>
+          </div>
         </div>
       </div>
     </div>
@@ -1178,6 +1183,7 @@ function initGlobalSearch(headerEl) {
   const pillsContainer = headerEl.querySelector('#searchFilterPills');
   const resultsContainer = headerEl.querySelector('#searchResultsList');
   const countEl = headerEl.querySelector('#searchResultsCount');
+  const advancedLink = headerEl.querySelector('#openAdvancedSearchLink');
 
   if (!modal || !input || !resultsContainer) return;
 
@@ -1295,6 +1301,9 @@ function initGlobalSearch(headerEl) {
       return;
     }
 
+    if (advancedLink) {
+      advancedLink.href = `/search?q=${encodeURIComponent(trimmed)}&type=${encodeURIComponent(currentType)}`;
+    }
     renderLoadingState();
     const seq = ++currentSeq;
 

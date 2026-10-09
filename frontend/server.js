@@ -51,7 +51,8 @@ const cleanRoutes = {
   '/history': 'history.html',
   '/data-quality': 'data-quality.html',
   '/backup': 'backup.html',
-  '/backup-restore': 'backup.html'
+  '/backup-restore': 'backup.html',
+  '/search': 'search.html'
 };
 
 // Register explicit clean route handlers

@@ -916,6 +916,106 @@ async function runTests() {
       module23MainCssContent.includes('.backup-container')
     );
 
+    // Module 24: Advanced Search, Filters & Saved Views UI & Asset Checks
+    console.log('\n--- Module 24: Advanced Search, Filters & Saved Views UI Checks ---');
+
+    // Clean route
+    const resSearchRoute = await makeRequest(server, '/search');
+    assert('Clean route /search serves 200 OK', resSearchRoute.statusCode === 200);
+
+    // Frontend Template: search.html
+    const searchHtmlPath = path.join(__dirname, 'search.html');
+    assert('Frontend template search.html exists on disk', fs.existsSync(searchHtmlPath));
+    const searchHtml = fs.readFileSync(searchHtmlPath, 'utf8');
+    assert('search.html links css/main.css', searchHtml.includes('href="css/main.css"'));
+    assert('search.html links css/pages/search.css', searchHtml.includes('href="css/pages/search.css"'));
+    assert('search.html links css/components/modals.css', searchHtml.includes('href="css/components/modals.css"'));
+    assert('search.html imports searchView.js module', searchHtml.includes('src="js/views/searchView.js"'));
+    assert('search.html includes search input and clear button',
+      searchHtml.includes('id="advancedSearchInput"') &&
+      searchHtml.includes('id="advancedSearchClearBtn"')
+    );
+    assert('search.html includes domain filter pills tablist',
+      searchHtml.includes('id="domainFilterPills"') &&
+      searchHtml.includes('data-type="all"') &&
+      searchHtml.includes('data-type="tasks"') &&
+      searchHtml.includes('data-type="habits"') &&
+      searchHtml.includes('data-type="goals"') &&
+      searchHtml.includes('data-type="fitness"') &&
+      searchHtml.includes('data-type="meals"')
+    );
+    assert('search.html includes advanced filter controls (dates, status, priority, sorting)',
+      searchHtml.includes('id="filterStartDate"') &&
+      searchHtml.includes('id="filterEndDate"') &&
+      searchHtml.includes('id="filterStatus"') &&
+      searchHtml.includes('id="filterPriority"') &&
+      searchHtml.includes('id="filterSortBy"') &&
+      searchHtml.includes('id="filterSortOrder"') &&
+      searchHtml.includes('id="filterPageSize"')
+    );
+    assert('search.html includes filter action buttons (apply, clear all)',
+      searchHtml.includes('id="applyFiltersBtn"') &&
+      searchHtml.includes('id="clearAllFiltersBtn"')
+    );
+    assert('search.html includes saved views bar and save view trigger',
+      searchHtml.includes('id="savedViewsSection"') &&
+      searchHtml.includes('id="savedViewsList"') &&
+      searchHtml.includes('id="saveCurrentViewBtn"')
+    );
+    assert('search.html includes active view banner and controls',
+      searchHtml.includes('id="activeViewBanner"') &&
+      searchHtml.includes('id="updateLoadedViewBtn"') &&
+      searchHtml.includes('id="clearActiveViewBtn"')
+    );
+    assert('search.html includes results container and pagination bar',
+      searchHtml.includes('id="resultsContainer"') &&
+      searchHtml.includes('id="resultsCountTitle"') &&
+      searchHtml.includes('id="paginationBar"')
+    );
+    assert('search.html includes save view, rename view, and delete view modals',
+      searchHtml.includes('id="saveViewModal"') &&
+      searchHtml.includes('id="renameViewModal"') &&
+      searchHtml.includes('id="deleteViewModal"')
+    );
+
+    // Frontend View: searchView.js
+    const searchViewPath = path.join(__dirname, 'js/views/searchView.js');
+    assert('Frontend view searchView.js exists on disk', fs.existsSync(searchViewPath));
+    const searchViewContent = fs.readFileSync(searchViewPath, 'utf8');
+    assert('searchView.js initializes navbar', searchViewContent.includes('renderNavbar()'));
+    assert('searchView.js supports URL parameters synchronization', searchViewContent.includes('parseUrlParams') && searchViewContent.includes('syncUrlParams'));
+    assert('searchView.js executes debounced search', searchViewContent.includes('debounceTimer') && searchViewContent.includes('executeSearch'));
+    assert('searchView.js manages saved views (create, rename, delete, apply)',
+      searchViewContent.includes('loadSavedViews') &&
+      searchViewContent.includes('createSavedView') &&
+      searchViewContent.includes('updateSavedView') &&
+      searchViewContent.includes('deleteSavedView') &&
+      searchViewContent.includes('applySavedViewById')
+    );
+
+    // Frontend Stylesheet: search.css
+    const searchCssPath = path.join(__dirname, 'css/pages/search.css');
+    assert('Frontend stylesheet search.css exists on disk', fs.existsSync(searchCssPath));
+    const searchCssContent = fs.readFileSync(searchCssPath, 'utf8');
+    assert('search.css styles domain badges and chips',
+      searchCssContent.includes('.domain-badge') &&
+      searchCssContent.includes('.badge-tasks') &&
+      searchCssContent.includes('.badge-meals') &&
+      searchCssContent.includes('.saved-view-chip')
+    );
+    assert('search.css styles search toolbar and filters',
+      searchCssContent.includes('.search-toolbar-card') &&
+      searchCssContent.includes('.search-input-field') &&
+      searchCssContent.includes('.domain-pill')
+    );
+    assert('search.css defines responsive media queries', searchCssContent.includes('@media (max-width: 768px)'));
+
+    // Layout integration: css/main.css offset rule
+    const module24MainCssContent = fs.readFileSync(path.join(__dirname, 'css/main.css'), 'utf8');
+    assert('css/main.css defines sidebar layout offset for search-container',
+      module24MainCssContent.includes('.search-container')
+    );
+
   } catch (err) {
     console.error('Unexpected test error:', err);
     failed++;
