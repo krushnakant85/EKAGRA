@@ -4,26 +4,60 @@
   "trailingSlash": false,
   "outputDirectory": "frontend",
   "rewrites": [
-    { "source": "/dashboard", "destination": "/index.html" },
-    { "source": "/index", "destination": "/index.html" },
-    { "source": "/verify-email", "destination": "/verify-otp.html" },
-    { "source": "/backup-restore", "destination": "/backup.html" },
-    { "source": "/progress-reports", "destination": "/reports.html" }
+    {
+      "source": "/api/:path*",
+      "destination": "https://ekagra-api.onrender.com/api/:path*"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/index",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/verify-email",
+      "destination": "/verify-otp.html"
+    },
+    {
+      "source": "/backup-restore",
+      "destination": "/backup.html"
+    },
+    {
+      "source": "/progress-reports",
+      "destination": "/reports.html"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "X-XSS-Protection", "value": "1; mode=block" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     },
     {
       "source": "/(.*)\\.(css|js|png|jpg|jpeg|gif|svg|ico)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
       ]
     }
   ]
