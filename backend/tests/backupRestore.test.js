@@ -191,9 +191,9 @@ async function runTests() {
     const backupCode1 = resCreate.body.data.snapshot.backupCode;
     const backupPayload1 = resCreate.body.data.backupPayload;
 
-    assert('5c. Backup format version is 1.0 and application is Student Life OS',
+    assert('5c. Backup format version is 1.0 and application is EKAGRA',
       backupPayload1.backupVersion === '1.0' &&
-      backupPayload1.application === 'Student Life OS'
+      backupPayload1.application === 'EKAGRA'
     );
     assert('5d. Backup contains correct record counts for user',
       backupPayload1.recordCounts.subjects === 1 &&
@@ -233,7 +233,7 @@ async function runTests() {
       resDownload.headers['content-type'].includes('application/json')
     );
     assert('7b. Downloaded content matches backup payload',
-      resDownload.body.application === 'Student Life OS' &&
+      resDownload.body.application === 'EKAGRA' &&
       resDownload.body.data.tasks[0].title === 'Complete Assignment 4'
     );
 
@@ -288,7 +288,7 @@ async function runTests() {
     // -------------------------------------------------------------------------
     const badVersionPayload = {
       backupVersion: '99.0',
-      application: 'Student Life OS',
+      application: 'EKAGRA',
       data: { tasks: [] }
     };
     const resBadVer = await makeRequest({
@@ -321,7 +321,7 @@ async function runTests() {
     // TEST 14: Valid Backup Preview
     // -------------------------------------------------------------------------
     const testImportBackup = {
-      application: 'Student Life OS',
+      application: 'EKAGRA',
       backupVersion: '1.0',
       schemaVersion: '1.0',
       data: {
@@ -391,7 +391,7 @@ async function runTests() {
     // TEST 17: Restore Strategy 'replace' (Clean Restore in Transaction)
     // -------------------------------------------------------------------------
     const cleanReplaceBackup = {
-      application: 'Student Life OS',
+      application: 'EKAGRA',
       backupVersion: '1.0',
       data: {
         subjects: [
@@ -517,7 +517,7 @@ async function runTests() {
     // -------------------------------------------------------------------------
     const idempotencyKey = 'test-idemp-' + Date.now();
     const idempBackup = {
-      application: 'Student Life OS',
+      application: 'EKAGRA',
       backupVersion: '1.0',
       data: {
         tasks: [{ title: 'Idempotent Task Test', priority: 'low' }]
@@ -583,14 +583,14 @@ async function runTests() {
     // -------------------------------------------------------------------------
     const idempConflictKey = `conflict-key-${Date.now()}`;
     const payloadA = {
-      application: 'Student Life OS',
+      application: 'EKAGRA',
       backupVersion: '1.0',
       entities: {
         tasks: [{ title: 'Payload A Task', due_date: '2026-10-25' }]
       }
     };
     const payloadB = {
-      application: 'Student Life OS',
+      application: 'EKAGRA',
       backupVersion: '1.0',
       entities: {
         tasks: [{ title: 'Payload B Different Task', due_date: '2026-10-26' }]
@@ -645,7 +645,7 @@ async function runTests() {
     // TEST 28: Unsupported Backup Version Metadata Rejected
     // -------------------------------------------------------------------------
     const invalidVersionArchive = {
-      application: 'Student Life OS',
+      application: 'EKAGRA',
       backupVersion: '999.0',
       data: { tasks: [{ title: 'Invalid Version Task' }] }
     };
@@ -664,7 +664,7 @@ async function runTests() {
     // TEST 29: Missing Parent Record Safely Handled (No Foreign Key Crash)
     // -------------------------------------------------------------------------
     const payloadOrphanChild = {
-      application: 'Student Life OS',
+      application: 'EKAGRA',
       backupVersion: '1.0',
       entities: {
         goal_milestones: [
@@ -740,7 +740,7 @@ async function runTests() {
   if (failed > 0) {
     process.exit(1);
   } else {
-    console.log('All Module 23 test cases passed cleanly! 🎉\n');
+    console.log('All Module 23 test cases passed cleanly! ÃƒÂ°Ã…Â¸Ã…Â½Ã¢â‚¬Â°\n');
     process.exit(0);
   }
 }

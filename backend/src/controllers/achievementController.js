@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Achievement Controller
+ * EKAGRA - Achievement Controller
  *
  * Module 21: Achievements, Streaks & Milestones
  * Handles user-scoped HTTP requests for achievements, streaks, and reconciliations.

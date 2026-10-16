@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify your email - EKAGRA</title>
+  <script>
+    // Redirect cleanly to verify-otp.html preserving query parameters
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('token')) {
+      window.location.replace('verify-otp.html' + window.location.search);
+    }
+  </script>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components/forms.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/components/alerts.css">
+  <link rel="stylesheet" href="css/pages/auth.css">
+</head>
+<body>
+  <main class="auth-wrapper">
+    <section class="auth-card animate-fade-in" aria-labelledby="verifyTitle">
+      <header class="auth-header">
+        <div class="auth-brand">
+          <img src="assets/brand/ekagra-symbol.svg" alt="EKAGRA" class="auth-brand-logo" width="36" height="36">
+          <h1 class="auth-brand-title">EKAGRA</h1>
+        </div>
+        <h2 class="auth-subtitle" id="verifyTitle">Email Verification</h2>
+      </header>
+
+      <div id="alertBox" class="alert alert-hidden" role="alert">
+        <span class="alert-message"></span>
+      </div>
+
+      <div id="statusContainer" style="text-align: center; padding: 1.5rem 0;">
+        <p id="statusMsg" style="color: var(--text-secondary);">Verifying your account, please wait...</p>
+        <div style="margin-top: 1.5rem;">
+          <a href="login.html" id="actionBtn" class="btn btn-primary btn-block" style="display: none;">Go to Sign In</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { authService } from './js/services/authService.js';
+    import { showAlert } from './js/utils/dom.js';
+
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+    const alertBox = document.getElementById('alertBox');
+    const statusMsg = document.getElementById('statusMsg');
+    const actionBtn = document.getElementById('actionBtn');
+
+    if (token) {
+      authService.verifyEmail(token)
+        .then(() => {
+          showAlert(alertBox, 'Email verified successfully! You can now sign in.', 'success');
+          statusMsg.textContent = 'Account verified. Redirecting to login...';
+          actionBtn.style.display = 'block';
+          setTimeout(() => {
+            window.location.href = 'login.html?verified=true';
+          }, 1500);
+        })
+        .catch((err) => {
+          showAlert(alertBox, err.message || 'Verification link is invalid or expired.', 'error');
+          statusMsg.textContent = 'Verification failed. Please request a new verification code.';
+          actionBtn.textContent = 'Go to Sign In';
+          actionBtn.style.display = 'block';
+        });
+    }
+  </script>
+</body>
+</html>

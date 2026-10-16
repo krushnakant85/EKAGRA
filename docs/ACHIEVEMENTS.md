@@ -2,10 +2,10 @@
 
 ## Overview
 
-The **Achievements, Streaks & Milestones** module turns meaningful user activities into visible accomplishments across Student Life OS.
+The **Achievements, Streaks & Milestones** module turns meaningful user activities into visible accomplishments across EKAGRA.
 
 **Core Philosophy:**
-`ACTIVITY → MILESTONE → ACHIEVEMENT → MOTIVATION`
+`ACTIVITY Ã¢â€ â€™ MILESTONE Ã¢â€ â€™ ACHIEVEMENT Ã¢â€ â€™ MOTIVATION`
 
 This is **not** a generic gamification system:
 - **No** arbitrary XP, coins, or virtual currency
@@ -20,23 +20,23 @@ This is **not** a generic gamification system:
 
 ```
 Client Browser (/achievements)
-       │  (GET /api/achievements)
-       │  (GET /api/achievements/summary)
-       │  (GET /api/achievements/streaks)
-       │  (POST /api/achievements/reconcile)
-       ▼
+       Ã¢â€â€š  (GET /api/achievements)
+       Ã¢â€â€š  (GET /api/achievements/summary)
+       Ã¢â€â€š  (GET /api/achievements/streaks)
+       Ã¢â€â€š  (POST /api/achievements/reconcile)
+       Ã¢â€“Â¼
 achievementController.js (User-scoped via req.user.id)
-       │
-       ▼
+       Ã¢â€â€š
+       Ã¢â€“Â¼
 achievementService.js (Reconciliation engine, streak evaluation, progress computation)
-       │
-       ├─► streakEngine.js (IST +05:30 deterministic streak algorithm)
-       ├─► achievements.js (Catalog constants, definitions, thresholds, tiers)
-       │
-       ▼
+       Ã¢â€â€š
+       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€“Âº streakEngine.js (IST +05:30 deterministic streak algorithm)
+       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€“Âº achievements.js (Catalog constants, definitions, thresholds, tiers)
+       Ã¢â€â€š
+       Ã¢â€“Â¼
 achievementRepository.js (Single-pass aggregated queries across all 8 modules)
-       │
-       ▼
+       Ã¢â€â€š
+       Ã¢â€“Â¼
 MySQL 8+ Database (`achievements`, `user_achievements` with UNIQUE (user_id, achievement_id))
 ```
 

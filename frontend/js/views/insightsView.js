@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Personal Insights & Recommendations View
+ * EKAGRA - Personal Insights & Recommendations View
  * Handles data fetching, deterministic rule rendering, and interactive UI states.
  */
 

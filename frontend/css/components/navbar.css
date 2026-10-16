@@ -264,6 +264,29 @@
   transition: margin-left var(--transition-normal, 220ms ease);
 }
 
+[data-theme='light'] .app-topbar {
+  background-color: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid var(--border);
+}
+
+[data-theme='light'] .app-sidebar {
+  background-color: var(--surface);
+  border-right: 1px solid var(--border);
+}
+
+[data-theme='light'] .sidebar-brand-wrapper {
+  border-bottom: 1px solid var(--border);
+}
+
+[data-theme='light'] .sidebar-footer {
+  background-color: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+[data-theme='light'] .nav-link-btn:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
 .topbar-left {
   display: flex;
   align-items: center;

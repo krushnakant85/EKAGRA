@@ -591,7 +591,7 @@ async function runVerification() {
     console.error('Failed test details:', JSON.stringify(failedTests, null, 2));
     process.exit(1);
   } else {
-    console.log('\nAll 24 Global Search test scenarios passed cleanly! 🎉\n');
+    console.log('\nAll 24 Global Search test scenarios passed cleanly! Ã°Å¸Å½â€°\n');
     process.exit(0);
   }
 }

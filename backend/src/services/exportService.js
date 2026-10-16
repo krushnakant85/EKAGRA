@@ -7,7 +7,7 @@ class ExportService {
     // Construct canonical JSON export format
     const exportData = {
       exportVersion: "1.0",
-      application: "Student Life OS",
+      application: "EKAGRA",
       exportedAt: new Date().toISOString(), // UTC timestamp
       timezone: "Asia/Kolkata",
       ...rawData // Include user, learning, coding, tasks, habits, goals, etc.

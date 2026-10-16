@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Achievement Service
+ * EKAGRA - Achievement Service
  *
  * Module 21: Achievements, Streaks & Milestones
  * Pure deterministic rule evaluation, streak calculation, milestone unlocks,

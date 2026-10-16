@@ -1,6 +1,6 @@
 /**
  * Backend Security Hardening Automated Test Suite
- * Phase 2 — Task 3: Backend Security Regression Tests
+ * Phase 2 Ã¢â‚¬â€ Task 3: Backend Security Regression Tests
  *
  * Scenarios Tested:
  *  1. Protected endpoint without token -> 401
@@ -92,7 +92,7 @@ function formatDate(date) {
 
 async function runSecurityTestSuite() {
   console.log('====================================================');
-  console.log(' PHASE 2 — TASK 3: BACKEND SECURITY TEST SUITE');
+  console.log(' PHASE 2 Ã¢â‚¬â€ TASK 3: BACKEND SECURITY TEST SUITE');
   console.log('====================================================\n');
 
   let serverInstance = null;
@@ -173,7 +173,7 @@ async function runSecurityTestSuite() {
     const todayStr = formatDate(new Date());
 
     // ====================================================
-    // 1. AUTHENTICATION CONSISTENCY & JWT HARDENING (1–5, 26)
+    // 1. AUTHENTICATION CONSISTENCY & JWT HARDENING (1Ã¢â‚¬â€œ5, 26)
     // ====================================================
 
     // Test 1: Protected endpoint without token -> 401
@@ -216,7 +216,7 @@ async function runSecurityTestSuite() {
     recordResult(26, 'Malicious/Non-integer userId in JWT payload rejected -> 401', t26.statusCode === 401, t26.statusCode);
 
     // ====================================================
-    // 2. INPUT & PARAMETER VALIDATION (6–8, 27)
+    // 2. INPUT & PARAMETER VALIDATION (6Ã¢â‚¬â€œ8, 27)
     // ====================================================
 
     // Test 6: Invalid numeric ID -> 400
@@ -249,7 +249,7 @@ async function runSecurityTestSuite() {
     recordResult(27, 'Analytics custom date range > 366 days rejected -> 400', t27.statusCode === 400, t27.statusCode);
 
     // ====================================================
-    // 3. AUTHORIZATION & IDOR AUDIT (9–18)
+    // 3. AUTHORIZATION & IDOR AUDIT (9Ã¢â‚¬â€œ18)
     // ====================================================
 
     // Seed resources for User B
@@ -339,7 +339,7 @@ async function runSecurityTestSuite() {
     recordResult(17, 'User A cannot access User B timeline event (IDOR blocked)', t17Pass, t17Get.statusCode);
 
     // ====================================================
-    // 4. SENSITIVE DATA & ERROR LEAKAGE (18–22)
+    // 4. SENSITIVE DATA & ERROR LEAKAGE (18Ã¢â‚¬â€œ22)
     // ====================================================
 
     // Test 18: Password hash never appears in auth response
@@ -398,7 +398,7 @@ async function runSecurityTestSuite() {
     recordResult(22, 'SQL injection-style input treated safely as literal data', sqliPass, sqliTaskRes.statusCode);
 
     // ====================================================
-    // 5. USER SCOPING: ANALYTICS & TIMELINE (23–25)
+    // 5. USER SCOPING: ANALYTICS & TIMELINE (23Ã¢â‚¬â€œ25)
     // ====================================================
 
     // Test 23: Analytics remains user-scoped

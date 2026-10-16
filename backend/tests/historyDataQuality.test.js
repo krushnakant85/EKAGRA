@@ -147,7 +147,7 @@ async function runTests() {
     );
     await pool.query(
       `INSERT INTO activity_timeline (user_id, activity_type, reference_id, event_action, title, summary, timestamp)
-       VALUES (?, 'task', ?, 'completed', 'Task Completed — Complete Algorithm Assignment', 'Coding task completed', '2026-10-05 14:30:00')`,
+       VALUES (?, 'task', ?, 'completed', 'Task Completed Ã¢â‚¬â€ Complete Algorithm Assignment', 'Coding task completed', '2026-10-05 14:30:00')`,
       [user1Id, t1.insertId]
     );
 
@@ -159,7 +159,7 @@ async function runTests() {
     );
     await pool.query(
       `INSERT INTO activity_timeline (user_id, activity_type, reference_id, event_action, title, summary, timestamp)
-       VALUES (?, 'workout', ?, 'completed', 'Workout — Bench Press & Chest Workout', 'Strength • 45 min • 320 kcal', '2026-10-06 10:00:00')`,
+       VALUES (?, 'workout', ?, 'completed', 'Workout Ã¢â‚¬â€ Bench Press & Chest Workout', 'Strength Ã¢â‚¬Â¢ 45 min Ã¢â‚¬Â¢ 320 kcal', '2026-10-06 10:00:00')`,
       [user1Id, w1.insertId]
     );
 
@@ -171,7 +171,7 @@ async function runTests() {
     );
     await pool.query(
       `INSERT INTO activity_timeline (user_id, activity_type, reference_id, event_action, title, summary, timestamp)
-       VALUES (?, 'study', ?, 'completed', 'Study Session — Computer Systems', 'Studied for 60 min', '2026-10-07 10:00:00')`,
+       VALUES (?, 'study', ?, 'completed', 'Study Session Ã¢â‚¬â€ Computer Systems', 'Studied for 60 min', '2026-10-07 10:00:00')`,
       [user1Id, ss1.insertId]
     );
 
@@ -183,7 +183,7 @@ async function runTests() {
     );
     await pool.query(
       `INSERT INTO activity_timeline (user_id, activity_type, reference_id, event_action, title, summary, timestamp)
-       VALUES (?, 'meal', ?, 'recorded', 'Meal — lunch', '650 kcal • 42g protein', '2026-10-07 13:00:00')`,
+       VALUES (?, 'meal', ?, 'recorded', 'Meal Ã¢â‚¬â€ lunch', '650 kcal Ã¢â‚¬Â¢ 42g protein', '2026-10-07 13:00:00')`,
       [user1Id, m1.insertId]
     );
 
@@ -195,7 +195,7 @@ async function runTests() {
     );
     await pool.query(
       `INSERT INTO activity_timeline (user_id, activity_type, reference_id, event_action, title, summary, timestamp)
-       VALUES (?, 'weight', ?, 'recorded', 'Weight Recorded — 75.5 kg', 'Daily bodyweight logged: 75.5 kg', '2026-10-08 07:00:00')`,
+       VALUES (?, 'weight', ?, 'recorded', 'Weight Recorded Ã¢â‚¬â€ 75.5 kg', 'Daily bodyweight logged: 75.5 kg', '2026-10-08 07:00:00')`,
       [user1Id, dm1.insertId]
     );
 
@@ -207,7 +207,7 @@ async function runTests() {
     );
     await pool.query(
       `INSERT INTO activity_timeline (user_id, activity_type, reference_id, event_action, title, summary, timestamp)
-       VALUES (?, 'task', ?, 'completed', 'Task Completed — User Two Secret Task', 'Secret', '2026-10-08 11:00:00')`,
+       VALUES (?, 'task', ?, 'completed', 'Task Completed Ã¢â‚¬â€ User Two Secret Task', 'Secret', '2026-10-08 11:00:00')`,
       [user2Id, u2Task.insertId]
     );
 
@@ -510,6 +510,15 @@ async function runTests() {
       qualityReportRes.body.data.formula !== undefined
     );
 
+    assert(
+      '26b. Regression check: Data quality returns items array, totalIssues number, and clean formula without mojibake',
+      Array.isArray(qualityReportRes.body.data.items) &&
+      typeof qualityReportRes.body.data.issues === 'number' &&
+      typeof qualityReportRes.body.data.totalIssues === 'number' &&
+      !qualityReportRes.body.data.formula.includes('Ã') &&
+      qualityReportRes.body.data.formula.includes('×')
+    );
+
     // -------------------------------------------------------------------------
     // TEST 19: Export integration (CSV and JSON)
     // -------------------------------------------------------------------------
@@ -605,7 +614,7 @@ async function runTests() {
   if (failed > 0) {
     process.exit(1);
   } else {
-    console.log('All Module 22 test cases passed cleanly! 🎉\n');
+    console.log('All Module 22 test cases passed cleanly! Ã°Å¸Å½â€°\n');
     process.exit(0);
   }
 }

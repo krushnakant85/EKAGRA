@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Backup Controller
+ * EKAGRA - Backup Controller
  * Module 23: Data Backup, Import & Restore
  *
  * Handles HTTP requests for creating backups, retrieving backup history,

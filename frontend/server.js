@@ -1,5 +1,5 @@
 /**
- * Student Life OS — Frontend Development Server
+ * EKAGRA — Frontend Development Server
  *
  * Serves static assets and provides clean URL routing for the Vanilla JS frontend.
  * Runs on port 3000, completely independent of the backend API (port 5001).
@@ -54,13 +54,18 @@ const cleanRoutes = {
   '/backup-restore': 'backup.html',
   '/search': 'search.html',
   '/reports': 'reports.html',
-  '/progress-reports': 'reports.html'
+  '/progress-reports': 'reports.html',
+  '/coach': 'coach.html',
+  '/verify-otp': 'verify-otp.html',
+  '/verify-email': 'verify-otp.html',
+  '/set-password': 'set-password.html'
 };
 
 // Register explicit clean route handlers
 for (const [routePath, htmlFile] of Object.entries(cleanRoutes)) {
   const filePath = path.join(FRONTEND_DIR, htmlFile);
   app.get(routePath, (req, res) => {
+    res.setHeader('Content-Type', 'text/html; charset=UTF-8');
     res.sendFile(filePath);
   });
 }
@@ -69,13 +74,19 @@ for (const [routePath, htmlFile] of Object.entries(cleanRoutes)) {
 app.use(express.static(FRONTEND_DIR, {
   extensions: ['html'],
   index: false,
-  setHeaders: (res, path) => {
-    if (path.endsWith('.html')) {
-      // HTML files: never cache
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.html')) {
+      res.setHeader('Content-Type', 'text/html; charset=UTF-8');
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-    } else if (path.endsWith('.css') || path.endsWith('.js') || path.match(/\.(png|jpg|jpeg|gif|svg|ico)$/i)) {
-      // Static assets: cache for 1 day
-      res.setHeader('Cache-Control', 'public, max-age=86400');
+    } else if (filePath.endsWith('.js')) {
+      res.setHeader('Content-Type', 'application/javascript; charset=UTF-8');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    } else if (filePath.endsWith('.css')) {
+      res.setHeader('Content-Type', 'text/css; charset=UTF-8');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    } else if (filePath.match(/\.(png|jpg|jpeg|gif|svg|ico)$/i)) {
+      // Images / icons: short cache
+      res.setHeader('Cache-Control', 'public, max-age=3600');
     }
   },
   dotfiles: 'ignore'
@@ -83,12 +94,12 @@ app.use(express.static(FRONTEND_DIR, {
 
 // Fallback 404 handler for unknown routes
 app.use((req, res) => {
-  res.status(404).send(`
+  res.status(404).set('Content-Type', 'text/html; charset=UTF-8').send(`
     <!DOCTYPE html>
     <html lang="en">
     <head>
       <meta charset="UTF-8">
-      <title>404 Not Found - Student Life OS</title>
+      <title>404 Not Found - EKAGRA</title>
       <style>
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #0f172a; color: #f8fafc; text-align: center; }
         .card { padding: 2.5rem; background: #1e293b; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); max-width: 400px; }
@@ -101,7 +112,7 @@ app.use((req, res) => {
     <body>
       <div class="card">
         <h1>404</h1>
-        <p>The page <code>${req.path}</code> could not be found on Student Life OS.</p>
+        <p>The page <code>${req.path}</code> could not be found on EKAGRA.</p>
         <a href="/">Return to Dashboard</a>
       </div>
     </body>
@@ -113,7 +124,7 @@ app.use((req, res) => {
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log('====================================================');
-    console.log(` Student Life OS Frontend Server`);
+    console.log(` EKAGRA Frontend Server`);
     console.log(` Running at: http://localhost:${PORT}`);
     console.log(` Target API: http://localhost:5001/api`);
     console.log('====================================================');

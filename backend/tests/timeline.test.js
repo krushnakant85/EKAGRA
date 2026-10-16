@@ -67,7 +67,7 @@ function getOffsetDateString(days) {
 
 async function runTimelineTestSuite() {
   console.log('====================================================');
-  console.log(' MODULE 11: PERSONAL ACTIVITY TIMELINE — 46 SCENARIO TEST SUITE');
+  console.log(' MODULE 11: PERSONAL ACTIVITY TIMELINE Ã¢â‚¬â€ 46 SCENARIO TEST SUITE');
   console.log('====================================================\n');
 
   let serverInstance = null;

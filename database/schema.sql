@@ -22,6 +22,8 @@ CREATE TABLE users (
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
     full_name VARCHAR(100) NOT NULL,
+    is_verified BOOLEAN NOT NULL DEFAULT FALSE,
+    email_verified_at TIMESTAMP NULL,
     university VARCHAR(150) NULL,
     major VARCHAR(100) NULL,
     current_semester TINYINT UNSIGNED NULL,
@@ -237,7 +239,7 @@ DROP TABLE IF EXISTS muscle_groups;
 CREATE TABLE muscle_groups (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) NOT NULL UNIQUE,
-    body_region ENUM('upper_push', 'upper_pull', 'legs', 'core') NOT NULL
+    body_region ENUM('upper_push', 'upper_pull', 'legs', 'core', 'full_body') NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------
@@ -451,6 +453,38 @@ CREATE TABLE template_exercises (
     target_rpe TINYINT UNSIGNED NULL,
     CONSTRAINT fk_te_template FOREIGN KEY (template_id) REFERENCES workout_templates(id) ON DELETE CASCADE,
     CONSTRAINT fk_te_exercise FOREIGN KEY (exercise_id) REFERENCES exercises(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS email_verification_tokens (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL,
+    token_hash VARCHAR(255) NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    used_at TIMESTAMP NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    purpose VARCHAR(50) NOT NULL DEFAULT 'email_verification',
+    attempts INT NOT NULL DEFAULT 0,
+    INDEX idx_user_id (user_id),
+    INDEX idx_token_hash (token_hash),
+    CONSTRAINT fk_email_verification_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pending_registrations (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL,
+    email VARCHAR(255) NOT NULL,
+    otp_hash VARCHAR(64) NOT NULL,
+    otp_expires_at DATETIME NOT NULL,
+    otp_attempts INT NOT NULL DEFAULT 0,
+    otp_verified_at DATETIME NULL DEFAULT NULL,
+    password_setup_token_hash VARCHAR(64) NULL DEFAULT NULL,
+    password_setup_expires_at DATETIME NULL DEFAULT NULL,
+    status ENUM('pending_otp', 'otp_verified', 'completed', 'expired') NOT NULL DEFAULT 'pending_otp',
+    last_otp_sent_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_pending_email (email),
+    INDEX idx_pending_setup_token (password_setup_token_hash)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

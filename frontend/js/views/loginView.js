@@ -16,6 +16,23 @@ document.addEventListener('DOMContentLoaded', () => {
   const alertContainer = document.getElementById('alertBox');
   const togglePasswordBtn = document.getElementById('togglePassword');
 
+  // Check query parameters for verification or registration success
+  const urlParams = new URLSearchParams(window.location.search);
+  const isVerified = urlParams.get('verified') === 'true';
+  const isRegistered = urlParams.get('registered') === 'true';
+  const queryEmail = urlParams.get('email');
+
+  if (queryEmail && emailInput) {
+    emailInput.value = queryEmail;
+  }
+
+  if (isRegistered) {
+    showAlert(alertContainer, 'Account created successfully! Please sign in with your new password.', 'success');
+  } else if (isVerified) {
+    showAlert(alertContainer, 'Your email has been successfully verified! You can now sign in.', 'success');
+  }
+
+
   // Password visibility toggle
   if (togglePasswordBtn && passwordInput) {
     togglePasswordBtn.addEventListener('click', () => {

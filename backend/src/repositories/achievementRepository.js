@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Achievement Repository
+ * EKAGRA - Achievement Repository
  *
  * Module 21: Achievements, Streaks & Milestones
  * Performs user-scoped, parameterized MySQL queries for catalog definitions,

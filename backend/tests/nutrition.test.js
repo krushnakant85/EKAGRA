@@ -67,7 +67,7 @@ function getOffsetDateString(days) {
 
 async function runNutritionTestSuite() {
   console.log('====================================================');
-  console.log(' MODULE 8: NUTRITION TRACKER — 39 SCENARIO TEST SUITE');
+  console.log(' MODULE 8: NUTRITION TRACKER Ã¢â‚¬â€ 39 SCENARIO TEST SUITE');
   console.log('====================================================\n');
 
   let serverInstance = null;
@@ -965,7 +965,7 @@ async function runNutritionTestSuite() {
     );
 
     // =========================================================================
-    // Tests 40–69: Category K mandatory system foods — verified via exact search
+    // Tests 40Ã¢â‚¬â€œ69: Category K mandatory system foods Ã¢â‚¬â€ verified via exact search
     // Every food here MUST exist as a non-custom (is_custom=false) system food.
     // =========================================================================
     const mandatoryFoods = [
@@ -1032,7 +1032,7 @@ async function runNutritionTestSuite() {
     }
 
     // =========================================================================
-    // Tests 79–84: API search patterns — search terms must return expected foods
+    // Tests 79Ã¢â‚¬â€œ84: API search patterns Ã¢â‚¬â€ search terms must return expected foods
     // =========================================================================
     const searchPatterns = [
       {

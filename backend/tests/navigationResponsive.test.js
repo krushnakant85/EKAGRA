@@ -1,7 +1,7 @@
 /**
- * Student Life OS - Navigation & Responsive UX Automated Test Suite
+ * EKAGRA - Navigation & Responsive UX Automated Test Suite
  * 
- * Verifies Phase 2 — Task 4 requirements:
+ * Verifies Phase 2 ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Task 4 requirements:
  * 1. Navbar exists on all 12 authenticated pages.
  * 2. Login/register are not treated as authenticated pages.
  * 3. All navigation routes are correct.
@@ -162,6 +162,7 @@ async function runTests() {
     '/history',
     '/data-quality',
     '/calendar',
+    '/coach',
     '/settings',
     '/profile'
   ];
@@ -173,7 +174,7 @@ async function runTests() {
 
   recordResult(
     3,
-    'All 18 clean navigation routes are defined in NAV_ITEMS',
+    'All 19 clean navigation routes are defined in NAV_ITEMS',
     routesMatch,
     `Actual: ${JSON.stringify(actualRoutes)}`
   );
@@ -477,7 +478,7 @@ async function runTests() {
     typeof navbarModule.normalizePath === 'function' &&
     typeof navbarModule.getInitials === 'function' &&
     Array.isArray(navbarModule.NAV_ITEMS) &&
-    navbarModule.NAV_ITEMS.length === 18;
+    navbarModule.NAV_ITEMS.length === 19;
 
   recordResult(
     14,

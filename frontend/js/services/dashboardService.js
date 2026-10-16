@@ -2,7 +2,7 @@ import { apiClient } from '../core/apiClient.js';
 
 /**
  * Dashboard Service
- * Communicates with the protected Student Life OS Dashboard API
+ * Communicates with the protected EKAGRA Dashboard API
  */
 export const dashboardService = {
   /**

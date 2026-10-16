@@ -5,7 +5,9 @@
 
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap');
 
-:root {
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
   /* -------------------------------------------------------------------------
      Color — Base Surfaces
      ------------------------------------------------------------------------- */
@@ -111,10 +113,12 @@
 }
 
 [data-theme='light'] {
+  color-scheme: light;
   --bg: #F8FAFC;
   --surface: #FFFFFF;
   --surface-raised: #F1F5F9;
   --border: #E2E8F0;
+  --border-strong: #CBD5E1;
   --text-primary: #0F172A;
   --text-secondary: #475569;
   --text-tertiary: #64748B;

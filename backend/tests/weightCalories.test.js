@@ -67,7 +67,7 @@ function getOffsetDateString(days) {
 
 async function runWeightCaloriesTestSuite() {
   console.log('====================================================');
-  console.log(' MODULE 9: WEIGHT & CALORIES — 35 SCENARIO TEST SUITE');
+  console.log(' MODULE 9: WEIGHT & CALORIES Ã¢â‚¬â€ 35 SCENARIO TEST SUITE');
   console.log('====================================================\n');
 
   let serverInstance = null;

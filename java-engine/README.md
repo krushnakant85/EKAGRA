@@ -1,4 +1,4 @@
-# Student Life OS — Java SE Calculation Engine
+# Student Life OS â€” Java SE Calculation Engine
 
 A lightweight, high-performance, dependency-free calculation daemon built using standard Java SE (`com.sun.net.httpserver`).
 
@@ -19,22 +19,22 @@ The Java Calculation Engine performs deterministic physiological, nutritional, a
 ## 3. Directory Structure
 ```
 java-engine/
-├── build.ps1           # Standardized PowerShell build script
-├── run.ps1             # Standardized PowerShell run script
-├── test.ps1            # Unit and concurrency test runner
-├── README.md           # Engine documentation (this file)
-├── src/
-│   ├── main/java/com/studentlifeos/engine/
-│   │   ├── EngineServer.java               # HttpServer daemon, routing, and lifecycle
-│   │   └── calculator/
-│   │       ├── CalorieCalculator.java      # Mifflin-St Jeor formulas and validation
-│   │       └── CalorieResult.java          # Immutable calculation result model
-│   └── test/java/com/studentlifeos/engine/
-│       ├── calculator/
-│       │   └── CalorieCalculatorTest.java  # Dependency-free unit test suite
-│       └── test/
-│           └── EngineConcurrencyTest.java  # Multi-threaded stress and resilience test
-└── out/                # Compiled .class files (git-ignored)
+â”œâ”€â”€ build.ps1           # Standardized PowerShell build script
+â”œâ”€â”€ run.ps1             # Standardized PowerShell run script
+â”œâ”€â”€ test.ps1            # Unit and concurrency test runner
+â”œâ”€â”€ README.md           # Engine documentation (this file)
+â”œâ”€â”€ src/
+â”‚   â”œâ”€â”€ main/java/com/studentlifeos/engine/
+â”‚   â”‚   â”œâ”€â”€ EngineServer.java               # HttpServer daemon, routing, and lifecycle
+â”‚   â”‚   â””â”€â”€ calculator/
+â”‚   â”‚       â”œâ”€â”€ CalorieCalculator.java      # Mifflin-St Jeor formulas and validation
+â”‚   â”‚       â””â”€â”€ CalorieResult.java          # Immutable calculation result model
+â”‚   â””â”€â”€ test/java/com/studentlifeos/engine/
+â”‚       â”œâ”€â”€ calculator/
+â”‚       â”‚   â””â”€â”€ CalorieCalculatorTest.java  # Dependency-free unit test suite
+â”‚       â””â”€â”€ test/
+â”‚           â””â”€â”€ EngineConcurrencyTest.java  # Multi-threaded stress and resilience test
+â””â”€â”€ out/                # Compiled .class files (git-ignored)
 ```
 
 ## 4. Requirements

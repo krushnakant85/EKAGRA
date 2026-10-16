@@ -149,8 +149,8 @@ async function runPlannerTestSuite() {
       VALUES (?, 'Daily Study Target', 'academic', 'study_hours_total', 2, 1, 'hours', DATE_SUB(CURRENT_DATE(), INTERVAL 5 DAY), CURRENT_DATE(), 'active')
     `, [user1Id]);
 
-    const yesterdayDate = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-    const tomorrowDate = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const yesterdayDate = getAppTodayDateString(new Date(Date.now() - 86400000));
+    const tomorrowDate = getAppTodayDateString(new Date(Date.now() + 86400000));
 
     const tests = [
       {

@@ -71,6 +71,22 @@ public class EngineServer {
         return DEFAULT_PORT;
     }
 
+    /**
+     * Resolves the optional internal shared secret configured for engine-to-backend communication.
+     * @return Validated secret string or null if not configured (open/local mode)
+     */
+    public static String getEngineSecret() {
+        String secret = System.getenv("JAVA_ENGINE_SECRET");
+        if (secret != null && !secret.trim().isEmpty()) {
+            return secret.trim();
+        }
+        secret = System.getenv("ENGINE_SECRET");
+        if (secret != null && !secret.trim().isEmpty()) {
+            return secret.trim();
+        }
+        return null;
+    }
+
     private static int parseAndValidatePort(String val, String source) {
         try {
             int port = Integer.parseInt(val);
@@ -180,6 +196,16 @@ public class EngineServer {
                     logRequest(exchange, 405, "Method not allowed");
                     sendJsonResponse(exchange, 405, "{\"success\":false,\"error\":\"Method not allowed. Use POST.\"}");
                     return;
+                }
+
+                String configuredSecret = getEngineSecret();
+                if (configuredSecret != null && !configuredSecret.isEmpty()) {
+                    String providedSecret = exchange.getRequestHeaders().getFirst("X-Engine-Secret");
+                    if (providedSecret == null || !configuredSecret.equals(providedSecret.trim())) {
+                        logRequest(exchange, 401, "Unauthorized: Invalid or missing X-Engine-Secret");
+                        sendJsonResponse(exchange, 401, "{\"success\":false,\"error\":\"Unauthorized. Valid engine secret required.\"}");
+                        return;
+                    }
                 }
 
                 String requestBody;

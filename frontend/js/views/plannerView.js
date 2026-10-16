@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Smart Daily Planner & Execution System View
+ * EKAGRA - Smart Daily Planner & Execution System View
  * Handles date navigation, deterministic priorities, next best action,
  * activity breakdown, completion toggles, and recommendations.
  */
@@ -418,7 +418,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="planner-item-meta">
               ${item.time ? `<span class="item-time-badge">⏰ ${escapeHtml(item.time)}</span>` : ''}
               ${item.streak ? `<span>🔥 Streak: ${item.streak}</span>` : ''}
-              ${item.category ? `<span>📁 ${escapeHtml(item.category)}</span>` : ''}
+              ${item.category ? `<span>🏷️ ${escapeHtml(item.category)}</span>` : ''}
               ${isOverdue ? `<span class="overdue-tag">⚠️ Overdue</span>` : ''}
             </div>
           </div>

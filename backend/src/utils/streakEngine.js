@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Deterministic Streak Engine
+ * EKAGRA - Deterministic Streak Engine
  *
  * Module 21: Achievements, Streaks & Milestones
  * Rules:

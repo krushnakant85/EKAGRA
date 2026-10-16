@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Data Quality View
+ * EKAGRA - Data Quality View
  * Module 22: Activity History, Data Quality & Bulk Management
  *
  * Client-side manager for auditing database integrity, viewing transparent
@@ -101,6 +101,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       state.qualityData = data.data;
+      if (!state.qualityData || typeof state.qualityData !== 'object') {
+        throw new Error('Unexpected response format received from data quality audit.');
+      }
+      const issuesList = extractFindingsList(state.qualityData);
+      if (issuesList === null) {
+        throw new Error('Data quality audit returned an unrecognized findings format.');
+      }
       renderScore(state.qualityData);
       renderFindings();
       setViewState('content');
@@ -110,20 +117,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function extractFindingsList(data) {
+    if (!data) return [];
+    if (Array.isArray(data.items)) return data.items;
+    if (Array.isArray(data.issues)) return data.issues;
+    if (Array.isArray(data.data)) return data.data;
+    if (Array.isArray(data)) return data;
+    if (typeof data.issues === 'number' && !data.items) return [];
+    return null;
+  }
+
   function renderScore(data) {
     const score = data.score;
-    const breakdown = data.breakdown || {};
-    const totalRecords = data.totalRecords || 0;
-    const totalIssues = data.totalIssues || 0;
+    const breakdown = data.breakdown || data.categories || {};
+    const totalRecords = typeof data.totalRecords === 'number' ? data.totalRecords : 0;
+    const issuesList = extractFindingsList(data) || [];
+    const totalIssues = typeof data.totalIssues === 'number'
+      ? data.totalIssues
+      : (typeof data.issues === 'number'
+        ? data.issues
+        : issuesList.length);
 
     els.totalRecords.textContent = totalRecords.toLocaleString();
     els.totalIssues.textContent = totalIssues.toLocaleString();
 
     // Category counters
-    els.countDuplicates.textContent = breakdown.duplicates || 0;
-    els.countSuspicious.textContent = breakdown.suspicious || 0;
-    els.countIncomplete.textContent = breakdown.incomplete || 0;
-    els.countOrphans.textContent = breakdown.orphans || 0;
+    els.countDuplicates.textContent = (breakdown.duplicates ?? 0).toLocaleString();
+    els.countSuspicious.textContent = (breakdown.suspicious ?? 0).toLocaleString();
+    els.countIncomplete.textContent = (breakdown.incomplete ?? 0).toLocaleString();
+    els.countOrphans.textContent = (breakdown.orphans ?? 0).toLocaleString();
 
     // Reset badge classes
     els.ratingBadge.className = 'score-badge';
@@ -164,8 +186,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const data = state.qualityData;
     if (!data) return;
 
-    const allIssues = data.issues || [];
-    const totalRecords = data.totalRecords || 0;
+    const allIssues = extractFindingsList(data);
+    if (!Array.isArray(allIssues)) {
+      setViewState('error', 'Unable to display data quality findings: unexpected findings format.');
+      return;
+    }
+
+    const totalRecords = typeof data.totalRecords === 'number' ? data.totalRecords : 0;
 
     if (totalRecords === 0 && allIssues.length === 0) {
       els.insufficientState.classList.remove('hidden');

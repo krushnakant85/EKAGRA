@@ -1,7 +1,7 @@
 {
   "name": "student-life-os-backend",
   "version": "1.0.0",
-  "description": "Backend foundation for Student Life OS",
+  "description": "Backend foundation for EKAGRA",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -17,7 +17,8 @@
     "dotenv": "^16.4.5",
     "express": "^4.21.0",
     "jsonwebtoken": "^9.0.3",
-    "mysql2": "^3.11.3"
+    "mysql2": "^3.11.3",
+    "nodemailer": "^10.0.16"
   },
   "devDependencies": {
     "nodemon": "^3.1.7"

@@ -1,8 +1,7 @@
 const mysql = require('mysql2/promise');
 const { db } = require('./environment');
 
-// Create MySQL connection pool using mysql2/promise
-const pool = mysql.createPool({
+const poolConfig = {
   host: db.host,
   port: db.port,
   user: db.user,
@@ -14,6 +13,13 @@ const pool = mysql.createPool({
   enableKeepAlive: db.enableKeepAlive,
   keepAliveInitialDelay: db.keepAliveInitialDelay,
   timezone: '+00:00'
-});
+};
+
+if (db.ssl) {
+  poolConfig.ssl = db.ssl;
+}
+
+// Create MySQL connection pool using mysql2/promise
+const pool = mysql.createPool(poolConfig);
 
 module.exports = pool;

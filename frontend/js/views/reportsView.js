@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Progress Reports View Controller
+ * EKAGRA - Progress Reports View Controller
  * Module 25: Progress Reports & Period Comparisons
  *
  * Manages user interactions:
@@ -150,7 +150,7 @@ function renderScorecard(scorecard) {
     if (scorecard.declines && scorecard.declines.length > 0) {
       decList.innerHTML = scorecard.declines.map(item => `
         <li class="scorecard-item">
-          <span class="scorecard-icon">🔻</span>
+          <span class="scorecard-icon">🔽</span>
           <span><strong>${item.metric}:</strong> ${item.summary}</span>
         </li>
       `).join('');
@@ -305,7 +305,7 @@ function renderGoalsBreakdown(goals) {
   if (!goals || goals.length === 0) {
     container.innerHTML = `
       <div class="report-empty-state">
-        <div class="report-empty-icon">🎯</div>
+        <div class="report-empty-icon">🏆</div>
         <div class="report-empty-title">No Goals Completed</div>
         <div class="report-empty-desc">No target goals were marked completed during this specific reporting period.</div>
       </div>
@@ -429,7 +429,7 @@ function renderDomainBreakdowns(breakdowns) {
     } else {
       subjContainer.innerHTML = `
         <div class="report-empty-state">
-          <div class="report-empty-icon">📖</div>
+          <div class="report-empty-icon">🏆</div>
           <div class="report-empty-title">No Subject Sessions</div>
           <div class="report-empty-desc">No study sessions logged for specific subjects in this period.</div>
         </div>
@@ -465,7 +465,7 @@ function renderDomainBreakdowns(breakdowns) {
     } else {
       platContainer.innerHTML = `
         <div class="report-empty-state">
-          <div class="report-empty-icon">💻</div>
+          <div class="report-empty-icon">🏆</div>
           <div class="report-empty-title">No Coding Sessions</div>
           <div class="report-empty-desc">No platform-specific coding practice logged in this period.</div>
         </div>

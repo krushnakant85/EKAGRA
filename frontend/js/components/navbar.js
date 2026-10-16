@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Reusable Frontend Navigation Component
+ * EKAGRA - Reusable Frontend Navigation Component
  * Step 2: Persistent Left Sidebar Navigation + Slim Top Bar
  * 
  * Provides consistent, accessible, and responsive navigation across all
@@ -62,12 +62,12 @@ export const NAV_ITEMS = [
   {
     path: '/nutrition',
     label: 'Nutrition',
-    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 2a9 9 0 0 1 9 9c0 4.97-4.03 9-9 9a9 9 0 0 1-9-9c0-4.97 4.03-9 9-9z"/><path d="M12 6v6l4 2"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>`
   },
   {
     path: '/weight-calories',
     label: 'Weight & Calories',
-    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/><path d="M8 3h8"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>`
   },
   {
     path: '/analytics',
@@ -77,7 +77,7 @@ export const NAV_ITEMS = [
   {
     path: '/insights',
     label: 'Insights',
-    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>`
   },
   {
     path: '/achievements',
@@ -88,12 +88,12 @@ export const NAV_ITEMS = [
     id: 'nav-timeline',
     path: '/timeline',
     label: 'Timeline',
-    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6H5a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h13l4-3.5L18 6Z"/><path d="M12 13v8"/><path d="M12 3v3"/></svg>`
   },
   {
     path: '/history',
     label: 'History',
-    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 14 14"/><path d="M4 12a8 8 0 0 1 8-8"/></svg>`
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>`
   },
   {
     path: '/data-quality',
@@ -114,6 +114,11 @@ export const NAV_ITEMS = [
     path: '/profile',
     label: 'Profile',
     icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`
+  },
+  {
+    path: '/coach',
+    label: 'AI Coach',
+    icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 2a2 2 0 0 1 2 2c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2zm7 4h-3.5L12 3 8.5 6H5a2 2 0 0 0-2 2v4h2v9h4v-7h2v7h4v-9h2V8a2 2 0 0 0-2-2z"/></svg>`
   }
 ];
 
@@ -204,9 +209,9 @@ export function buildNavbarMarkup(currentPath) {
     <!-- Persistent Left Sidebar Navigation -->
     <aside class="app-sidebar" id="appSidebar" aria-label="Main Navigation">
       <div class="sidebar-brand-wrapper">
-        <a href="/" class="brand-link" aria-label="Student Life OS Dashboard">
+        <a href="/" class="brand-link" aria-label="EKAGRA Dashboard">
           <div class="brand-icon" aria-hidden="true">OS</div>
-          <span class="brand-title">Student Life OS</span>
+          <span class="brand-title">EKAGRA</span>
         </a>
       </div>
 
@@ -241,7 +246,7 @@ export function buildNavbarMarkup(currentPath) {
         </button>
 
         <!-- Compact mobile search trigger button -->
-        <button type="button" class="mobile-search-trigger-btn" id="mobileSearchTriggerBtn" aria-label="Search Student Life OS">
+        <button type="button" class="mobile-search-trigger-btn" id="mobileSearchTriggerBtn" aria-label="Search EKAGRA">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="11" cy="11" r="8"/>
             <line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -255,7 +260,7 @@ export function buildNavbarMarkup(currentPath) {
 
       <div class="topbar-right">
         <!-- Global Search Trigger Bar (Desktop) -->
-        <button type="button" class="global-search-btn" id="globalSearchBtn" aria-label="Search Student Life OS (Ctrl+K)" title="Quick Search (Ctrl+K)">
+        <button type="button" class="global-search-btn" id="globalSearchBtn" aria-label="Search EKAGRA (Ctrl+K)" title="Quick Search (Ctrl+K)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="11" cy="11" r="8"/>
             <line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -412,9 +417,9 @@ export function buildNavbarMarkup(currentPath) {
     <!-- Mobile Navigation Drawer Dialog -->
     <div class="mobile-nav" id="mobileNavMenu" role="dialog" aria-modal="true" aria-label="Navigation Menu" aria-hidden="true">
       <div class="mobile-nav-header">
-        <a href="/" class="brand-link" aria-label="Student Life OS Dashboard">
+        <a href="/" class="brand-link" aria-label="EKAGRA Dashboard">
           <div class="brand-icon" aria-hidden="true">OS</div>
-          <span class="brand-title">Student Life OS</span>
+          <span class="brand-title">EKAGRA</span>
         </a>
         <button type="button" class="mobile-nav-close-btn" id="mobileNavCloseBtn" aria-label="Close navigation menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -531,7 +536,7 @@ export function buildNavbarMarkup(currentPath) {
               <circle cx="11" cy="11" r="8"/>
               <line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
-            <input type="search" id="globalSearchInput" class="global-search-input" placeholder="Type to search tasks, habits, goals, learning, coding, reminders..." autocomplete="off" spellcheck="false" aria-label="Search Student Life OS">
+            <input type="search" id="globalSearchInput" class="global-search-input" placeholder="Type to search tasks, habits, goals, learning, coding, reminders..." autocomplete="off" spellcheck="false" aria-label="Search EKAGRA">
             <button type="button" class="search-clear-btn hidden" id="searchClearBtn" aria-label="Clear query">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
@@ -557,7 +562,7 @@ export function buildNavbarMarkup(currentPath) {
         <div class="search-results-list" id="searchResultsList" role="region" aria-live="polite">
           <div class="search-state search-initial">
             <div class="search-initial-icon">🔍</div>
-            <p class="search-initial-text">Search anything in Student Life OS</p>
+            <p class="search-initial-text">Search anything in EKAGRA</p>
             <span class="search-initial-sub">Type at least 2 characters to search across tasks, habits, goals, learning, coding, reminders, and notifications.</span>
           </div>
         </div>
@@ -889,7 +894,7 @@ function initNotificationCenter(headerEl) {
               ${item.message ? `<div class="notif-item-msg">${escapeHtml(item.message)}</div>` : ''}
               <div class="notif-item-meta">
                 <span>${timeDisplay}</span>
-                ${item.reference_type ? `<span>• ${escapeHtml(item.reference_type)}</span>` : ''}
+                <span>• ${escapeHtml(item.reference_type)}</span>
               </div>
             </div>
             <div class="notif-actions">
@@ -1022,7 +1027,7 @@ function initNotificationCenter(headerEl) {
               </div>
               <div class="reminder-card-meta">
                 <span>⏰ Next: ${timeFormatted}</span>
-                ${rem.reminder_type ? `<span>• ${escapeHtml(rem.reminder_type)}</span>` : ''}
+                <span>• ${escapeHtml(rem.reminder_type)}</span>
               </div>
             </div>
             <div class="reminder-card-actions">
@@ -1215,7 +1220,7 @@ function initGlobalSearch(headerEl) {
     resultsContainer.innerHTML = `
       <div class="search-state search-initial">
         <div class="search-initial-icon">🔍</div>
-        <p class="search-initial-text">Search anything in Student Life OS</p>
+        <p class="search-initial-text">Search anything in EKAGRA</p>
         <span class="search-initial-sub">Type at least 2 characters to search across tasks, habits, goals, learning, coding, reminders, and notifications.</span>
       </div>
     `;

@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 async function loadProfile() {
   const summaryEl = document.getElementById('profileSummary');
   try {
-    const res = await fetch(`${API_BASE_URL}/api/profile`, {
+    const res = await fetch(`${API_BASE_URL}/profile`, {
       headers: { 'Authorization': `Bearer ${authService.getToken()}` }
     });
     if (res.status === 401) return authService.logout();
@@ -42,7 +42,7 @@ async function loadProfile() {
 
 async function loadSettings() {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/settings`, {
+    const res = await fetch(`${API_BASE_URL}/settings`, {
       headers: { 'Authorization': `Bearer ${authService.getToken()}` }
     });
     if (res.status === 401) return authService.logout();
@@ -56,12 +56,29 @@ async function loadSettings() {
   }
 }
 
+function applyTheme(theme) {
+  if (theme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+  } else if (theme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  } else {
+    // system preference
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  }
+}
+
 function applySettingsToDOM(settings) {
   // Theme
   const themeRadios = document.getElementsByName('theme');
   for (let r of themeRadios) {
     if (r.value === settings.theme) r.checked = true;
   }
+  applyTheme(settings.theme || 'system');
+  localStorage.setItem('slos_theme', settings.theme || 'system');
 
   // Calendar Default View
   const calViewRadios = document.getElementsByName('calendar_default_view');
@@ -86,7 +103,12 @@ function applySettingsToDOM(settings) {
 function attachChangeListeners() {
   const inputs = document.querySelectorAll('.settings-grid input');
   inputs.forEach(input => {
-    input.addEventListener('change', () => queueSave());
+    input.addEventListener('change', () => {
+      if (input.name === 'theme') {
+        applyTheme(input.value);
+      }
+      queueSave();
+    });
   });
   
   // For number inputs, trigger on input but debounce
@@ -114,7 +136,7 @@ async function saveSettings() {
   };
 
   try {
-    const res = await fetch(`${API_BASE_URL}/api/settings`, {
+    const res = await fetch(`${API_BASE_URL}/settings`, {
       method: 'PATCH',
       headers: {
         'Authorization': `Bearer ${authService.getToken()}`,
@@ -128,11 +150,7 @@ async function saveSettings() {
     if (!res.ok) throw new Error(data.message || 'Failed to save settings');
     
     // Theme might have changed, apply to HTML if necessary
-    if (payload.theme !== 'system') {
-      document.documentElement.setAttribute('data-theme', payload.theme);
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-    }
+    applyTheme(payload.theme);
     localStorage.setItem('slos_theme', payload.theme);
     
     // No alert unless error to avoid annoying toast on every click, or small save indicator

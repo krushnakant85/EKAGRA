@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Backup Service
+ * EKAGRA - Backup Service
  * Module 23: Data Backup, Import & Restore
  *
  * Implements backup creation, integrity verification, import previewing,
@@ -79,7 +79,7 @@ class BackupService {
 
     // Canonical payload structure (compatible with exportVersion 1.0 & backupVersion 1.0)
     const backupPayload = {
-      application: 'Student Life OS',
+      application: 'EKAGRA',
       backupVersion: '1.0',
       exportVersion: '1.0',
       schemaVersion: '1.0',
@@ -266,8 +266,8 @@ class BackupService {
           schemaVersion = parsed.schemaVersion || parsed.backupVersion || parsed.exportVersion || '1.0';
 
           // Default schema version if not specified
-          if (parsed.application && parsed.application !== 'Student Life OS') {
-            errors.push(`Unsupported application archive: "${parsed.application}". Expected "Student Life OS".`);
+          if (parsed.application && parsed.application !== 'EKAGRA') {
+            errors.push(`Unsupported application archive: "${parsed.application}". Expected "EKAGRA".`);
           }
 
           if (parsed.checksum) {

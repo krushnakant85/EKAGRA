@@ -67,7 +67,7 @@ function getOffsetDateString(days) {
 
 async function runGoalsTestSuite() {
   console.log('====================================================');
-  console.log(' MODULE 6: GOAL MANAGEMENT — 42 SCENARIO TEST SUITE');
+  console.log(' MODULE 6: GOAL MANAGEMENT Ã¢â‚¬â€ 42 SCENARIO TEST SUITE');
   console.log('====================================================\n');
 
   let serverInstance = null;
@@ -801,7 +801,7 @@ async function runGoalsTestSuite() {
     );
 
     // =========================================================================
-    // Tests 43–45: Fitness exercise_weight_target Progressive Overload Goals
+    // Tests 43Ã¢â‚¬â€œ45: Fitness exercise_weight_target Progressive Overload Goals
     // =========================================================================
 
     // Test 43: exercise_weight_target without filter_entity_id returns 400

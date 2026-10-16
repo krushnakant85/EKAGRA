@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Progress Reports Repository
+ * EKAGRA - Progress Reports Repository
  * Module 25: Progress Reports & Period Comparisons
  *
  * Parameterized MySQL queries for reporting periods, goals completed in period,

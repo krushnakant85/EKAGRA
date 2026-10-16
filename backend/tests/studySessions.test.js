@@ -49,7 +49,7 @@ function requestJson(url, method, payload = null, token = null) {
 
 async function runVerification() {
   console.log('====================================================');
-  console.log(' LEARNING TIMER V2 — 30 SCENARIO TEST SUITE');
+  console.log(' LEARNING TIMER V2 Ã¢â‚¬â€ 30 SCENARIO TEST SUITE');
   console.log('====================================================\n');
 
   let passed = 0;
@@ -946,7 +946,7 @@ async function runVerification() {
     console.error('Failed tests details:', failedTests);
     process.exit(1);
   } else {
-    console.log('ALL TESTS PASSED CLEANLY! 🎉');
+    console.log('ALL TESTS PASSED CLEANLY! Ã°Å¸Å½â€°');
     process.exit(0);
   }
 }

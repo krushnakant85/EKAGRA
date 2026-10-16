@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Progress Reports Service
+ * EKAGRA - Progress Reports Service
  * Module 25: Progress Reports & Period Comparisons
  *
  * Core reporting engine:
@@ -674,7 +674,7 @@ class ReportsService {
     const lines = [];
 
     // Metadata section
-    lines.push(escapeCsvCell('STUDENT LIFE OS — PROGRESS REPORT'));
+    lines.push(escapeCsvCell('EKAGRA — PROGRESS REPORT'));
     lines.push([escapeCsvCell('Reporting Period'), escapeCsvCell(`${period.label} (${period.start_date} to ${period.end_date})`)].join(','));
     lines.push([escapeCsvCell('Comparison Period'), escapeCsvCell(`${previous_period.label} (${previous_period.start_date} to ${previous_period.end_date})`)].join(','));
     lines.push([escapeCsvCell('Generated At (UTC)'), escapeCsvCell(report.generated_at)].join(','));

@@ -1,5 +1,5 @@
 import { authService } from '../services/authService.js';
-import { isValidEmail, isValidPassword } from '../utils/validation.js';
+import { isValidEmail, setInputInvalid, clearInputValidation, resetFormValidation } from '../utils/validation.js?v=3';
 import { showAlert, hideAlert, setButtonLoading, resetButtonLoading } from '../utils/dom.js';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -12,93 +12,89 @@ document.addEventListener('DOMContentLoaded', () => {
   const registerForm = document.getElementById('registerForm');
   const fullNameInput = document.getElementById('fullName');
   const emailInput = document.getElementById('email');
-  const passwordInput = document.getElementById('password');
-  const universityInput = document.getElementById('university');
-  const majorInput = document.getElementById('major');
-  const semesterInput = document.getElementById('semester');
   const submitButton = document.getElementById('registerBtn');
   const alertContainer = document.getElementById('alertBox');
-  const togglePasswordBtn = document.getElementById('togglePassword');
 
-  // Password visibility toggle
-  if (togglePasswordBtn && passwordInput) {
-    togglePasswordBtn.addEventListener('click', () => {
-      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-      passwordInput.setAttribute('type', type);
-      togglePasswordBtn.setAttribute('aria-label', type === 'password' ? 'Show password' : 'Hide password');
-      togglePasswordBtn.innerHTML = type === 'password'
-        ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
-        : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+  // Clear stale validation errors when the user corrects fields
+  if (fullNameInput) {
+    fullNameInput.addEventListener('input', () => {
+      clearInputValidation(fullNameInput);
+      hideAlert(alertContainer);
     });
   }
 
-  // Handle Registration Submit
+  if (emailInput) {
+    emailInput.addEventListener('input', () => {
+      clearInputValidation(emailInput);
+      hideAlert(alertContainer);
+    });
+  }
+
+  // Handle Registration Submit (Step 1: Collect name and email only)
+  let isSubmitting = false;
+
   registerForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     hideAlert(alertContainer);
+    resetFormValidation(registerForm);
 
-    const fullName = fullNameInput.value.trim();
-    const email = emailInput.value.trim();
-    const password = passwordInput.value;
-    const university = universityInput.value.trim() || null;
-    const major = majorInput.value.trim() || null;
-    const semesterVal = semesterInput.value.trim();
-    const currentSemester = semesterVal ? parseInt(semesterVal, 10) : null;
+    const fullName = fullNameInput ? fullNameInput.value.trim() : '';
+    const email = emailInput ? emailInput.value.trim() : '';
 
-    // Client-side validations
+    let hasError = false;
+
+    // Validate Full Name (server-side rule: length >= 2)
     if (!fullName) {
-      showAlert(alertContainer, 'Please enter your full name.', 'error');
-      fullNameInput.focus();
-      return;
+      setInputInvalid(fullNameInput, 'Please enter your full name.');
+      hasError = true;
+    } else if (fullName.length < 2) {
+      setInputInvalid(fullNameInput, 'Please provide a valid full name (at least 2 characters).');
+      hasError = true;
     }
 
+    // Validate Email Address
     if (!email) {
-      showAlert(alertContainer, 'Please enter your email address.', 'error');
-      emailInput.focus();
+      setInputInvalid(emailInput, 'Please enter your email address.');
+      hasError = true;
+    } else if (!isValidEmail(email)) {
+      setInputInvalid(emailInput, 'Please enter a valid email address (e.g. student@university.edu).');
+      hasError = true;
+    }
+
+    if (hasError) {
+      if (!fullName || fullName.length < 2) {
+        fullNameInput.focus();
+      } else {
+        emailInput.focus();
+      }
       return;
     }
 
-    if (!isValidEmail(email)) {
-      showAlert(alertContainer, 'Please enter a valid email address (e.g. student@university.edu).', 'error');
-      emailInput.focus();
-      return;
-    }
-
-    if (!password) {
-      showAlert(alertContainer, 'Please enter a password.', 'error');
-      passwordInput.focus();
-      return;
-    }
-
-    if (!isValidPassword(password)) {
-      showAlert(alertContainer, 'Password must be at least 6 characters long.', 'error');
-      passwordInput.focus();
-      return;
-    }
-
-    if (currentSemester !== null && (isNaN(currentSemester) || currentSemester < 1 || currentSemester > 12)) {
-      showAlert(alertContainer, 'Semester must be a valid number between 1 and 12.', 'error');
-      semesterInput.focus();
-      return;
-    }
-
-    setButtonLoading(submitButton, 'Creating account...');
+    // Prevent duplicate submissions
+    isSubmitting = true;
+    setButtonLoading(submitButton, 'Sending code...');
 
     try {
       await authService.register({
         full_name: fullName,
-        email,
-        password,
-        university,
-        major,
-        current_semester: currentSemester
+        email
       });
 
-      showAlert(alertContainer, 'Account created successfully! Redirecting...', 'success');
+      showAlert(
+        alertContainer,
+        'Verification code sent! Redirecting to email verification...',
+        'success'
+      );
+      registerForm.reset();
+      resetButtonLoading(submitButton);
+
       setTimeout(() => {
-        window.location.href = 'index.html';
-      }, 500);
+        window.location.href = `verify-otp.html?email=${encodeURIComponent(email)}`;
+      }, 1000);
     } catch (error) {
+      isSubmitting = false;
       resetButtonLoading(submitButton);
       const message = error.message || 'Registration failed. Please check your information.';
       showAlert(alertContainer, message, 'error');

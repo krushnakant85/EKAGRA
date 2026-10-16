@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Progress Reports & Period Comparisons Test Suite
+ * EKAGRA - Progress Reports & Period Comparisons Test Suite
  * Module 25: Automated Tests for Backend, Calculations, Export & Security
  */
 
@@ -344,8 +344,8 @@ async function runReportsTestSuite() {
     // Seed private study session for User 1
     const today = new Date().toISOString().slice(0, 10);
     await pool.query(
-      `INSERT INTO study_sessions (user_id, subject_id, start_time, end_time, duration_minutes, notes)
-       VALUES (?, NULL, NOW() - INTERVAL 1 HOUR, NOW(), 60, 'Secret Study U1')`,
+      `INSERT INTO study_sessions (user_id, subject_id, start_time, end_time, duration_minutes, notes, status)
+       VALUES (?, NULL, NOW(), NOW() + INTERVAL 1 HOUR, 60, 'Secret Study U1', 'completed')`,
       [user1.id]
     );
 
@@ -392,7 +392,7 @@ async function runReportsTestSuite() {
       token1
     );
     const isCsvContentType = resExportAuth.headers['content-type']?.includes('text/csv');
-    const hasCsvHeaders = typeof resExportAuth.data === 'string' && resExportAuth.data.includes('STUDENT LIFE OS');
+    const hasCsvHeaders = typeof resExportAuth.data === 'string' && resExportAuth.data.includes('EKAGRA');
     recordResult(
       22,
       'GET /api/reports/export/csv delivers formatted CSV spreadsheet with text/csv header',
@@ -501,7 +501,7 @@ async function runReportsTestSuite() {
   if (failed > 0) {
     process.exit(1);
   } else {
-    console.log('ALL MODULE 25 PROGRESS REPORTS TESTS PASSED CLEANLY! 🎉\n');
+    console.log('ALL MODULE 25 PROGRESS REPORTS TESTS PASSED CLEANLY! ÃƒÂ°Ã…Â¸Ã…Â½Ã¢â‚¬Â°\n');
   }
 }
 

@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Achievements View
+ * EKAGRA - Achievements View
  *
  * Module 21: Achievements, Streaks & Milestones
  * Client-side state manager and dynamic renderer for accomplishments and streaks.

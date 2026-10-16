@@ -57,7 +57,7 @@ function getTodayString() {
 
 async function runVerification() {
   console.log('====================================================');
-  console.log(' CODING TRACKER MODULE — 28 SCENARIO TEST SUITE');
+  console.log(' CODING TRACKER MODULE Ã¢â‚¬â€ 28 SCENARIO TEST SUITE');
   console.log('====================================================\n');
 
   let passed = 0;

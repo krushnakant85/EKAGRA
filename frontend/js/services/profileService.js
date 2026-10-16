@@ -2,7 +2,7 @@ import { apiClient } from '../core/apiClient.js';
 
 /**
  * Profile Service
- * Communicates with the Student Life OS Personal Profile API
+ * Communicates with the EKAGRA Personal Profile API
  */
 export const profileService = {
   /**

@@ -32,17 +32,36 @@ module.exports = {
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'student_life_os',
     waitForConnections: true,
-    connectionLimit: 10,
+    connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT || '10', 10),
     queueLimit: 0,
     enableKeepAlive: true,
-    keepAliveInitialDelay: 0
+    keepAliveInitialDelay: 0,
+    ssl: process.env.DB_SSL === 'true'
+      ? {
+          rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== 'false',
+          ca: process.env.DB_SSL_CA || undefined
+        }
+      : undefined
   },
   jwt: {
     secret: process.env.JWT_SECRET || DEV_DEFAULT_JWT_SECRET,
     expiresIn: process.env.JWT_EXPIRES_IN || '7d'
   },
   javaEngine: {
-    url: process.env.JAVA_ENGINE_URL || 'http://localhost:8081'
+    url: process.env.JAVA_ENGINE_URL || 'http://localhost:8081',
+    secret: process.env.JAVA_ENGINE_SECRET || ''
+  },
+  aiCoach: {
+    enabled: process.env.AI_COACH_ENABLED === 'true',
+    apiKey: process.env.AI_COACH_API_KEY || '',
+    baseUrl: process.env.AI_COACH_BASE_URL || 'https://api.openai.com/v1',
+    model: process.env.AI_COACH_MODEL || 'gpt-4o-mini',
+    timeoutMs: parseInt(process.env.AI_COACH_TIMEOUT_MS || '20000', 10),
+    maxTokens: parseInt(process.env.AI_COACH_MAX_TOKENS || '600', 10),
+    maxInputLength: parseInt(process.env.AI_COACH_MAX_INPUT_LENGTH || '500', 10),
+    temperature: parseFloat(process.env.AI_COACH_TEMPERATURE || '0.7'),
+    rateLimitWindowMs: parseInt(process.env.AI_COACH_RATE_LIMIT_WINDOW_MS || '60000', 10),
+    rateLimitMaxRequests: parseInt(process.env.AI_COACH_RATE_LIMIT_MAX_REQUESTS || '20', 10)
   }
 };
 

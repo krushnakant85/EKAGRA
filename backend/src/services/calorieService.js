@@ -103,7 +103,8 @@ class CalorieService {
       engineResponse = await fetch(`${javaEngine.url}/calculate/calories`, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
+          ...(javaEngine.secret ? { 'X-Engine-Secret': javaEngine.secret } : {})
         },
         body: JSON.stringify(payload)
       });

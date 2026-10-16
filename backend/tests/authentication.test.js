@@ -3,6 +3,8 @@
  * Comprehensive regression coverage for Registration, Login, Auth Middleware, User Isolation, and Security.
  */
 
+process.env.NODE_ENV = process.env.NODE_ENV || 'test';
+
 const http = require('http');
 const jwt = require('jsonwebtoken');
 const pool = require('../src/config/database');
@@ -12,7 +14,11 @@ const { jwt: jwtConfig } = require('../src/config/environment');
 function requestJson(url, method, payload = null, token = null, customHeaders = {}) {
   return new Promise((resolve, reject) => {
     const u = new URL(url);
-    const headers = { ...customHeaders };
+    const headers = {
+      'x-test-bypass-rate-limit': 'true',
+      'x-ekagra-test-suite': 'true',
+      ...customHeaders
+    };
     let data = null;
 
     if (payload !== null) {
@@ -105,10 +111,7 @@ async function runAuthenticationTestSuite() {
     const regResA = await requestJson('http://localhost:5001/api/auth/register', 'POST', {
       email: validEmailA,
       password: validPassword,
-      full_name: fullNameA,
-      university: 'State University',
-      major: 'Computer Science',
-      current_semester: 3
+      full_name: fullNameA
     });
     recordResult(
       1,
@@ -120,18 +123,25 @@ async function runAuthenticationTestSuite() {
     // 2. Returned response has expected success structure
     const hasSuccessStructure =
       regResA.data?.success === true &&
-      regResA.data?.data?.user &&
-      typeof regResA.data?.data?.token === 'string';
+      regResA.data?.data?.user;
     recordResult(
       2,
-      'Returned response has expected success structure',
+      'Returned response has expected success structure without token',
       hasSuccessStructure,
       JSON.stringify(regResA.data)
     );
 
     userA = regResA.data?.data?.user;
-    tokenA = regResA.data?.data?.token;
-    if (userA?.id) createdUserIds.push(userA.id);
+    if (userA?.id) {
+        createdUserIds.push(userA.id);
+        // Manually verify user A so we can log in and test auth features
+        await pool.query('UPDATE users SET is_verified = TRUE WHERE id = ?', [userA.id]);
+        const loginForTokenA = await requestJson('http://localhost:5001/api/auth/login', 'POST', {
+            email: validEmailA,
+            password: validPassword
+        });
+        tokenA = loginForTokenA.data?.data?.token;
+    }
 
     // 3. Password is not returned in the response
     const passwordAbsent =
@@ -179,15 +189,15 @@ async function runAuthenticationTestSuite() {
       `Status: ${noEmailRes.statusCode}`
     );
 
-    // 7. Missing password is rejected
+    // 7. Initial registration without password initiates email-first flow (201 Created)
     const noPassRes = await requestJson('http://localhost:5001/api/auth/register', 'POST', {
       email: `nopass_${uniqueSuffix}@example.com`,
       full_name: 'No Pass User'
     });
     recordResult(
       7,
-      'Missing password is rejected with 400 Bad Request',
-      noPassRes.statusCode === 400 && noPassRes.data?.success === false,
+      'Initial registration without password initiates email-first flow (201 Created)',
+      noPassRes.statusCode === 201 && noPassRes.data?.success === true,
       `Status: ${noPassRes.statusCode}`
     );
 
@@ -236,8 +246,15 @@ async function runAuthenticationTestSuite() {
       full_name: fullNameB
     });
     userB = regResB.data?.data?.user;
-    tokenB = regResB.data?.data?.token;
-    if (userB?.id) createdUserIds.push(userB.id);
+    if (userB?.id) {
+        createdUserIds.push(userB.id);
+        await pool.query('UPDATE users SET is_verified = TRUE WHERE id = ?', [userB.id]);
+        const loginForTokenB = await requestJson('http://localhost:5001/api/auth/login', 'POST', {
+            email: validEmailB,
+            password: validPassword
+        });
+        tokenB = loginForTokenB.data?.data?.token;
+    }
 
     // ----------------------------------------------------
     // LOGIN

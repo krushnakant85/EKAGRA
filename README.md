@@ -1,4 +1,4 @@
-# Student Life OS
+# Ekagra (Student Life OS)
 
 > **Track your life. Build your goals. Measure your growth.**
 
@@ -8,15 +8,15 @@ A centralized personal growth and activity tracking platform engineered specific
 
 ## 1. Overview
 
-College students frequently struggle with fragmented productivity tooling—using separate timers for studying, spreadsheets for coding problems, fitness apps for workouts, calorie counters for meals, and generic to-do lists for tasks. This fragmentation creates data silos, cognitive overload, and prevents students from seeing how their daily habits connect to their long-term goals.
+College students frequently struggle with fragmented productivity tooling - using separate timers for studying, spreadsheets for coding problems, fitness apps for workouts, calorie counters for meals, and generic to-do lists for tasks. This fragmentation creates data silos, cognitive overload, and prevents students from seeing how their daily habits connect to their long-term goals.
 
-**Student Life OS** unifies these domains into a single cohesive platform. Rather than serving as a basic to-do list, it establishes a continuous self-improvement feedback loop:
+**Ekagra** (Student Life OS) unifies these domains into a single cohesive platform. Rather than serving as a basic to-do list, it establishes a continuous self-improvement feedback loop:
 
 ```text
-Track Activities  ──>  Plan & Set Goals  ──>  Measure Daily Progress  ──>  Analyze Trends  ──>  Refine & Improve
+Track Activities  ->  Plan & Set Goals  ->  Measure Daily Progress  ->  Analyze Trends  ->  Refine & Improve
 ```
 
-By connecting daily tracking directly with measurable goals and multi-module analytics, Student Life OS empowers students to make data-driven improvements in both their academic performance and personal well-being.
+By connecting daily tracking directly with measurable goals and multi-module analytics, Ekagra empowers students to make data-driven improvements in both their academic performance and personal well-being.
 
 ---
 
@@ -72,7 +72,7 @@ Student Life OS separates client presentation, business orchestration, relationa
 +-----------------------------------------------------------------------+
 |                     Backend API Server (Port 5001)                    |
 |                         Node.js + Express.js                          |
-|   [Routes]  ──>  [Controllers]  ──>  [Services]  ──>  [Repositories]   |
+|   [Routes]  Ã¢â€â‚¬Ã¢â€â‚¬>  [Controllers]  Ã¢â€â‚¬Ã¢â€â‚¬>  [Services]  Ã¢â€â‚¬Ã¢â€â‚¬>  [Repositories]   |
 +-----------------------------------------------------------------------+
                 |                                       |
      SQL / Prepared Statements                     HTTP / JSON
@@ -97,63 +97,63 @@ Student Life OS separates client presentation, business orchestration, relationa
 
 ```text
 Student-Life-OS/
-├── backend/
-│   ├── src/
-│   │   ├── config/          # Database connection, environment variables, constants
-│   │   ├── controllers/     # HTTP request handlers and response dispatchers
-│   │   ├── middlewares/     # Authentication, body limits, security, error handling
-│   │   ├── repositories/    # MySQL data access layer with parameterized SQL
-│   │   ├── routes/          # Express route declarations and endpoint mounting
-│   │   ├── services/        # Business logic and analytics rollups
-│   │   └── utils/           # Centralized validation, JWT helpers, password hashing
-│   ├── scripts/             # Migration runner, status inspector, baseline utility
-│   ├── tests/               # 18 automated test suites and master test runner
-│   ├── package.json         # Backend scripts and dependencies
-│   ├── server.js            # Backend application entry point (Port 5001)
-│   └── .env.example         # Environment template
-│
-├── frontend/
-│   ├── css/
-│   │   ├── components/      # Modular component styles (navbar, buttons, forms, cards, tables, modals, alerts, empty-states, loading)
-│   │   ├── pages/           # Page-specific stylesheets
-│   │   ├── main.css         # Central CSS foundation importing tokens and all components
-│   │   └── variables.css    # Central design system tokens (colors, fonts, radii, spacing, shadows)
-│   ├── js/
-│   │   ├── components/      # Shared navbar and reusable UI components
-│   │   ├── core/            # Client router, config, API client, local state
-│   │   ├── services/        # Client-side API integration services
-│   │   ├── views/           # Page view controllers and DOM binding logic
-│   │   └── utils/           # Formatters, DOM helpers, date utilities
-│   ├── *.html               # Clean HTML pages (login, dashboard, learning, etc.)
-│   ├── package.json         # Frontend development server scripts
-│   ├── server.js            # Native static development server with clean routes (Port 3000)
-│   └── test.js              # Frontend server routing and UI consistency test suite
-│
-├── java-engine/
-│   ├── src/
-│   │   ├── main/java/com/studentlifeos/engine/
-│   │   │   ├── EngineServer.java           # HttpServer daemon, bounded thread pool, lifecycle
-│   │   │   └── calculator/
-│   │   │       ├── CalorieCalculator.java  # Mifflin-St Jeor equations and boundary validation
-│   │   │       └── CalorieResult.java      # Immutable result model and JSON serialization
-│   │   └── test/java/com/studentlifeos/engine/
-│   │       ├── calculator/CalorieCalculatorTest.java  # Pure Java unit test suite
-│   │       └── test/EngineConcurrencyTest.java        # Multi-threaded resilience test
-│   ├── build.ps1            # Standardized PowerShell compilation script
-│   ├── run.ps1              # Standardized PowerShell runner script
-│   ├── test.ps1             # Java unit and concurrency test runner
-│   └── README.md            # Dedicated Java Calculation Engine documentation
-│
-├── database/
-│   ├── migrations/          # Incremental, forward-only SQL migration files
-│   ├── schema.sql           # Baseline database bootstrap schema
-│   └── seed.sql             # Reference food, muscle group, and exercise catalogs
-│
-├── docs/
-│   ├── DATABASE_MIGRATIONS.md  # Migration guide, advisory locks, and numbering policy
-│   └── TESTING.md              # Detailed test catalog and execution instructions
-│
-└── README.md                # Master repository documentation (this file)
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ backend/
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ src/
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ config/          # Database connection, environment variables, constants
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ controllers/     # HTTP request handlers and response dispatchers
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ middlewares/     # Authentication, body limits, security, error handling
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ repositories/    # MySQL data access layer with parameterized SQL
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ routes/          # Express route declarations and endpoint mounting
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ services/        # Business logic and analytics rollups
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ utils/           # Centralized validation, JWT helpers, password hashing
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ scripts/             # Migration runner, status inspector, baseline utility
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ tests/               # 18 automated test suites and master test runner
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ package.json         # Backend scripts and dependencies
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ server.js            # Backend application entry point (Port 5001)
+Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ .env.example         # Environment template
+Ã¢â€â€š
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ frontend/
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ css/
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ components/      # Modular component styles (navbar, buttons, forms, cards, tables, modals, alerts, empty-states, loading)
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ pages/           # Page-specific stylesheets
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ main.css         # Central CSS foundation importing tokens and all components
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ variables.css    # Central design system tokens (colors, fonts, radii, spacing, shadows)
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ js/
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ components/      # Shared navbar and reusable UI components
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ core/            # Client router, config, API client, local state
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ services/        # Client-side API integration services
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ views/           # Page view controllers and DOM binding logic
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ utils/           # Formatters, DOM helpers, date utilities
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ *.html               # Clean HTML pages (login, dashboard, learning, etc.)
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ package.json         # Frontend development server scripts
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ server.js            # Native static development server with clean routes (Port 3000)
+Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ test.js              # Frontend server routing and UI consistency test suite
+Ã¢â€â€š
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ java-engine/
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ src/
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ main/java/com/studentlifeos/engine/
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ EngineServer.java           # HttpServer daemon, bounded thread pool, lifecycle
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ calculator/
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€š       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ CalorieCalculator.java  # Mifflin-St Jeor equations and boundary validation
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€š       Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ CalorieResult.java      # Immutable result model and JSON serialization
+Ã¢â€â€š   Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ test/java/com/studentlifeos/engine/
+Ã¢â€â€š   Ã¢â€â€š       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ calculator/CalorieCalculatorTest.java  # Pure Java unit test suite
+Ã¢â€â€š   Ã¢â€â€š       Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ test/EngineConcurrencyTest.java        # Multi-threaded resilience test
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ build.ps1            # Standardized PowerShell compilation script
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ run.ps1              # Standardized PowerShell runner script
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ test.ps1             # Java unit and concurrency test runner
+Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ README.md            # Dedicated Java Calculation Engine documentation
+Ã¢â€â€š
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ database/
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ migrations/          # Incremental, forward-only SQL migration files
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ schema.sql           # Baseline database bootstrap schema
+Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ seed.sql             # Reference food, muscle group, and exercise catalogs
+Ã¢â€â€š
+Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ docs/
+Ã¢â€â€š   Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ DATABASE_MIGRATIONS.md  # Migration guide, advisory locks, and numbering policy
+Ã¢â€â€š   Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ TESTING.md              # Detailed test catalog and execution instructions
+Ã¢â€â€š
+Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ README.md                # Master repository documentation (this file)
 ```
 
 ---
@@ -444,7 +444,7 @@ Student Life OS incorporates layered security controls throughout the frontend, 
 Maintain code quality and stability by following the standard development cycle:
 
 ```text
-1. Make targeted changes  ──>  2. Run Tests (npm test)  ──>  3. Verify Java (test.ps1)  ──>  4. Check Diff Hygiene
+1. Make targeted changes  Ã¢â€â‚¬Ã¢â€â‚¬>  2. Run Tests (npm test)  Ã¢â€â‚¬Ã¢â€â‚¬>  3. Verify Java (test.ps1)  Ã¢â€â‚¬Ã¢â€â‚¬>  4. Check Diff Hygiene
 ```
 
 ### Verification Commands
@@ -504,4 +504,19 @@ Stop-Process -Id <process-id> -Force
 - Confirm the backend server is running on `http://localhost:5001` by visiting `http://localhost:5001/api/test`.
 - Verify `ALLOWED_ORIGINS` in `backend/.env` includes `http://localhost:3000`.
 - Verify `API_BASE_URL` in `frontend/js/core/config.js` resolves to `http://localhost:5001/api`.
+
+---
+
+## 18. Production Deployment
+
+For complete end-to-end cloud production deployment instructions (Vercel static frontend, Node.js persistent backend, cloud managed MySQL, and Java SE Calculation Daemon), consult the comprehensive guide:
+
+> **[Production Deployment & Operations Guide](docs/DEPLOYMENT.md)**
+
+Quick links:
+- [Vercel Frontend Setup & Proxy Configuration](docs/DEPLOYMENT.md#4-frontend-deployment-on-vercel)
+- [Backend Cloud Configuration & Environment Variables](docs/DEPLOYMENT.md#5-backend-cloud-deployment-render--railway--cloud-host)
+- [Database SSL Setup & Migrations](docs/DEPLOYMENT.md#3-database-setup--migrations)
+- [Java SE Calculation Engine Cloud Daemon](docs/DEPLOYMENT.md#6-java-se-calculation-engine-deployment)
+- [Disaster Recovery & Rollback](docs/DEPLOYMENT.md#8-rollback-and-disaster-recovery)
 

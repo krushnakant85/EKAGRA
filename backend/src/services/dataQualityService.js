@@ -60,8 +60,10 @@ class DataQualityService {
       score,
       status,
       issues: issues.length,
+      totalIssues: issues.length,
       totalRecords,
       categories,
+      breakdown: categories,
       items: issues,
       formula: 'Score = max(0, 100 - (duplicates × 4 + suspicious × 5 + incomplete × 3 + orphans × 2))'
     };

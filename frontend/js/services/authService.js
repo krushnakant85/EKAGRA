@@ -3,9 +3,18 @@ import { TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from '../core/config.js';
 
 // Apply theme on load
 try {
-  const theme = localStorage.getItem('slos_theme');
-  if (theme && theme !== 'system') {
-    document.documentElement.setAttribute('data-theme', theme);
+  const theme = localStorage.getItem('slos_theme') || 'system';
+  if (theme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+  } else if (theme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+  } else {
+    // system preference
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
   }
 } catch (e) {}
 
@@ -68,8 +77,8 @@ export function decodeJwtPayload(token) {
  */
 class AuthService {
   /**
-   * Register a new student account
-   * @param {object} userData - { email, password, full_name, university, major, current_semester }
+   * Register a new user account
+   * @param {object} userData - { email, password, full_name }
    * @returns {Promise<object>}
    */
   async register(userData) {
@@ -82,6 +91,59 @@ class AuthService {
     }
     return response.data;
   }
+
+  /**
+   * Verify email with token (legacy link)
+   * @param {string} token
+   * @returns {Promise<object>}
+   */
+  async verifyEmail(token) {
+    const response = await apiClient.post('/auth/verify-email', { token });
+    return response.data;
+  }
+
+  /**
+   * Verify email with 6-digit numeric OTP
+   * @param {string} email
+   * @param {string} otp
+   * @returns {Promise<object>}
+   */
+  async verifyOtp(email, otp) {
+    const response = await apiClient.post('/auth/verify-otp', { email, otp });
+    return response.data;
+  }
+
+  /**
+   * Resend verification email
+   * @param {string} email
+   * @returns {Promise<object>}
+   */
+  async resendVerification(email) {
+    const response = await apiClient.post('/auth/resend-verification', { email });
+    return response.data;
+  }
+
+  /**
+   * Resend 6-digit verification OTP
+   * @param {string} email
+   * @returns {Promise<object>}
+   */
+  async resendOtp(email) {
+    const response = await apiClient.post('/auth/resend-otp', { email });
+    return response.data;
+  }
+
+  /**
+   * Complete registration by setting password with verified setup token
+   * @param {string} setupToken
+   * @param {string} password
+   * @returns {Promise<object>}
+   */
+  async completeRegistration(setupToken, password) {
+    const response = await apiClient.post('/auth/complete-registration', { setupToken, password });
+    return response.data;
+  }
+
 
   /**
    * Log in an existing user

@@ -67,7 +67,7 @@ function getOffsetDateString(days) {
 
 async function runFitnessTestSuite() {
   console.log('====================================================');
-  console.log(' MODULE 7: FITNESS TRACKER — 71 SCENARIO TEST SUITE');
+  console.log(' MODULE 7: FITNESS TRACKER Ã¢â‚¬â€ 71 SCENARIO TEST SUITE');
   console.log('====================================================\n');
 
   let serverInstance = null;

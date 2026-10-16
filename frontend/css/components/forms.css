@@ -14,6 +14,7 @@ input[type="datetime-local"],
 input[type="search"],
 select,
 textarea,
+.form-control,
 .form-input,
 .form-select,
 .form-textarea {
@@ -70,9 +71,21 @@ textarea:hover:not(:focus-visible) {
 
 /* Placeholder styling */
 input::placeholder,
-textarea::placeholder {
+textarea::placeholder,
+.form-control::placeholder,
+.form-input::placeholder {
   color: var(--text-tertiary);
   opacity: 1;
+}
+
+[data-theme='light'] input,
+[data-theme='light'] select,
+[data-theme='light'] textarea,
+[data-theme='light'] .form-control,
+[data-theme='light'] .form-input,
+[data-theme='light'] .form-select,
+[data-theme='light'] .form-textarea {
+  color-scheme: light;
 }
 
 /* Disabled styling */
@@ -92,6 +105,7 @@ textarea:disabled {
   gap: var(--space-8);
 }
 
+.form-group > label,
 .form-label {
   font-family: var(--font-body);
   font-size: var(--type-12);
@@ -112,6 +126,29 @@ textarea:disabled {
   font-size: var(--type-12);
   color: var(--danger);
   margin-top: 4px;
+}
+
+/* Inline Field Feedback & Error Indicators */
+.form-feedback-error,
+.invalid-feedback {
+  display: none;
+  font-size: var(--type-12);
+  color: var(--danger, #ef4444);
+  margin-top: 4px;
+}
+
+.is-invalid ~ .form-feedback-error,
+.is-invalid ~ .invalid-feedback,
+.form-group.has-error .form-feedback-error,
+.form-group.has-error .invalid-feedback,
+.has-error .form-feedback-error,
+.has-error .invalid-feedback {
+  display: block;
+}
+
+.form-control.is-invalid,
+.is-invalid {
+  border-color: var(--danger, #ef4444) !important;
 }
 
 /* Compact Stepper */

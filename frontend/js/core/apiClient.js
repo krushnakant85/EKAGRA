@@ -45,7 +45,7 @@ export async function request(endpoint, options = {}) {
   try {
     response = await fetch(url, config);
   } catch (networkError) {
-    throw new ApiError('Network error: Unable to connect to Student Life OS server. Please ensure the backend is running.', 0);
+    throw new ApiError('Network error: Unable to connect to EKAGRA server. Please ensure the backend is running.', 0);
   }
 
   let responseData;

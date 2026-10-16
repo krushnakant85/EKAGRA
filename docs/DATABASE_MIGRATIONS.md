@@ -1,8 +1,8 @@
-# Database Migration Guide — Student Life OS
+# Database Migration Guide Ã¢â‚¬â€ EKAGRA
 
 ## 1. Overview & Architecture
 
-Student Life OS uses a lightweight, deterministic, forward-only migration system built with Node.js and MySQL 8+. 
+EKAGRA uses a lightweight, deterministic, forward-only migration system built with Node.js and MySQL 8+.
 
 ### Core Components
 - **Migrations Directory**: `database/migrations/` containing plain SQL migration files.
@@ -132,7 +132,7 @@ The repository currently contains 13 historical migrations:
    - Use `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;` on new tables.
 4. **Test the Migration**:
    - Check status: `npm run db:status` (your file will show as `Pending`).
-   - Run migration: `npm run db:migrate` (your file will execute and show `✓ Applied`).
+   - Run migration: `npm run db:migrate` (your file will execute and show `Ã¢Å“â€œ Applied`).
    - Re-run status: `npm run db:status` (verify it is `Applied`).
    - Test idempotency: run `npm run db:migrate` again and verify 0 migrations are run.
 
@@ -140,7 +140,7 @@ The repository currently contains 13 historical migrations:
 
 ## 7. Rollback Limitations & Forward-Only Policy
 
-Student Life OS enforces a **strict forward-only migration policy**.
+EKAGRA enforces a **strict forward-only migration policy**.
 
 ### MySQL DDL Limitation
 In MySQL (InnoDB engine), Data Definition Language (DDL) statements (`CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`, `CREATE INDEX`, `RENAME TABLE`, etc.) trigger an **implicit commit** immediately before and after execution.

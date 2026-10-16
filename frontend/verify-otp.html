@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify your email - EKAGRA</title>
+  <meta name="description" content="Verify your email with the 6-digit code to activate your EKAGRA student account.">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components/forms.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/components/alerts.css">
+  <link rel="stylesheet" href="css/pages/auth.css">
+</head>
+<body>
+  <main class="auth-wrapper">
+    <section class="auth-card animate-fade-in" aria-labelledby="verifyHeading">
+      <header class="auth-header">
+        <div class="auth-brand">
+          <img src="assets/brand/ekagra-symbol.svg" alt="EKAGRA" class="auth-brand-logo" width="36" height="36">
+          <h1 class="auth-brand-title">EKAGRA</h1>
+        </div>
+        <h2 class="auth-subtitle" id="verifyHeading" style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); margin-top: 0.25rem;">
+          Verify your email
+        </h2>
+      </header>
+
+      <!-- Alert Notification Box -->
+      <div id="alertBox" class="alert alert-hidden" role="alert" aria-live="polite">
+        <span class="alert-message"></span>
+      </div>
+
+      <!-- Masked Email Info Box -->
+      <div class="otp-info-card" id="emailCard">
+        <p>
+          A 6-digit verification code was sent to<br>
+          <span class="masked-email" id="maskedEmailDisplay">your registered email</span>
+        </p>
+      </div>
+
+      <!-- Fallback Email Input if not present in URL -->
+      <div id="manualEmailGroup" class="form-group" style="display: none; margin-bottom: 1.25rem;">
+        <label for="manualEmailInput" class="form-label">Email Address</label>
+        <input
+          type="email"
+          id="manualEmailInput"
+          class="form-control"
+          placeholder="student@university.edu"
+          autocomplete="email"
+        >
+      </div>
+
+      <!-- OTP Form -->
+      <form id="otpForm" novalidate>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" style="text-align: center; display: block;" id="otpLabel">
+            Enter 6-Digit Code
+          </label>
+          <div class="otp-inputs-wrapper" role="group" aria-labelledby="otpLabel">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input" id="otp0" aria-label="Digit 1 of 6" autocomplete="one-time-code" required>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input" id="otp1" aria-label="Digit 2 of 6" required>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input" id="otp2" aria-label="Digit 3 of 6" required>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input" id="otp3" aria-label="Digit 4 of 6" required>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input" id="otp4" aria-label="Digit 5 of 6" required>
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-digit-input" id="otp5" aria-label="Digit 6 of 6" required>
+          </div>
+        </div>
+
+        <!-- Meta Row: Expiry Countdown & Resend Button -->
+        <div class="otp-meta-row">
+          <div class="otp-timer-badge" id="timerBadge" title="Code expiration time">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>Expires in <strong class="timer-value" id="expiryTimer">10:00</strong></span>
+          </div>
+
+          <div>
+            <button type="button" id="resendOtpBtn" class="resend-btn-action">
+              Resend OTP
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="verifyOtpBtn" class="btn btn-primary btn-block">
+          Verify Email
+        </button>
+      </form>
+
+      <footer class="auth-footer">
+        <span>Already verified or need help?</span>
+        <a href="login.html">Sign in here</a>
+      </footer>
+    </section>
+  </main>
+
+  <script type="module" src="js/views/verifyOtpView.js"></script>
+</body>
+</html>

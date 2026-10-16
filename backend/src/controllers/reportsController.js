@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Progress Reports Controller
+ * EKAGRA - Progress Reports Controller
  * Module 25: Progress Reports & Period Comparisons
  */
 

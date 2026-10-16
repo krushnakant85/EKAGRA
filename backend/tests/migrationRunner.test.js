@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * Student Life OS - Migration Runner Test Suite
+ * EKAGRA - Migration Runner Test Suite
  * =============================================================================
  * Comprehensive verification for database migration tooling:
  * 1. Migration directory discovery

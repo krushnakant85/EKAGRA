@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Achievement Definitions Catalog
+ * EKAGRA - Achievement Definitions Catalog
  *
  * Module 21: Achievements, Streaks & Milestones
  * Baseline catalog of 39 meaningful accomplishments across 8 core domains.
@@ -391,7 +391,7 @@ const ACHIEVEMENT_CATALOG = [
   {
     key: 'active_days_7',
     title: '7 Active Days',
-    description: 'Engage with Student Life OS across 7 active calendar days.',
+    description: 'Engage with EKAGRA across 7 active calendar days.',
     category: ACHIEVEMENT_CATEGORIES.PRODUCTIVITY,
     tier: ACHIEVEMENT_TIERS.BRONZE,
     icon: 'calendar',
@@ -402,7 +402,7 @@ const ACHIEVEMENT_CATALOG = [
   {
     key: 'active_days_14',
     title: '14 Active Days',
-    description: 'Engage with Student Life OS across 14 active calendar days.',
+    description: 'Engage with EKAGRA across 14 active calendar days.',
     category: ACHIEVEMENT_CATEGORIES.PRODUCTIVITY,
     tier: ACHIEVEMENT_TIERS.SILVER,
     icon: 'calendar',
@@ -413,7 +413,7 @@ const ACHIEVEMENT_CATALOG = [
   {
     key: 'active_days_30',
     title: '30 Active Days',
-    description: 'Engage with Student Life OS across 30 active calendar days.',
+    description: 'Engage with EKAGRA across 30 active calendar days.',
     category: ACHIEVEMENT_CATEGORIES.PRODUCTIVITY,
     tier: ACHIEVEMENT_TIERS.GOLD,
     icon: 'calendar',

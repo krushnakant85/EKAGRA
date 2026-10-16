@@ -1,16 +1,16 @@
 # Module 24: Advanced Search, Filters & Saved Views
 
-**Student Life OS**
+**EKAGRA**
 *Track your life. Build your goals. Measure your growth.*
 
 ---
 
 ## 1. Overview & Architecture
 
-Module 24 extends the existing global search infrastructure in Student Life OS into a unified, paginated, multi-domain search and filter engine with custom user-scoped Saved Views.
+Module 24 extends the existing global search infrastructure in EKAGRA into a unified, paginated, multi-domain search and filter engine with custom user-scoped Saved Views.
 
 ### Product Philosophy Alignment
-`TRACK → PLAN → EXECUTE → MEASURE → ANALYZE → IMPROVE → ACHIEVE → SAFEGUARD → SEARCH & DISCOVER`
+`TRACK Ã¢â€ â€™ PLAN Ã¢â€ â€™ EXECUTE Ã¢â€ â€™ MEASURE Ã¢â€ â€™ ANALYZE Ã¢â€ â€™ IMPROVE Ã¢â€ â€™ ACHIEVE Ã¢â€ â€™ SAFEGUARD Ã¢â€ â€™ SEARCH & DISCOVER`
 
 Users can search across all supported personal data domains with entity-specific filters, deterministic sorting, stable offset/limit pagination, and persist frequently used search/filter configurations into reusable Saved Views.
 
@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS user_saved_views (
 
 - **Route**: `GET /search` (`frontend/search.html`, controller `frontend/js/views/searchView.js`, styles `frontend/css/pages/search.css`).
 - **Features**:
-  - Global Search Integration: Quick navigation from `Ctrl+K` dialog ("Advanced Search & Saved Views →").
+  - Global Search Integration: Quick navigation from `Ctrl+K` dialog ("Advanced Search & Saved Views Ã¢â€ â€™").
   - Search Input: Debounced (300ms) with clear button.
   - Domain Tabs: Quick-switch between All, Tasks, Habits, Goals, Learning, Coding, Workouts, Meals, and History with live result counters.
   - Collapsible Filter Panel: Domain-sensitive controls for status, priority, category, platform, meal type, and date ranges.

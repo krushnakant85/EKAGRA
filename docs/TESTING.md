@@ -1,12 +1,12 @@
-# Automated Testing Guide — Student Life OS
+# Automated Testing Guide Ã¢â‚¬â€ EKAGRA
 
-This document outlines the testing architecture, test suites, and instructions for running automated regression tests across Student Life OS.
+This document outlines the testing architecture, test suites, and instructions for running automated regression tests across EKAGRA.
 
 ---
 
 ## 1. Overview & Test Architecture
 
-Student Life OS uses a lightweight, dependency-free testing architecture built natively on Node.js and Java SE without heavyweight testing frameworks (no Jest, Mocha, JUnit, or Spring Test).
+EKAGRA uses a lightweight, dependency-free testing architecture built natively on Node.js and Java SE without heavyweight testing frameworks (no Jest, Mocha, JUnit, or Spring Test).
 
 ### Core Principles
 - **Zero Framework Bloat**: Node tests execute via native Node.js sub-processes; Java tests execute via pure Java `main` runners.
@@ -91,7 +91,7 @@ The Java Calculation Engine includes two standalone test suites located under `j
 1. **`CalorieCalculatorTest` (34 Assertions)**:
    - Tests Mifflin-St Jeor formula calculations for male and female baselines.
    - Tests all 5 physical activity multipliers (`sedentary`, `light`, `moderate`, `very_active`, `extremely_active`).
-   - Verifies input validation limits (age 13–100, height 50–250 cm, weight 20–300 kg).
+   - Verifies input validation limits (age 13Ã¢â‚¬â€œ100, height 50Ã¢â‚¬â€œ250 cm, weight 20Ã¢â‚¬â€œ300 kg).
    - Rejects `NaN`, `Infinity`, negative, null, and empty inputs.
    - Asserts deterministic serialization and value equality.
 

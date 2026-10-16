@@ -47,7 +47,7 @@ app.use('/api', apiRoutes);
 app.get('/', (req, res) => {
   return res.status(HTTP_STATUS.OK).json({
     success: true,
-    message: 'Welcome to Student Life OS API. Access endpoints under /api'
+    message: 'Welcome to EKAGRA API. Access endpoints under /api'
   });
 });
 

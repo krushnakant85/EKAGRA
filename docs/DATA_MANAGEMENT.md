@@ -2,10 +2,10 @@
 
 ## Overview
 
-The **Data Quality, Activity History & Bulk Management** module gives users a centralized, trustworthy way to inspect historical activity across all domains of Student Life OS, search and filter records, understand provenance, audit data health, identify questionable or duplicate records, and safely manage or delete data.
+The **Data Quality, Activity History & Bulk Management** module gives users a centralized, trustworthy way to inspect historical activity across all domains of EKAGRA, search and filter records, understand provenance, audit data health, identify questionable or duplicate records, and safely manage or delete data.
 
 **Core Philosophy:**
-`COLLECT → INSPECT → VERIFY → CORRECT → MAINTAIN`
+`COLLECT Ã¢â€ â€™ INSPECT Ã¢â€ â€™ VERIFY Ã¢â€ â€™ CORRECT Ã¢â€ â€™ MAINTAIN`
 
 ---
 
@@ -13,30 +13,30 @@ The **Data Quality, Activity History & Bulk Management** module gives users a ce
 
 ```
 Client Browser (/history & /data-quality)
-       │
-       ├─► (GET /api/activity-history)
-       ├─► (GET /api/activity-history/:id)
-       ├─► (DELETE /api/activity-history/:id)
-       ├─► (POST /api/activity-history/bulk-delete)
-       ├─► (GET /api/activity-history/export?format=csv)
-       └─► (GET /api/data-quality)
-       │
-       ▼
+       Ã¢â€â€š
+       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€“Âº (GET /api/activity-history)
+       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€“Âº (GET /api/activity-history/:id)
+       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€“Âº (DELETE /api/activity-history/:id)
+       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€“Âº (POST /api/activity-history/bulk-delete)
+       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€“Âº (GET /api/activity-history/export?format=csv)
+       Ã¢â€â€Ã¢â€â‚¬Ã¢â€“Âº (GET /api/data-quality)
+       Ã¢â€â€š
+       Ã¢â€“Â¼
 historyController.js & dataQualityController.js
-       │  (Strict User Scoping req.user.id, Parameter Validation)
-       │
-       ▼
+       Ã¢â€â€š  (Strict User Scoping req.user.id, Parameter Validation)
+       Ã¢â€â€š
+       Ã¢â€“Â¼
 historyService.js & dataQualityService.js
-       │  (Bounded Pagination, Normalization, Transparent Scoring, Safe Deletion)
-       │
-       ├─► Domain Services (taskService, studySessionService, nutritionService, weightCaloriesService)
-       ├─► achievementService.js (Automatic Streak & Milestone Reconciliation)
-       │
-       ▼
+       Ã¢â€â€š  (Bounded Pagination, Normalization, Transparent Scoring, Safe Deletion)
+       Ã¢â€â€š
+       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€“Âº Domain Services (taskService, studySessionService, nutritionService, weightCaloriesService)
+       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€“Âº achievementService.js (Automatic Streak & Milestone Reconciliation)
+       Ã¢â€â€š
+       Ã¢â€“Â¼
 historyRepository.js & dataQualityRepository.js
-       │  (Single-pass multi-domain queries, IST conversions, orphan detection)
-       │
-       ▼
+       Ã¢â€â€š  (Single-pass multi-domain queries, IST conversions, orphan detection)
+       Ã¢â€â€š
+       Ã¢â€“Â¼
 MySQL Database (Asia/Kolkata +05:30 IST)
 ```
 
@@ -95,7 +95,7 @@ All activities are unified under standard schema objects:
 
 ## 3. Safe Record Deletion & Reconciliation
 
-Deleting tracked records must never leave corrupt analytics or out-of-sync streaks. Student Life OS enforces safe cascade deletions:
+Deleting tracked records must never leave corrupt analytics or out-of-sync streaks. EKAGRA enforces safe cascade deletions:
 
 1. **User Isolation**:
    - `DELETE /api/activity-history/:id` parses composite IDs (`${domain}:${sourceId}`).
@@ -120,7 +120,7 @@ Deleting tracked records must never leave corrupt analytics or out-of-sync strea
 ## 4. Data Quality & Integrity Engine
 
 ### Transparent Quality Formula
-Student Life OS avoids opaque "black-box" AI estimates. The Health Score uses a 100-point transparent deduction formula:
+EKAGRA avoids opaque "black-box" AI estimates. The Health Score uses a 100-point transparent deduction formula:
 
 $$\text{Quality Score} = \max\left(0,\, 100 - (D \times 4 + S \times 5 + I \times 3 + O \times 2)\right)$$
 
@@ -137,9 +137,9 @@ If the user has 0 total activities logged:
 - `description`: `"Not enough tracking data to evaluate quality."`
 
 ### Rating Tiers
-- **90 – 100**: *Excellent* (Pristine data health)
-- **75 – 89**: *Good* (Minor inconsistencies detected)
-- **50 – 74**: *Needs Attention* (Noticeable duplicate or incomplete entries)
+- **90 Ã¢â‚¬â€œ 100**: *Excellent* (Pristine data health)
+- **75 Ã¢â‚¬â€œ 89**: *Good* (Minor inconsistencies detected)
+- **50 Ã¢â‚¬â€œ 74**: *Needs Attention* (Noticeable duplicate or incomplete entries)
 - **< 50**: *Critical Issues* (Multiple severe anomalies or impossible metrics)
 
 ### Validation Rules

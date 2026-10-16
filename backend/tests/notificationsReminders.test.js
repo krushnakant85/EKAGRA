@@ -469,7 +469,7 @@ async function runVerification() {
     console.error('Failed tests:', failedTests);
     process.exit(1);
   } else {
-    console.log('All 20 Notifications & Reminders test scenarios passed cleanly! 🎉\n');
+    console.log('All 20 Notifications & Reminders test scenarios passed cleanly! Ã°Å¸Å½â€°\n');
     process.exit(0);
   }
 }

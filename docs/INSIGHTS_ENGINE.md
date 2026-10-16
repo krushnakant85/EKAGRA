@@ -2,10 +2,10 @@
 
 ## Overview
 
-The **Personal Insights & Recommendations Engine** transforms tracked activity data across *Student Life OS* into deterministic, transparent, and actionable insights.
+The **Personal Insights & Recommendations Engine** transforms tracked activity data across *EKAGRA* into deterministic, transparent, and actionable insights.
 
 **Core Philosophy:**
-`TRACK → MEASURE → ANALYZE → INSIGHT → ACTION`
+`TRACK Ã¢â€ â€™ MEASURE Ã¢â€ â€™ ANALYZE Ã¢â€ â€™ INSIGHT Ã¢â€ â€™ ACTION`
 
 The engine answers three fundamental questions without external AI models or non-deterministic heuristics:
 1. *What does this mean?*
@@ -18,19 +18,19 @@ The engine answers three fundamental questions without external AI models or non
 
 ```
 Client Browser (/insights)
-       │  (GET /api/insights?range=7|30|90)
-       ▼
+       Ã¢â€â€š  (GET /api/insights?range=7|30|90)
+       Ã¢â€“Â¼
 insightsController.js (Validates query params: range 7, 30, 90 or start/end dates)
-       │
-       ▼
+       Ã¢â€â€š
+       Ã¢â€“Â¼
 insightsService.js (Deterministic rule evaluation, deltas, consistency, report, recs)
-       │
-       ├─► goalProgressService.js (Live progress tracking for active goals)
-       │
-       ▼
+       Ã¢â€â€š
+       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€“Âº goalProgressService.js (Live progress tracking for active goals)
+       Ã¢â€â€š
+       Ã¢â€“Â¼
 insightsRepository.js (User-scoped aggregations across 8 domain tables in MySQL)
-       │
-       ▼
+       Ã¢â€â€š
+       Ã¢â€“Â¼
 MySQL Database (UTC storage, converted to Asia/Kolkata +05:30 IST)
 ```
 

@@ -82,3 +82,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Light Theme Enhancements */
+[data-theme='light'] .settings-card {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+[data-theme='light'] .radio-label:hover {
+  color: var(--text-primary);
+}

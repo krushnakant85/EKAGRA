@@ -2,7 +2,7 @@ import { apiClient } from '../core/apiClient.js';
 
 /**
  * Calorie Service
- * Communicates with the Student Life OS Calorie Estimation API
+ * Communicates with the EKAGRA Calorie Estimation API
  */
 export const calorieService = {
   /**

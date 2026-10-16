@@ -64,6 +64,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Clear validation state dynamically on input/change
+  if (profileForm) {
+    profileForm.querySelectorAll('input, select').forEach(field => {
+      field.addEventListener('input', () => {
+        field.classList.remove('is-invalid');
+        hideAlert(alertContainer);
+      });
+      field.addEventListener('change', () => {
+        field.classList.remove('is-invalid');
+        hideAlert(alertContainer);
+      });
+    });
+  }
+
   let currentProfileData = null;
 
   /**

@@ -79,7 +79,7 @@ class TimelineViewController {
       meal: { label: 'Nutrition', icon: '🥗', badgeClass: 'badge-meal', markerClass: 'marker-meal', moduleUrl: 'nutrition.html' },
       weight: { label: 'Weight', icon: '⚖️', badgeClass: 'badge-weight', markerClass: 'marker-weight', moduleUrl: 'weight-calories.html' },
       goal: { label: 'Goal', icon: '🎯', badgeClass: 'badge-goal', markerClass: 'marker-goal', moduleUrl: 'goals.html' },
-      goal_milestone: { label: 'Goal Milestone', icon: '🏆', badgeClass: 'badge-goal', markerClass: 'marker-goal', moduleUrl: 'goals.html' },
+      goal_milestone: { label: 'Goal Milestone', icon: '🏁', badgeClass: 'badge-goal', markerClass: 'marker-goal', moduleUrl: 'goals.html' },
       system: { label: 'System', icon: '⚙️', badgeClass: 'badge-system', markerClass: 'marker-system', moduleUrl: '#' },
       profile: { label: 'Profile', icon: '👤', badgeClass: 'badge-system', markerClass: 'marker-system', moduleUrl: 'profile.html' }
     };
@@ -600,7 +600,7 @@ class TimelineViewController {
           </svg>
         </div>
         <h3 class="empty-title">No activity recorded for this period</h3>
-        <p class="empty-desc">Activities you perform in Student Life OS (studying, coding, workouts, meals, tasks) automatically appear here in chronological order.</p>
+        <p class="empty-desc">Activities you perform in EKAGRA (studying, coding, workouts, meals, tasks) automatically appear here in chronological order.</p>
 
         <div class="empty-shortcuts">
           <a href="learning.html" class="empty-shortcut-btn">📚 Start Study Session</a>

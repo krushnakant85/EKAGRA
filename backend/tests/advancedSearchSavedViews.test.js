@@ -482,7 +482,7 @@ async function runTests() {
   if (failed > 0) {
     process.exit(1);
   } else {
-    console.log('All Module 24 test cases passed cleanly! 🎉\n');
+    console.log('All Module 24 test cases passed cleanly! Ã°Å¸Å½â€°\n');
     process.exit(0);
   }
 }

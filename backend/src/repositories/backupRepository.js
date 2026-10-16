@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Backup Repository
+ * EKAGRA - Backup Repository
  * Module 23: Data Backup, Import & Restore
  *
  * Handles persistent storage of backup snapshots and atomic multi-entity

@@ -3,9 +3,12 @@
    ============================================================================= */
 
 .profile-container {
+  max-width: 100%;
+}
+
+.profile-container .page-shell {
   max-width: 960px;
-  margin: 0 auto;
-  padding: 2rem 1.5rem 4rem;
+  margin-inline: auto;
 }
 
 /* Page Header */
@@ -22,6 +25,7 @@
   font-size: 1.85rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+  color: var(--text-primary);
 }
 
 .profile-subtitle {
@@ -367,3 +371,43 @@
   color: var(--accent-primary);
 }
 
+/* Light Theme Support */
+[data-theme='light'] .metric-box {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .metric-box:hover {
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+[data-theme='light'] .calorie-inputs-bar,
+[data-theme='light'] .calorie-loading,
+[data-theme='light'] .calorie-disclaimer {
+  background: rgba(0, 0, 0, 0.02);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .input-stat-badge {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: var(--border);
+}
+
+[data-theme='light'] .metric-chip {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text-secondary);
+}
+
+[data-theme='light'] .readonly-badge {
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text-secondary);
+}
+
+[data-theme='light'] .form-control-readonly {
+  background-color: rgba(0, 0, 0, 0.03) !important;
+  border-color: var(--border) !important;
+}
+
+[data-theme='light'] .profile-card {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}

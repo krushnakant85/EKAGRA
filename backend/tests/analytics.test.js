@@ -67,7 +67,7 @@ function getOffsetDateString(days) {
 
 async function runAnalyticsTestSuite() {
   console.log('====================================================');
-  console.log(' MODULE 10: ANALYTICS & REPORTS — 42 SCENARIO SUITE');
+  console.log(' MODULE 10: ANALYTICS & REPORTS Ã¢â‚¬â€ 42 SCENARIO SUITE');
   console.log('====================================================\n');
 
   let serverInstance = null;
@@ -144,7 +144,7 @@ async function runAnalyticsTestSuite() {
     // 1. Study Session today (60 min)
     await pool.query(`
       INSERT INTO study_sessions (user_id, session_type, start_time, end_time, duration_minutes, status)
-      VALUES (?, 'manual_timer', NOW() - INTERVAL 60 MINUTE, NOW(), 60, 'completed');
+      VALUES (?, 'manual_timer', NOW(), NOW() + INTERVAL 60 MINUTE, 60, 'completed');
     `, [user1.id]);
 
     // 2. Coding Log today (45 min, 3 problems: 2 easy, 1 medium)

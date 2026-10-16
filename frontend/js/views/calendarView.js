@@ -426,7 +426,7 @@ updateDateDisplay();
 
 async function fetchUserSettings() {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/settings`, {
+    const res = await fetch(`${API_BASE_URL}/settings`, {
       headers: { 'Authorization': `Bearer ${authService.getToken()}` }
     });
     if (res.ok) {

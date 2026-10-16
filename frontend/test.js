@@ -75,7 +75,10 @@ async function runTests() {
       { path: '/backup', titleSnippet: 'Backup & Restore' },
       { path: '/backup-restore', titleSnippet: 'Backup & Restore' },
       { path: '/reports', titleSnippet: 'Progress Reports' },
-      { path: '/progress-reports', titleSnippet: 'Progress Reports' }
+      { path: '/progress-reports', titleSnippet: 'Progress Reports' },
+      { path: '/coach', titleSnippet: 'Coach' },
+      { path: '/verify-otp', titleSnippet: 'Verify' },
+      { path: '/set-password', titleSnippet: 'Set Password' }
     ];
 
     // 1. Verify all clean routes return 200 and relevant HTML
@@ -420,7 +423,7 @@ async function runTests() {
     const plannerHtml = fs.readFileSync(plannerHtmlPath, 'utf8');
 
     // Title and structure
-    assert('planner.html includes Daily Planner title', plannerHtml.includes('Daily Planner - Student Life OS'));
+    assert('planner.html includes Daily Planner title', plannerHtml.includes('Daily Planner - EKAGRA'));
     assert('planner.html includes date navigator controls',
       plannerHtml.includes('id="prevDayBtn"') &&
       plannerHtml.includes('id="todayBtn"') &&
@@ -523,7 +526,7 @@ async function runTests() {
     assert('Frontend template achievements.html exists', fs.existsSync(achievementsHtmlPath));
     const achievementsHtml = fs.readFileSync(achievementsHtmlPath, 'utf8');
     assert('achievements.html includes title and header',
-      achievementsHtml.includes('Achievements - Student Life OS') &&
+      achievementsHtml.includes('Achievements - EKAGRA') &&
       achievementsHtml.includes('Achievements & Milestones') &&
       achievementsHtml.includes("Recognize the progress you've earned")
     );
@@ -1123,6 +1126,290 @@ async function runTests() {
     const module25MainCssContent = fs.readFileSync(path.join(__dirname, 'css/main.css'), 'utf8');
     assert('css/main.css defines sidebar layout offset for reports-container',
       module25MainCssContent.includes('.reports-container')
+    );
+
+    // --- Module 26 / EKAGRA: 6-Digit Email OTP Verification UI Checks ---
+    console.log('\n--- EKAGRA 6-Digit Email OTP Verification UI Checks ---');
+    const verifyOtpRes = await makeRequest(server, '/verify-otp');
+    assert('Clean route /verify-otp serves 200 OK',
+      verifyOtpRes.statusCode === 200 && verifyOtpRes.body.includes('Verify your email')
+    );
+
+    const verifyOtpHtmlPath = path.join(__dirname, 'verify-otp.html');
+    assert('Frontend template verify-otp.html exists on disk', fs.existsSync(verifyOtpHtmlPath));
+    const verifyOtpHtmlContent = fs.readFileSync(verifyOtpHtmlPath, 'utf8');
+    assert('verify-otp.html includes EKAGRA brand symbol and title',
+      verifyOtpHtmlContent.includes('ekagra-symbol.svg') && verifyOtpHtmlContent.includes('EKAGRA')
+    );
+    assert('verify-otp.html includes heading "Verify your email"',
+      verifyOtpHtmlContent.includes('Verify your email')
+    );
+    assert('verify-otp.html includes 6 numeric OTP inputs with accessible labels',
+      verifyOtpHtmlContent.includes('otp0') &&
+      verifyOtpHtmlContent.includes('otp5') &&
+      verifyOtpHtmlContent.includes('inputmode="numeric"')
+    );
+    assert('verify-otp.html includes 10-minute expiry timer badge',
+      verifyOtpHtmlContent.includes('expiryTimer') &&
+      verifyOtpHtmlContent.includes('Expires in')
+    );
+    assert('verify-otp.html includes Resend OTP button with cooldown',
+      verifyOtpHtmlContent.includes('resendOtpBtn') &&
+      verifyOtpHtmlContent.includes('Resend OTP')
+    );
+    assert('verify-otp.html does not hardcode any plaintext OTP or mock success',
+      !verifyOtpHtmlContent.includes('123456') &&
+      !verifyOtpHtmlContent.includes('mockOtp')
+    );
+
+    const verifyOtpViewPath = path.join(__dirname, 'js/views/verifyOtpView.js');
+    assert('Frontend view verifyOtpView.js exists on disk', fs.existsSync(verifyOtpViewPath));
+    const verifyOtpViewContent = fs.readFileSync(verifyOtpViewPath, 'utf8');
+    assert('verifyOtpView.js supports pasting 6-digit codes',
+      verifyOtpViewContent.includes('paste') &&
+      verifyOtpViewContent.includes('clipboardData')
+    );
+    assert('verifyOtpView.js masks email addresses for privacy',
+      verifyOtpViewContent.includes('maskEmail')
+    );
+    assert('verifyOtpView.js calls authService.verifyOtp and authService.resendOtp',
+      verifyOtpViewContent.includes('authService.verifyOtp') &&
+      verifyOtpViewContent.includes('authService.resendOtp')
+    );
+
+    const authServicePath = path.join(__dirname, 'js/services/authService.js');
+    const authServiceContent = fs.readFileSync(authServicePath, 'utf8');
+    assert('authService.js provides verifyOtp and resendOtp endpoints',
+      authServiceContent.includes('verifyOtp') &&
+      authServiceContent.includes('resendOtp') &&
+      authServiceContent.includes('/auth/verify-otp') &&
+      authServiceContent.includes('/auth/resend-otp')
+    );
+
+    const registerViewPath = path.join(__dirname, 'js/views/registerView.js');
+    const registerViewContent = fs.readFileSync(registerViewPath, 'utf8');
+    assert('registerView.js redirects to verify-otp.html after registration',
+      registerViewContent.includes('verify-otp.html?email=')
+    );
+
+    const authCssPath = path.join(__dirname, 'css/pages/auth.css');
+    const authCssContent = fs.readFileSync(authCssPath, 'utf8');
+    assert('auth.css styles OTP digit inputs, expiry badge, and resend button',
+      authCssContent.includes('.otp-digit-input') &&
+      authCssContent.includes('.otp-inputs-wrapper') &&
+      authCssContent.includes('.otp-timer-badge') &&
+      authCssContent.includes('.resend-btn-action')
+    );
+
+    // --- EKAGRA Password Setup Flow UI Checks ---
+    const registerHtmlPath = path.join(__dirname, 'register.html');
+    const registerHtmlContent = fs.readFileSync(registerHtmlPath, 'utf8');
+    assert('register.html contains Full Name and Email Address only (no password input)',
+      registerHtmlContent.includes('id="fullName"') &&
+      registerHtmlContent.includes('id="email"') &&
+      !registerHtmlContent.includes('id="password"') &&
+      !registerHtmlContent.includes('type="password"') &&
+      registerHtmlContent.includes('Continue')
+    );
+
+    assert('verifyOtpView.js stores setupToken in sessionStorage and navigates to set-password.html',
+      verifyOtpViewContent.includes('ekagra_setup_token') &&
+      verifyOtpViewContent.includes('set-password.html?email=')
+    );
+
+    const setPasswordHtmlPath = path.join(__dirname, 'set-password.html');
+    assert('Frontend template set-password.html exists on disk', fs.existsSync(setPasswordHtmlPath));
+    const setPasswordHtmlContent = fs.readFileSync(setPasswordHtmlPath, 'utf8');
+    assert('set-password.html includes EKAGRA brand symbol and title',
+      setPasswordHtmlContent.includes('assets/brand/ekagra-symbol.svg') &&
+      setPasswordHtmlContent.includes('EKAGRA')
+    );
+    assert('set-password.html includes heading "Set your password"',
+      setPasswordHtmlContent.includes('Set your password')
+    );
+    assert('set-password.html includes password and confirmPassword inputs',
+      setPasswordHtmlContent.includes('id="password"') &&
+      setPasswordHtmlContent.includes('id="confirmPassword"')
+    );
+    assert('set-password.html includes Complete Registration button',
+      setPasswordHtmlContent.includes('Complete Registration')
+    );
+
+    const setPasswordViewPath = path.join(__dirname, 'js/views/setPasswordView.js');
+    assert('Frontend view setPasswordView.js exists on disk', fs.existsSync(setPasswordViewPath));
+    const setPasswordViewContent = fs.readFileSync(setPasswordViewPath, 'utf8');
+    assert('setPasswordView.js verifies setupToken, calls completeRegistration, and redirects to login.html',
+      setPasswordViewContent.includes('ekagra_setup_token') &&
+      setPasswordViewContent.includes('completeRegistration') &&
+      setPasswordViewContent.includes('login.html?registered=true')
+    );
+    assert('authService.js provides completeRegistration endpoint',
+      authServiceContent.includes('completeRegistration') &&
+      authServiceContent.includes('/auth/complete-registration')
+    );
+
+    // --- UI Bug Audit Regression Tests ---
+    console.log('\n--- Live UI Bug Audit Regression Checks ---');
+
+    // Regression 1: Form Feedback Error styling & input validation
+    const formsCssPath = path.join(__dirname, 'css/components/forms.css');
+    const formsCssContent = fs.readFileSync(formsCssPath, 'utf8');
+    assert('forms.css hides .form-feedback-error by default and reveals it on .is-invalid',
+      formsCssContent.includes('.form-feedback-error') &&
+      formsCssContent.includes('display: none') &&
+      formsCssContent.includes('.is-invalid')
+    );
+
+    const validationJsPath = path.join(__dirname, 'js/utils/validation.js');
+    const validationJsContent = fs.readFileSync(validationJsPath, 'utf8');
+    assert('validation.js exports clearInputValidation and setInputInvalid',
+      validationJsContent.includes('export function clearInputValidation') &&
+      validationJsContent.includes('export function setInputInvalid')
+    );
+
+    const regViewAuditPath = path.join(__dirname, 'js/views/registerView.js');
+    const regViewAuditContent = fs.readFileSync(regViewAuditPath, 'utf8');
+    assert('registerView.js registers input listeners to clear errors and enforces min name length 2',
+      regViewAuditContent.includes('clearInputValidation') &&
+      regViewAuditContent.includes('fullName.length < 2') &&
+      regViewAuditContent.includes('setButtonLoading') &&
+      regViewAuditContent.includes('resetButtonLoading')
+    );
+
+    // Regression 2: Clean API endpoint URLs without double /api prefix
+    const settingsViewPath = path.join(__dirname, 'js/views/settingsView.js');
+    const settingsViewContent = fs.readFileSync(settingsViewPath, 'utf8');
+    assert('settingsView.js calls clean endpoints without duplicate /api/api prefix',
+      !settingsViewContent.includes('${API_BASE_URL}/api/') &&
+      settingsViewContent.includes('${API_BASE_URL}/profile') &&
+      settingsViewContent.includes('${API_BASE_URL}/settings')
+    );
+
+    const calendarViewPath = path.join(__dirname, 'js/views/calendarView.js');
+    const calendarViewContent = fs.readFileSync(calendarViewPath, 'utf8');
+    assert('calendarView.js does not contain duplicate /api/api/settings URL',
+      !calendarViewContent.includes('${API_BASE_URL}/api/settings') &&
+      calendarViewContent.includes('${API_BASE_URL}/settings')
+    );
+
+    // Regression 3: Data Quality runtime crash prevention
+    const dqViewAuditPath = path.join(__dirname, 'js/views/dataQualityView.js');
+    const dqViewAuditContent = fs.readFileSync(dqViewAuditPath, 'utf8');
+    assert('dataQualityView.js provides extractFindingsList to safely handle items and issues arrays',
+      dqViewAuditContent.includes('extractFindingsList') &&
+      dqViewAuditContent.includes('Array.isArray(data.items)') &&
+      dqViewAuditContent.includes('Array.isArray(data.issues)')
+    );
+
+    // Regression 4: Mojibake elimination in target views
+    const coachHtmlContent = fs.readFileSync(path.join(__dirname, 'coach.html'), 'utf8');
+    assert('coach.html contains clean UTF-8 emojis and no mojibake',
+      !coachHtmlContent.includes('Ã') &&
+      !coachHtmlContent.includes('ðŸ') &&
+      !coachHtmlContent.includes('â€')
+    );
+
+    const plannerHtmlContent = fs.readFileSync(path.join(__dirname, 'planner.html'), 'utf8');
+    assert('planner.html contains clean UTF-8 emojis and no mojibake',
+      !plannerHtmlContent.includes('Ã') &&
+      !plannerHtmlContent.includes('ðŸ') &&
+      !plannerHtmlContent.includes('âš')
+    );
+
+    const achievementsHtmlContent = fs.readFileSync(path.join(__dirname, 'achievements.html'), 'utf8');
+    assert('achievements.html contains clean UTF-8 emojis and no mojibake',
+      !achievementsHtmlContent.includes('Ã') &&
+      !achievementsHtmlContent.includes('ðŸ') &&
+      !achievementsHtmlContent.includes('âš')
+    );
+
+    const dataQualityHtmlContent = fs.readFileSync(path.join(__dirname, 'data-quality.html'), 'utf8');
+    assert('data-quality.html contains clean UTF-8 emojis and no mojibake',
+      !dataQualityHtmlContent.includes('Ã') &&
+      !dataQualityHtmlContent.includes('ðŸ') &&
+      !dataQualityHtmlContent.includes('âš')
+    );
+
+    const learningHtmlContent = fs.readFileSync(path.join(__dirname, 'learning.html'), 'utf8');
+    assert('learning.html contains clean UTF-8 icons and zero mojibake',
+      !learningHtmlContent.includes('Ã') &&
+      !learningHtmlContent.includes('ðŸ') &&
+      !learningHtmlContent.includes('â') &&
+      learningHtmlContent.includes('📅') &&
+      learningHtmlContent.includes('⏱️') &&
+      learningHtmlContent.includes('📝') &&
+      learningHtmlContent.includes('📚') &&
+      learningHtmlContent.includes('🎯')
+    );
+
+    const timelineHtmlContent = fs.readFileSync(path.join(__dirname, 'timeline.html'), 'utf8');
+    assert('timeline.html contains clean UTF-8 icons and zero mojibake',
+      !timelineHtmlContent.includes('Ã') &&
+      !timelineHtmlContent.includes('ðŸ') &&
+      !timelineHtmlContent.includes('â') &&
+      timelineHtmlContent.includes('📚') &&
+      timelineHtmlContent.includes('💻') &&
+      timelineHtmlContent.includes('🔥') &&
+      timelineHtmlContent.includes('💪') &&
+      timelineHtmlContent.includes('🥗') &&
+      timelineHtmlContent.includes('⚖️') &&
+      timelineHtmlContent.includes('🎯')
+    );
+
+    const backupHtmlContent = fs.readFileSync(path.join(__dirname, 'backup.html'), 'utf8');
+    assert('backup.html contains clean UTF-8 icons and zero mojibake',
+      !backupHtmlContent.includes('Ã') &&
+      !backupHtmlContent.includes('ðŸ') &&
+      !backupHtmlContent.includes('â') &&
+      backupHtmlContent.includes('📚') &&
+      backupHtmlContent.includes('⏱️') &&
+      backupHtmlContent.includes('💻') &&
+      backupHtmlContent.includes('🎯') &&
+      backupHtmlContent.includes('🥗')
+    );
+
+    const reportsHtmlContent = fs.readFileSync(path.join(__dirname, 'reports.html'), 'utf8');
+    assert('reports.html contains clean UTF-8 icons and zero mojibake',
+      !reportsHtmlContent.includes('Ã') &&
+      !reportsHtmlContent.includes('ðŸ') &&
+      !reportsHtmlContent.includes('â') &&
+      reportsHtmlContent.includes('📈') &&
+      reportsHtmlContent.includes('📉') &&
+      reportsHtmlContent.includes('🎯') &&
+      reportsHtmlContent.includes('📚')
+    );
+
+    const nutritionHtmlContent = fs.readFileSync(path.join(__dirname, 'nutrition.html'), 'utf8');
+    assert('nutrition.html contains clean UTF-8 icons and zero mojibake',
+      !nutritionHtmlContent.includes('Ã') &&
+      !nutritionHtmlContent.includes('ðŸ') &&
+      !nutritionHtmlContent.includes('â') &&
+      nutritionHtmlContent.includes('🥗') &&
+      nutritionHtmlContent.includes('📖') &&
+      nutritionHtmlContent.includes('📊')
+    );
+
+    const fitnessHtmlContent = fs.readFileSync(path.join(__dirname, 'fitness.html'), 'utf8');
+    assert('fitness.html contains clean UTF-8 icons and zero mojibake',
+      !fitnessHtmlContent.includes('Ã') &&
+      !fitnessHtmlContent.includes('ðŸ') &&
+      !fitnessHtmlContent.includes('â') &&
+      fitnessHtmlContent.includes('⚡') &&
+      fitnessHtmlContent.includes('📅') &&
+      fitnessHtmlContent.includes('⏱️') &&
+      fitnessHtmlContent.includes('📊') &&
+      fitnessHtmlContent.includes('🏋️')
+    );
+
+    const goalsHtmlContent = fs.readFileSync(path.join(__dirname, 'goals.html'), 'utf8');
+    assert('goals.html contains clean UTF-8 icons and zero mojibake',
+      !goalsHtmlContent.includes('Ã') &&
+      !goalsHtmlContent.includes('ðŸ') &&
+      !goalsHtmlContent.includes('â') &&
+      goalsHtmlContent.includes('🎯') &&
+      goalsHtmlContent.includes('🏆') &&
+      goalsHtmlContent.includes('⏳') &&
+      goalsHtmlContent.includes('📈')
     );
 
   } catch (err) {

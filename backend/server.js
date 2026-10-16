@@ -1,9 +1,9 @@
 const app = require('./app');
 const { port, nodeEnv } = require('./src/config/environment');
 
-const server = app.listen(port, () => {
+const server = app.listen(port, '0.0.0.0', () => {
   console.log(`=================================================`);
-  console.log(` Student Life OS API Server`);
+  console.log(` EKAGRA API Server`);
   console.log(` Environment: ${nodeEnv}`);
   console.log(` Listening on: http://localhost:${port}`);
   console.log(` Health Check: http://localhost:${port}/api/test`);

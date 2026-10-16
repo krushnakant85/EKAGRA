@@ -2,10 +2,10 @@
 
 ## Overview
 
-The **Smart Daily Planner & Execution System** unifies all scheduled activities across Student Life OS into a single, cohesive daily execution dashboard.
+The **Smart Daily Planner & Execution System** unifies all scheduled activities across EKAGRA into a single, cohesive daily execution dashboard.
 
 **Core Philosophy:**
-`PLAN → EXECUTE → TRACK → ADJUST → COMPLETE`
+`PLAN Ã¢â€ â€™ EXECUTE Ã¢â€ â€™ TRACK Ã¢â€ â€™ ADJUST Ã¢â€ â€™ COMPLETE`
 
 The planner answers five key questions instantly:
 1. *What do I need to do today?*
@@ -20,21 +20,21 @@ The planner answers five key questions instantly:
 
 ```
 Client Browser (/planner)
-       │  (GET /api/planner?date=YYYY-MM-DD)
-       │  (POST /api/planner/items/:id/complete)
-       │  (POST /api/planner/items/:id/reopen)
-       ▼
+       Ã¢â€â€š  (GET /api/planner?date=YYYY-MM-DD)
+       Ã¢â€â€š  (POST /api/planner/items/:id/complete)
+       Ã¢â€â€š  (POST /api/planner/items/:id/reopen)
+       Ã¢â€“Â¼
 plannerController.js (Validates auth, YYYY-MM-DD format, bounds)
-       │
-       ▼
+       Ã¢â€â€š
+       Ã¢â€“Â¼
 plannerService.js (Deterministic priority sorting, Next Action engine, progress summary)
-       │
-       ├─► insightsService.js (Pulls top 1-3 personal recommendations for today)
-       │
-       ▼
+       Ã¢â€â€š
+       Ã¢â€Å“Ã¢â€â‚¬Ã¢â€“Âº insightsService.js (Pulls top 1-3 personal recommendations for today)
+       Ã¢â€â€š
+       Ã¢â€“Â¼
 plannerRepository.js (User-scoped aggregations across 8 domains in MySQL)
-       │
-       ▼
+       Ã¢â€â€š
+       Ã¢â€“Â¼
 MySQL Database (UTC storage, converted to Asia/Kolkata +05:30 IST)
 ```
 

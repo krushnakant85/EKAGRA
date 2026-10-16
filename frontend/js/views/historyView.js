@@ -1,5 +1,5 @@
 /**
- * Student Life OS - Activity History View
+ * EKAGRA - Activity History View
  * Module 22: Activity History, Data Quality & Bulk Management
  *
  * Client-side controller for inspecting, filtering, searching,

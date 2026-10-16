@@ -48,17 +48,10 @@
 }
 
 .auth-brand-logo {
-  width: 42px;
-  height: 42px;
-  border-radius: var(--radius-md);
-  background: var(--accent-gradient);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 1.25rem;
-  box-shadow: 0 4px 12px var(--accent-glow);
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  display: block;
 }
 
 .auth-brand-title {
@@ -82,6 +75,18 @@
 .auth-footer a {
   font-weight: 600;
   margin-left: 0.25rem;
+}
+
+/* Authentication Form Inputs & Placeholders */
+.auth-card input,
+.auth-card .form-control {
+  color: #F8FAFC;
+}
+
+.auth-card input::placeholder,
+.auth-card .form-control::placeholder {
+  color: #7C8496;
+  opacity: 1;
 }
 
 /* Password eye toggle */
@@ -109,8 +114,158 @@
   color: var(--text-primary);
 }
 
+/* =============================================================================
+   OTP Verification Component Styles
+   ============================================================================= */
+.otp-inputs-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 1.75rem 0;
+}
+
+.otp-digit-input {
+  width: 50px;
+  height: 58px;
+  font-size: 1.625rem;
+  font-weight: 700;
+  font-family: var(--font-mono, 'Courier New', monospace);
+  text-align: center;
+  color: var(--accent-primary, #38d9f5);
+  background: var(--bg-input, rgba(15, 23, 42, 0.7));
+  border: 1.5px solid var(--border-color, rgba(255, 255, 255, 0.16));
+  border-radius: var(--radius-md, 8px);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+  -webkit-appearance: none;
+  -moz-appearance: textfield;
+}
+
+.otp-digit-input::-webkit-outer-spin-button,
+.otp-digit-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.otp-digit-input:focus {
+  border-color: var(--accent-primary, #38d9f5);
+  box-shadow: 0 0 0 3px rgba(56, 217, 245, 0.25);
+  background: rgba(15, 23, 42, 0.95);
+  transform: translateY(-1px);
+}
+
+.otp-digit-input.has-value {
+  border-color: rgba(56, 217, 245, 0.6);
+  background: rgba(14, 165, 233, 0.08);
+}
+
+.otp-digit-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.otp-info-card {
+  background: rgba(14, 165, 233, 0.06);
+  border: 1px solid rgba(56, 217, 245, 0.18);
+  border-radius: var(--radius-md, 8px);
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.otp-info-card p {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.otp-info-card .masked-email {
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-all;
+}
+
+.otp-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  font-size: 0.875rem;
+}
+
+.otp-timer-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.otp-timer-badge .timer-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--accent-primary, #38d9f5);
+}
+
+.otp-timer-badge.expired .timer-value {
+  color: #ef4444;
+}
+
+.resend-btn-action {
+  background: none;
+  border: none;
+  color: var(--accent-primary, #38d9f5);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 0.2s ease, color 0.2s ease;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.resend-btn-action:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.resend-btn-action:disabled {
+  color: var(--text-muted, #64748b);
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
 @media (max-width: 480px) {
   .auth-card {
-    padding: 2rem 1.5rem;
+    padding: 2rem 1.25rem;
   }
+
+  .otp-inputs-wrapper {
+    gap: 0.375rem;
+  }
+
+  .otp-digit-input {
+    width: 40px;
+    height: 50px;
+    font-size: 1.375rem;
+  }
+}
+
+/* Ensure inline form feedback is hidden by default and only displayed on invalid input */
+.form-feedback-error,
+.invalid-feedback {
+  display: none;
+  font-size: var(--type-12, 12px);
+  color: var(--danger, #ef4444);
+  margin-top: 4px;
+}
+
+.is-invalid ~ .form-feedback-error,
+.is-invalid ~ .invalid-feedback,
+.form-group.has-error .form-feedback-error,
+.form-group.has-error .invalid-feedback,
+.has-error .form-feedback-error,
+.has-error .invalid-feedback {
+  display: block;
 }

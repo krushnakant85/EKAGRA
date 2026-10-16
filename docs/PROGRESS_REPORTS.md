@@ -2,7 +2,7 @@
 
 ## 1. Overview & Objectives
 
-Module 25 introduces an integrated **Progress Reports & Period Comparisons** engine and user interface to Student Life OS. It provides factual, user-scoped period-over-period intelligence across all core tracking domains:
+Module 25 introduces an integrated **Progress Reports & Period Comparisons** engine and user interface to EKAGRA. It provides factual, user-scoped period-over-period intelligence across all core tracking domains:
 
 - **Learning**: Study duration, session volume, daily averages, and subject breakdown.
 - **Coding**: Practice duration, solved problems, active practice days, and platform breakdown.
@@ -16,26 +16,26 @@ Module 25 introduces an integrated **Progress Reports & Period Comparisons** eng
 
 ## 2. Architecture & Design
 
-Following Student Life OS conventions:
+Following EKAGRA conventions:
 ```
 Database (MySQL 8)
-  └── Repositories:
-        ├── analyticsRepository.js (reused for domain aggregations)
-        ├── reportsRepository.js (period achievements, completed goals, practice days)
-        └── goalProgressService.js (active goals calculation)
-  └── Services:
-        ├── analyticsService.js (daily continuous trends reuse)
-        └── reportsService.js (period boundary resolution, delta calculations, scorecard, CSV)
-  └── Controllers:
-        └── reportsController.js
-  └── Routes:
-        └── reports.routes.js (mounted at /api/reports with JWT authMiddleware)
-  └── Frontend:
-        ├── Clean routes: /reports, /progress-reports (server.js)
-        ├── Template: frontend/reports.html
-        ├── Styles: frontend/css/pages/reports.css (including @media print)
-        ├── Service: frontend/js/services/reportsService.js
-        └── View: frontend/js/views/reportsView.js
+  Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ Repositories:
+        Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ analyticsRepository.js (reused for domain aggregations)
+        Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ reportsRepository.js (period achievements, completed goals, practice days)
+        Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ goalProgressService.js (active goals calculation)
+  Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ Services:
+        Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ analyticsService.js (daily continuous trends reuse)
+        Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ reportsService.js (period boundary resolution, delta calculations, scorecard, CSV)
+  Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ Controllers:
+        Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ reportsController.js
+  Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ Routes:
+        Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ reports.routes.js (mounted at /api/reports with JWT authMiddleware)
+  Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ Frontend:
+        Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Clean routes: /reports, /progress-reports (server.js)
+        Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Template: frontend/reports.html
+        Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Styles: frontend/css/pages/reports.css (including @media print)
+        Ã¢â€Å“Ã¢â€â‚¬Ã¢â€â‚¬ Service: frontend/js/services/reportsService.js
+        Ã¢â€â€Ã¢â€â‚¬Ã¢â€â‚¬ View: frontend/js/views/reportsView.js
 ```
 
 No external UI frameworks (React/Vue/Angular), TypeScript, or heavy dependencies were introduced. The module strictly adheres to Vanilla ES modules, HTML5, CSS3, Express, and MySQL.

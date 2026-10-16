@@ -1,6 +1,6 @@
 /**
  * =============================================================================
- * Student Life OS - Migration Runner Engine
+ * EKAGRA - Migration Runner Engine
  * =============================================================================
  * Lightweight, deterministic, transactional migration runner for MySQL 8+.
  *
@@ -41,7 +41,8 @@ async function createMigrationConnection(configOverrides = {}) {
     password: configOverrides.password !== undefined ? configOverrides.password : defaultDbConfig.password,
     database: configOverrides.database || defaultDbConfig.database,
     multipleStatements: true,
-    timezone: '+00:00'
+timezone: '+00:00',
+ssl: configOverrides.ssl || defaultDbConfig.ssl
   };
 
   const conn = await mysql.createConnection(config);
@@ -260,7 +261,10 @@ async function bootstrapBaseSchema(conn, schemaFile = DEFAULT_SCHEMA_FILE) {
   }
 
   const rawSql = fs.readFileSync(schemaFile, 'utf8');
-  const sanitized = sanitizeMigrationSql(rawSql);
+const sanitized = sanitizeMigrationSql(rawSql).replace(
+  /^[ \t]*DROP\s+TABLE\s+IF\s+EXISTS\b[^;]*;[ \t]*$/gim,
+  '-- [STRIPPED DROP TABLE DURING BOOTSTRAP]'
+);
 
   // Execute with foreign key checks temporarily disabled for schema bootstrap
   await conn.query('SET FOREIGN_KEY_CHECKS = 0');
@@ -352,7 +356,7 @@ async function runMigrations(options = {}) {
     const results = [];
     for (const migrationFile of pending) {
       const res = await executeMigration(conn, migrationFile, migrationsDir, nextBatch);
-      logger(`  ✓ Applied: ${migrationFile} (${res.executionTimeMs}ms)`);
+      logger(`  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Applied: ${migrationFile} (${res.executionTimeMs}ms)`);
       results.push(res);
     }
 
@@ -412,7 +416,7 @@ async function runBaseline(options = {}) {
         'INSERT INTO schema_migrations (migration_name, batch, checksum, execution_time_ms, applied_at) VALUES (?, ?, ?, 0, NOW())',
         [migrationFile, nextBatch, checksum]
       );
-      logger(`  ✓ Baselined: ${migrationFile}`);
+      logger(`  ÃƒÂ¢Ã…â€œÃ¢â‚¬Å“ Baselined: ${migrationFile}`);
     }
 
     logger(`Successfully baselined ${unrecorded.length} migration(s). No tables or data were altered.`);
@@ -471,7 +475,7 @@ async function getMigrationStatus(options = {}) {
  */
 function printStatusTable(statusList, logger = console.log) {
   logger('================================================================================');
-  logger(' STUDENT LIFE OS — DATABASE MIGRATION STATUS');
+  logger(' EKAGRA ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â DATABASE MIGRATION STATUS');
   logger('================================================================================');
   logger(
     'Migration Name'.padEnd(42) +

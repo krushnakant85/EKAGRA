@@ -31,6 +31,8 @@ const historyRoutes = require('./history.routes');
 const dataQualityRoutes = require('./dataQuality.routes');
 const backupRoutes = require('./backup.routes');
 const reportsRoutes = require('./reports.routes');
+const coachRoutes = require('./coach.routes');
+const coachRateLimiter = require('../middlewares/coachRateLimiter');
 
 const router = express.Router();
 
@@ -63,13 +65,14 @@ router.use('/activity-history', historyRoutes);
 router.use('/data-quality', dataQualityRoutes);
 router.use('/backup', backupRoutes);
 router.use('/reports', reportsRoutes);
+router.use('/coach', coachRoutes);
 
 
 
 
 /**
  * @route   GET /api/test
- * @desc    Test whether the Student Life OS API is running
+ * @desc    Test whether the EKAGRA API is running
  * @access  Public
  */
 /**
@@ -88,7 +91,7 @@ router.get('/health', (req, res) => {
 router.get('/test', (req, res) => {
   return res.status(HTTP_STATUS.OK).json({
     success: true,
-    message: 'Student Life OS API is running'
+    message: 'EKAGRA API is running'
   });
 });
 
@@ -102,11 +105,118 @@ router.post('/test/reset-rate-limit', (req, res) => {
     return res.status(HTTP_STATUS.NOT_FOUND).json({ success: false, message: 'Not found' });
   }
   rateLimiter.resetRateLimits();
+  if (coachRateLimiter && typeof coachRateLimiter.resetRateLimits === 'function') {
+    coachRateLimiter.resetRateLimits();
+  }
+  const authService = require('../services/authService');
+  if (typeof authService.resetAuthRateLimits === 'function') {
+    authService.resetAuthRateLimits();
+  }
   return res.status(HTTP_STATUS.OK).json({
     success: true,
     message: 'Rate limits reset successfully'
   });
 });
+
+/**
+ * @route   GET /api/test/last-email
+ * @desc    Test-only endpoint to inspect most recently sent mock email
+ * @access  Non-production only
+ */
+router.get('/test/last-email', (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(HTTP_STATUS.NOT_FOUND).json({ success: false, message: 'Not found' });
+  }
+  const emailService = require('../services/emailService');
+  return res.status(HTTP_STATUS.OK).json({
+    success: true,
+    email: emailService.getLastSentEmail()
+  });
+});
+
+/**
+ * @route   POST /api/test/mock-email-failure
+ * @desc    Test-only endpoint to configure mock email delivery failure
+ * @access  Non-production only
+ */
+router.post('/test/mock-email-failure', (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(HTTP_STATUS.NOT_FOUND).json({ success: false, message: 'Not found' });
+  }
+  const emailService = require('../services/emailService');
+  emailService.setMockDeliveryFailure(Boolean(req.body?.shouldFail));
+  return res.status(HTTP_STATUS.OK).json({
+    success: true,
+    shouldFail: Boolean(req.body?.shouldFail)
+  });
+});
+
+/**
+ * @route   POST /api/test/clear-mock-emails
+ * @desc    Test-only endpoint to clear mock sent email history
+ * @access  Non-production only
+ */
+router.post('/test/clear-mock-emails', (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(HTTP_STATUS.NOT_FOUND).json({ success: false, message: 'Not found' });
+  }
+  const emailService = require('../services/emailService');
+  emailService.clearMockEmails();
+  return res.status(HTTP_STATUS.OK).json({
+    success: true
+  });
+});
+
+/**
+ * @route   POST /api/test/mock-email-mode
+ * @desc    Test-only endpoint to toggle mock email mode
+ * @access  Non-production only
+ */
+router.post('/test/mock-email-mode', (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(HTTP_STATUS.NOT_FOUND).json({ success: false, message: 'Not found' });
+  }
+  const emailService = require('../services/emailService');
+  emailService.setMockMode(req.body?.enableMock !== false);
+  return res.status(HTTP_STATUS.OK).json({
+    success: true,
+    mockMode: emailService.isMockEnabled()
+  });
+});
+
+/**
+ * @route   GET /api/test/smtp-call-count
+ * @desc    Test-only endpoint to inspect how many real SMTP sends occurred
+ * @access  Non-production only
+ */
+router.get('/test/smtp-call-count', (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(HTTP_STATUS.NOT_FOUND).json({ success: false, message: 'Not found' });
+  }
+  const emailService = require('../services/emailService');
+  return res.status(HTTP_STATUS.OK).json({
+    success: true,
+    count: emailService.getRealSmtpCallCount()
+  });
+});
+
+/**
+ * @route   POST /api/test/reset-smtp-call-count
+ * @desc    Test-only endpoint to reset the real SMTP send counter
+ * @access  Non-production only
+ */
+router.post('/test/reset-smtp-call-count', (req, res) => {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(HTTP_STATUS.NOT_FOUND).json({ success: false, message: 'Not found' });
+  }
+  const emailService = require('../services/emailService');
+  emailService.resetRealSmtpCallCount();
+  return res.status(HTTP_STATUS.OK).json({
+    success: true,
+    count: 0
+  });
+});
+
 
 /**
  * @route   GET /api/test/database
