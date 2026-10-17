@@ -158,6 +158,77 @@ const getSmtpConfig = () => {
 /**
  * Creates an in-memory mock transporter that acts as a local test-only mail sink
  */
+const getBrevoApiKey = () => String(process.env.BREVO_API_KEY || '').trim();
+
+const createBrevoTransporter = (cfg, apiKey) => {
+  const request = async (method, url, payload) => {
+    const options = {
+      method,
+      headers: { accept: 'application/json', 'api-key': apiKey },
+      signal: AbortSignal.timeout(12000)
+    };
+    if (payload) {
+      options.headers['content-type'] = 'application/json';
+      options.body = JSON.stringify(payload);
+    }
+    const response = await fetch(url, options);
+    const responseText = await response.text();
+    let result = {};
+    if (responseText) {
+      try { result = JSON.parse(responseText); } catch { result = {}; }
+    }
+    if (!response.ok) {
+      const err = new Error('Brevo API request failed with HTTP ' + response.status);
+      err.code = [401, 403].includes(response.status) ? 'EAUTH' : 'BREVO_API_ERROR';
+      err.responseCode = response.status;
+      throw err;
+    }
+    return result;
+  };
+
+  return {
+    sendMail: async (mailOptions) => {
+      const rawFrom = String(mailOptions.from || cfg.fromAddress || '').trim();
+      let senderEmail = rawFrom;
+      let senderName = 'EKAGRA';
+      const left = rawFrom.lastIndexOf('<');
+      const right = rawFrom.lastIndexOf('>');
+      if (left >= 0 && right > left) {
+        senderEmail = rawFrom.slice(left + 1, right).trim();
+        senderName = rawFrom.slice(0, left).replace(/"/g, '').trim() || 'EKAGRA';
+      }
+      const rawTo = Array.isArray(mailOptions.to) ? mailOptions.to : [mailOptions.to];
+      const to = rawTo.map((item) => {
+        if (typeof item === 'string') return { email: item.trim() };
+        if (item && typeof item === 'object') {
+          return { email: String(item.address || item.email || '').trim(), name: item.name || undefined };
+        }
+        return { email: '' };
+      }).filter((item) => item.email);
+      if (!senderEmail || !to.length) throw new Error('Brevo sender or recipient is missing.');
+      const body = {
+        sender: { email: senderEmail, name: senderName },
+        to: to.map((item) => item.name ? { email: item.email, name: item.name } : { email: item.email }),
+        subject: String(mailOptions.subject || 'EKAGRA notification')
+      };
+      if (mailOptions.text) body.textContent = String(mailOptions.text);
+      if (mailOptions.html) body.htmlContent = String(mailOptions.html);
+      if (!body.textContent && !body.htmlContent) throw new Error('Email body is missing.');
+      const result = await request('POST', 'https://api.brevo.com/v3/smtp/email', body);
+      return {
+        accepted: to.map((item) => item.email),
+        rejected: [],
+        messageId: result.messageId || 'brevo-accepted-' + Date.now(),
+        response: 'Brevo API accepted the email'
+      };
+    },
+    verify: async () => {
+      await request('GET', 'https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=1');
+      return { success: true, message: 'Brevo API connection verified' };
+    }
+  };
+};
+
 const createMockTransporter = () => ({
   sendMail: async (mailOptions) => {
     const toAddress = typeof mailOptions.to === 'string' ? mailOptions.to : JSON.stringify(mailOptions.to);
@@ -192,43 +263,35 @@ const setCustomTransporter = (transporter) => {
  * Obtains or instantiates Nodemailer transporter based on current environment
  */
 const getTransporter = () => {
-  if (customTransporter) {
-    return customTransporter;
-  }
-
-  // Fail-safe: In automated test environment or when mock mode is enabled in non-production,
-  // strictly return a local in-memory mail sink transport so no sockets touch real SMTP providers.
-  if (process.env.NODE_ENV === 'test' || (mockModeEnabled && process.env.NODE_ENV !== 'production')) {
+  if (customTransporter) return customTransporter;
+  if (process.env.NODE_ENV === 'test' ||
+      (mockModeEnabled && process.env.NODE_ENV !== 'production')) {
     return createMockTransporter();
   }
-
   const cfg = getSmtpConfig();
+  const apiKey = getBrevoApiKey();
+  if (apiKey) {
+    const key = 'brevo:' + apiKey + ':' + cfg.fromAddress;
+    if (cachedTransporter && lastTransporterKey === key) return cachedTransporter;
+    cachedTransporter = createBrevoTransporter(cfg, apiKey);
+    lastTransporterKey = key;
+    return cachedTransporter;
+  }
   if (!cfg.isConfigured) {
     cachedTransporter = null;
     lastTransporterKey = '';
     return null;
   }
-
-  const currentKey = `${cfg.host}:${cfg.port}:${cfg.user}:${cfg.pass}:${cfg.fromAddress}`;
-  if (cachedTransporter && lastTransporterKey === currentKey) {
-    return cachedTransporter;
-  }
-
-  // Gmail and standard STARTTLS use port 587 (secure: false). Port 465 uses SSL (secure: true).
+  const key = `${cfg.host}:${cfg.port}:${cfg.user}:${cfg.pass}:${cfg.fromAddress}`;
+  if (cachedTransporter && lastTransporterKey === key) return cachedTransporter;
   cachedTransporter = nodemailer.createTransport({
     host: cfg.host,
     port: cfg.port,
     secure: cfg.port === 465,
-    auth: {
-      user: cfg.user,
-      pass: cfg.pass
-    },
-    tls: {
-      rejectUnauthorized: true
-    }
+    auth: { user: cfg.user, pass: cfg.pass },
+    tls: { rejectUnauthorized: true }
   });
-
-  lastTransporterKey = currentKey;
+  lastTransporterKey = key;
   return cachedTransporter;
 };
 
@@ -260,7 +323,7 @@ const classifySmtpError = (error) => {
   ) {
     return {
       errorType: 'AUTH_FAILED',
-      safeMessage: 'Email service authentication failed. Please check the SMTP credentials in backend/.env (for Gmail, ensure a Google App Password is used).'
+      safeMessage: 'Email provider authentication failed. Please check the configured API key or SMTP credentials.'
     };
   }
 
@@ -274,7 +337,7 @@ const classifySmtpError = (error) => {
   ) {
     return {
       errorType: 'CONNECTION_FAILED',
-      safeMessage: 'Unable to connect to the email server. Please check SMTP_HOST and SMTP_PORT connectivity in backend/.env.'
+      safeMessage: 'Unable to reach the email provider. Check the network and provider configuration.'
     };
   }
 
@@ -305,8 +368,11 @@ const classifySmtpError = (error) => {
  */
 const getSmtpStatus = () => {
   const cfg = getSmtpConfig();
+  const hasBrevoApiKey = Boolean(getBrevoApiKey());
   return {
-    isConfigured: cfg.isConfigured,
+    isConfigured: hasBrevoApiKey || cfg.isConfigured,
+    provider: hasBrevoApiKey ? 'brevo-api' : (cfg.isConfigured ? 'smtp' : 'none'),
+    hasBrevoApiKey,
     hasHost: Boolean(cfg.host),
     port: cfg.port,
     hasUser: Boolean(cfg.user),
@@ -324,25 +390,18 @@ const getSmtpStatus = () => {
  */
 const verifyConnection = async () => {
   const cfg = getSmtpConfig();
-  if (!cfg.isConfigured) {
-    return {
-      connected: false,
-      errorType: 'CONFIG_MISSING',
-      error: 'SMTP credentials are not configured in backend/.env (SMTP_HOST, SMTP_USER, and SMTP_PASS are required).'
-    };
+  const hasBrevoApiKey = Boolean(getBrevoApiKey());
+  if (!hasBrevoApiKey && !cfg.isConfigured) {
+    return { connected: false, errorType: 'CONFIG_MISSING',
+      error: 'Configure BREVO_API_KEY or valid SMTP credentials for email delivery.' };
   }
-
   const transport = getTransporter();
   try {
     await transport.verify();
-    return { connected: true };
+    return { connected: true, provider: hasBrevoApiKey ? 'brevo-api' : 'smtp' };
   } catch (err) {
     const classified = classifySmtpError(err);
-    return {
-      connected: false,
-      errorType: classified.errorType,
-      error: classified.safeMessage
-    };
+    return { connected: false, errorType: classified.errorType, error: classified.safeMessage };
   }
 };
 
@@ -385,11 +444,11 @@ const sendVerificationOtp = async (toEmail, otp, req = null) => {
   const transport = getTransporter();
 
   if (!transport) {
-    console.error(`[EmailService] Cannot send email to ${toEmail}: SMTP credentials are not configured in backend/.env.`);
+    console.error(`[EmailService] Cannot send email to recipient: no Brevo API key or valid SMTP configuration is available.`);
     return {
       success: false,
       errorType: 'CONFIG_MISSING',
-      safeMessage: 'Email delivery service is not configured with SMTP credentials. Please configure SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and FROM_EMAIL_ADDRESS in backend/.env.'
+      safeMessage: 'Email delivery is not configured. Set BREVO_API_KEY or valid SMTP credentials.'
     };
   }
 
@@ -483,7 +542,7 @@ const sendVerificationEmail = async (toEmail, token, req = null) => {
   // 2. Real SMTP delivery
   const transport = getTransporter();
   if (!transport) {
-    console.warn(`[EmailService] SMTP credentials not configured. Cannot send email to: ${toEmail}`);
+    console.warn(`[EmailService] Email delivery is not configured.`);
     return false;
   }
 
