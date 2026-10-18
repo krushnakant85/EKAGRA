@@ -100,6 +100,8 @@ app.use((req, res) => {
     <head>
       <meta charset="UTF-8">
       <title>404 Not Found - EKAGRA</title>
+      <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
+      <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32x32.png">
       <style>
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #0f172a; color: #f8fafc; text-align: center; }
         .card { padding: 2.5rem; background: #1e293b; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); max-width: 400px; }

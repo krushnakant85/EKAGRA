@@ -185,7 +185,7 @@ export function buildNavbarMarkup(currentPath) {
     const activeClass = isActive ? ' active' : '';
     const currentAttr = isActive ? ' aria-current="page"' : '';
     return `
-      <a href="${item.path}" class="nav-link-btn${activeClass}"${idAttr}${currentAttr} data-nav-route="${item.path}" title="${item.label}">
+      <a href="${item.path}" class="nav-link-btn${activeClass}"${idAttr}${currentAttr} data-nav-route="${item.path}" title="${item.label}" data-tooltip="${item.label}">
         <span class="nav-link-icon" aria-hidden="true">${item.icon}</span>
         <span class="nav-link-text">${item.label}</span>
       </a>
@@ -209,10 +209,25 @@ export function buildNavbarMarkup(currentPath) {
     <!-- Persistent Left Sidebar Navigation -->
     <aside class="app-sidebar" id="appSidebar" aria-label="Main Navigation">
       <div class="sidebar-brand-wrapper">
-        <a href="/" class="brand-link" aria-label="EKAGRA Dashboard">
-          <div class="brand-icon" aria-hidden="true">OS</div>
+        <a href="/" class="brand-link" aria-label="EKAGRA Dashboard" title="EKAGRA Dashboard">
+          <img src="/assets/brand/ekagra-symbol.svg" alt="" class="brand-icon" width="26" height="26" aria-hidden="true">
           <span class="brand-title">EKAGRA</span>
         </a>
+        <!-- Collapsible sidebar toggle button in sidebar header (ChatGPT-style) -->
+        <button type="button" class="sidebar-toggle-btn" id="sidebarToggleBtn" aria-label="Collapse sidebar (Ctrl+B)" aria-expanded="true" aria-controls="appSidebar" title="Collapse sidebar (Ctrl+B)">
+          <!-- Lucide panel-left-close -->
+          <svg class="icon-panel-close" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="3" rx="2"/>
+            <path d="M9 3v18"/>
+            <path d="m16 15-3-3 3-3"/>
+          </svg>
+          <!-- Lucide panel-left-open -->
+          <svg class="icon-panel-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="3" rx="2"/>
+            <path d="M9 3v18"/>
+            <path d="m14 9 3 3-3 3"/>
+          </svg>
+        </button>
       </div>
 
       <nav class="desktop-nav" aria-label="Sidebar Modules Navigation">
@@ -236,13 +251,13 @@ export function buildNavbarMarkup(currentPath) {
     <!-- Slim Sticky Top Bar -->
     <div class="app-topbar" id="appTopbar">
       <div class="topbar-left">
-        <!-- Mobile hamburger toggle button -->
-        <button type="button" class="nav-toggle-btn" id="navToggleBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNavMenu">
-          <div class="nav-toggle-icon" aria-hidden="true">
-            <span class="nav-toggle-bar"></span>
-            <span class="nav-toggle-bar"></span>
-            <span class="nav-toggle-bar"></span>
-          </div>
+        <!-- Mobile hamburger toggle button (visible on mobile < 900px) -->
+        <button type="button" class="nav-toggle-btn" id="navToggleBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileNavMenu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
         </button>
 
         <!-- Compact mobile search trigger button -->
@@ -417,8 +432,8 @@ export function buildNavbarMarkup(currentPath) {
     <!-- Mobile Navigation Drawer Dialog -->
     <div class="mobile-nav" id="mobileNavMenu" role="dialog" aria-modal="true" aria-label="Navigation Menu" aria-hidden="true">
       <div class="mobile-nav-header">
-        <a href="/" class="brand-link" aria-label="EKAGRA Dashboard">
-          <div class="brand-icon" aria-hidden="true">OS</div>
+        <a href="/" class="brand-link" aria-label="EKAGRA Dashboard" title="EKAGRA Dashboard">
+          <img src="/assets/brand/ekagra-symbol.svg" alt="" class="brand-icon" width="28" height="28" aria-hidden="true">
           <span class="brand-title">EKAGRA</span>
         </a>
         <button type="button" class="mobile-nav-close-btn" id="mobileNavCloseBtn" aria-label="Close navigation menu">
@@ -664,73 +679,53 @@ export function populateUserData() {
  * @param {HTMLElement} headerEl
  */
 export function initNavbarEvents(headerEl) {
-  const toggleBtn = headerEl.querySelector('#navToggleBtn');
+  const sidebarToggleBtn = headerEl.querySelector('#sidebarToggleBtn');
+  const toggleBtn = headerEl.querySelector('#navToggleBtn') || sidebarToggleBtn;
   const closeBtn = headerEl.querySelector('#mobileNavCloseBtn');
   const mobileMenu = headerEl.querySelector('#mobileNavMenu');
   const backdrop = headerEl.querySelector('#mobileNavBackdrop');
   const logoutButtons = headerEl.querySelectorAll('[data-nav-logout]');
 
-  if (!toggleBtn || !mobileMenu || !backdrop) return;
+  if (!mobileMenu || !backdrop) return;
 
-  /**
-   * Open the mobile navigation drawer
-   */
-  function openMobileMenu() {
-    toggleBtn.setAttribute('aria-expanded', 'true');
-    mobileMenu.setAttribute('aria-hidden', 'false');
-    mobileMenu.classList.add('is-open');
-    backdrop.classList.add('is-open');
-    document.body.classList.add('nav-open');
-
-    // Focus close button or first link inside drawer
-    if (closeBtn) {
-      setTimeout(() => closeBtn.focus(), 50);
-    }
+  // Topbar sidebar toggle button (handles mobile drawer when <900px, desktop rail when >=900px)
+  if (sidebarToggleBtn && !sidebarToggleBtn._bound) {
+    sidebarToggleBtn._bound = true;
+    sidebarToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleSidebar(headerEl);
+    });
   }
 
-  /**
-   * Close the mobile navigation drawer
-   */
-  function closeMobileMenu() {
-    toggleBtn.setAttribute('aria-expanded', 'false');
-    mobileMenu.setAttribute('aria-hidden', 'true');
-    mobileMenu.classList.remove('is-open');
-    backdrop.classList.remove('is-open');
-    document.body.classList.remove('nav-open');
+  // Backward-compatible click handler for test / legacy toggleBtn
+  if (toggleBtn && toggleBtn !== sidebarToggleBtn && !toggleBtn._bound) {
+    toggleBtn._bound = true;
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMobileMenu(headerEl);
+    });
   }
-
-  /**
-   * Toggle mobile navigation open/closed
-   */
-  function toggleMobileMenu() {
-    const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
-    if (isExpanded) {
-      closeMobileMenu();
-    } else {
-      openMobileMenu();
-    }
-  }
-
-  // Toggle button click
-  toggleBtn.addEventListener('click', (e) => {
-    e.stopPropagation();
-    toggleMobileMenu();
-  });
 
   // Close button click
-  if (closeBtn) {
+  if (closeBtn && !closeBtn._bound) {
+    closeBtn._bound = true;
     closeBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      closeMobileMenu();
-      toggleBtn.focus();
+      closeMobileMenu(headerEl);
+      const returnBtn = headerEl.querySelector('#sidebarToggleBtn') || headerEl.querySelector('#navToggleBtn');
+      returnBtn?.focus?.();
     });
   }
 
   // Backdrop click closes menu
-  backdrop.addEventListener('click', () => {
-    closeMobileMenu();
-    toggleBtn.focus();
-  });
+  if (!backdrop._bound) {
+    backdrop._bound = true;
+    backdrop.addEventListener('click', () => {
+      closeMobileMenu(headerEl);
+      const returnBtn = headerEl.querySelector('#sidebarToggleBtn') || headerEl.querySelector('#navToggleBtn');
+      returnBtn?.focus?.();
+    });
+  }
 
   // Global keydown handler: Escape closes menu; Tab cycles inside drawer when open
   document.addEventListener('keydown', (e) => {
@@ -739,8 +734,9 @@ export function initNavbarEvents(headerEl) {
 
     if (e.key === 'Escape') {
       e.preventDefault();
-      closeMobileMenu();
-      toggleBtn.focus();
+      closeMobileMenu(headerEl);
+      const returnBtn = headerEl.querySelector('#sidebarToggleBtn') || headerEl.querySelector('#navToggleBtn');
+      returnBtn?.focus?.();
       return;
     }
 
@@ -771,7 +767,7 @@ export function initNavbarEvents(headerEl) {
   const mobileLinks = mobileMenu.querySelectorAll('.mobile-nav-link');
   mobileLinks.forEach((link) => {
     link.addEventListener('click', () => {
-      closeMobileMenu();
+      closeMobileMenu(headerEl);
     });
   });
 
@@ -783,12 +779,30 @@ export function initNavbarEvents(headerEl) {
     });
   });
 
+  // Listen for width transitionend on desktop sidebar to dispatch resize event
+  const appSidebar = headerEl.querySelector('#appSidebar');
+  if (appSidebar && !appSidebar._transitionBound) {
+    appSidebar._transitionBound = true;
+    appSidebar.addEventListener('transitionend', (e) => {
+      if (e.propertyName === 'width') {
+        window.dispatchEvent(new Event('resize'));
+      }
+    });
+  }
+
   // ---------------------------------------------------------------------------
   // Notification Center, Global Search, and Quick Actions Handlers
   // ---------------------------------------------------------------------------
   initNotificationCenter(headerEl);
   initGlobalSearch(headerEl);
   initQuickActions(headerEl);
+
+  // ---------------------------------------------------------------------------
+  // Sidebar Collapse Toggle, Floating Tooltips & Keyboard Shortcuts
+  // ---------------------------------------------------------------------------
+  initSidebarTooltips();
+  initSidebarKeyboardShortcut();
+  setSidebarCollapsed(isSidebarCollapsed());
 }
 
 /**
@@ -1563,6 +1577,274 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+const SIDEBAR_STORAGE_KEY = 'ekagra_sidebar_collapsed';
+
+function findNavElement(id, scopeEl) {
+  if (scopeEl && typeof scopeEl.querySelector === 'function') {
+    const el = scopeEl.querySelector('#' + id);
+    if (el) return el;
+  }
+  if (typeof document !== 'undefined') {
+    if (typeof document.getElementById === 'function') {
+      const el = document.getElementById(id);
+      if (el) return el;
+    }
+    if (typeof document.querySelector === 'function') {
+      return document.querySelector('#' + id);
+    }
+  }
+  return null;
+}
+
+/**
+ * Open the mobile navigation drawer
+ * @param {HTMLElement} [scopeEl]
+ */
+export function openMobileMenu(scopeEl) {
+  const mobileMenu = findNavElement('mobileNavMenu', scopeEl);
+  const backdrop = findNavElement('mobileNavBackdrop', scopeEl);
+  const sidebarToggleBtn = findNavElement('sidebarToggleBtn', scopeEl);
+  const toggleBtn = findNavElement('navToggleBtn', scopeEl);
+  const closeBtn = findNavElement('mobileNavCloseBtn', scopeEl);
+  if (!mobileMenu || !backdrop) return;
+
+  if (sidebarToggleBtn) {
+    sidebarToggleBtn.setAttribute('aria-expanded', 'true');
+    sidebarToggleBtn.setAttribute('aria-label', 'Close navigation menu');
+  }
+  if (toggleBtn) {
+    toggleBtn.setAttribute('aria-expanded', 'true');
+  }
+  mobileMenu.setAttribute('aria-hidden', 'false');
+  mobileMenu.classList.add('is-open');
+  backdrop.classList.add('is-open');
+  backdrop.setAttribute('aria-hidden', 'false');
+  if (typeof document !== 'undefined' && document.body?.classList) {
+    document.body.classList.add('nav-open');
+  }
+
+  if (closeBtn) {
+    setTimeout(() => {
+      try { closeBtn.focus?.(); } catch (e) {}
+    }, 50);
+  }
+}
+
+/**
+ * Close the mobile navigation drawer
+ * @param {HTMLElement} [scopeEl]
+ */
+export function closeMobileMenu(scopeEl) {
+  const mobileMenu = findNavElement('mobileNavMenu', scopeEl);
+  const backdrop = findNavElement('mobileNavBackdrop', scopeEl);
+  const sidebarToggleBtn = findNavElement('sidebarToggleBtn', scopeEl);
+  const toggleBtn = findNavElement('navToggleBtn', scopeEl);
+  if (!mobileMenu || !backdrop) return;
+
+  if (sidebarToggleBtn) {
+    sidebarToggleBtn.setAttribute('aria-expanded', 'false');
+    sidebarToggleBtn.setAttribute('aria-label', 'Open navigation menu');
+  }
+  if (toggleBtn) {
+    toggleBtn.setAttribute('aria-expanded', 'false');
+  }
+  mobileMenu.setAttribute('aria-hidden', 'true');
+  mobileMenu.classList.remove('is-open');
+  backdrop.classList.remove('is-open');
+  backdrop.setAttribute('aria-hidden', 'true');
+  if (typeof document !== 'undefined' && document.body?.classList) {
+    document.body.classList.remove('nav-open');
+  }
+}
+
+/**
+ * Toggle the mobile navigation drawer
+ * @param {HTMLElement} [scopeEl]
+ * @returns {boolean} Whether the drawer is now open
+ */
+export function toggleMobileMenu(scopeEl) {
+  const mobileMenu = findNavElement('mobileNavMenu', scopeEl);
+  if (!mobileMenu) return false;
+  const isExpanded = mobileMenu.classList.contains('is-open');
+  if (isExpanded) {
+    closeMobileMenu(scopeEl);
+    return false;
+  } else {
+    openMobileMenu(scopeEl);
+    return true;
+  }
+}
+
+/**
+ * Check if the desktop sidebar is currently collapsed
+ * @returns {boolean}
+ */
+export function isSidebarCollapsed() {
+  try {
+    if (typeof window === 'undefined') return false;
+    if (window.innerWidth < 900) return false;
+    // Desktop persists user preference across navigation & refreshes
+    const saved = localStorage.getItem(SIDEBAR_STORAGE_KEY);
+    if (saved !== null) {
+      return saved === 'true';
+    }
+    // Default to collapsed rail in cramped 900px-1100px range, expanded for >= 1100px
+    return window.innerWidth < 1100;
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
+ * Set the sidebar collapsed state
+ * @param {boolean} collapsed
+ */
+export function setSidebarCollapsed(collapsed) {
+  const isCollapsed = Boolean(collapsed);
+  try {
+    if (typeof window !== 'undefined' && window.innerWidth < 900) {
+      document.documentElement?.classList?.remove('sidebar-collapsed');
+      document.body?.classList?.remove('sidebar-collapsed', 'sidebar-expanded');
+      return;
+    }
+
+    if (isCollapsed) {
+      document.documentElement?.classList?.add('sidebar-collapsed');
+      document.body?.classList?.add('sidebar-collapsed');
+      document.body?.classList?.remove('sidebar-expanded');
+    } else {
+      document.documentElement?.classList?.remove('sidebar-collapsed');
+      document.body?.classList?.remove('sidebar-collapsed');
+      document.body?.classList?.add('sidebar-expanded');
+    }
+
+    try {
+      localStorage.setItem(SIDEBAR_STORAGE_KEY, isCollapsed ? 'true' : 'false');
+    } catch (e) {}
+
+    const toggleBtn = findNavElement('sidebarToggleBtn');
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+      const label = isCollapsed ? 'Expand sidebar (Ctrl+B)' : 'Collapse sidebar (Ctrl+B)';
+      toggleBtn.setAttribute('aria-label', label);
+      toggleBtn.setAttribute('title', label);
+    }
+
+    // Dispatch resize event so width-dependent components (charts, coach grid) readjust smoothly
+    setTimeout(() => {
+      window.dispatchEvent?.(new Event('resize'));
+    }, 220);
+
+    window.dispatchEvent?.(new CustomEvent('ekagra:sidebar-toggle', { detail: { collapsed: isCollapsed } }));
+  } catch (e) {}
+}
+
+/**
+ * Toggle the sidebar collapsed state
+ * @param {HTMLElement} [scopeEl]
+ * @returns {boolean} New collapsed state
+ */
+export function toggleSidebar(scopeEl) {
+  try {
+    if (typeof window !== 'undefined' && window.innerWidth < 900) {
+      // Call mobile toggle directly - NEVER click sidebarToggleBtn from inside its own handler
+      return toggleMobileMenu(scopeEl);
+    }
+    const currentlyCollapsed = isSidebarCollapsed();
+    const next = !currentlyCollapsed;
+    setSidebarCollapsed(next);
+    return next;
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
+ * Global floating tooltips for compact sidebar icon rail
+ */
+function initSidebarTooltips() {
+  try {
+    let tooltipEl = document.getElementById?.('sidebarFloatingTooltip');
+    if (!tooltipEl && document.createElement && document.body?.appendChild) {
+      tooltipEl = document.createElement('div');
+      tooltipEl.id = 'sidebarFloatingTooltip';
+      tooltipEl.className = 'sidebar-floating-tooltip';
+      tooltipEl.setAttribute('role', 'tooltip');
+      tooltipEl.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(tooltipEl);
+    }
+
+    function showTooltip(target) {
+      try {
+        const isCollapsed = Boolean(document.documentElement?.classList?.contains('sidebar-collapsed')) ||
+          Boolean(document.body?.classList?.contains('sidebar-collapsed'));
+        if (!isCollapsed || !tooltipEl) return;
+
+        const text = (typeof target.getAttribute === 'function' && target.getAttribute('data-tooltip')) ||
+          (typeof target.getAttribute === 'function' && target.getAttribute('title'));
+        if (!text) return;
+
+        tooltipEl.textContent = text;
+        const rect = target.getBoundingClientRect();
+        const tooltipTop = rect.top + rect.height / 2;
+        const tooltipLeft = rect.right + 10;
+
+        tooltipEl.style.top = `${Math.round(tooltipTop)}px`;
+        tooltipEl.style.left = `${Math.round(tooltipLeft)}px`;
+        tooltipEl.classList.add('show');
+        tooltipEl.setAttribute('aria-hidden', 'false');
+      } catch (e) {}
+    }
+
+    function hideTooltip() {
+      try {
+        if (tooltipEl) {
+          tooltipEl.classList.remove('show');
+          tooltipEl.setAttribute('aria-hidden', 'true');
+        }
+      } catch (e) {}
+    }
+
+    const sidebarEl = document.getElementById?.('appSidebar');
+    if (!sidebarEl || typeof sidebarEl.querySelectorAll !== 'function') return;
+
+    const targets = sidebarEl.querySelectorAll('.nav-link-btn');
+    targets.forEach((el) => {
+      el.addEventListener('mouseenter', () => showTooltip(el));
+      el.addEventListener('mouseleave', hideTooltip);
+      el.addEventListener('focusin', () => showTooltip(el));
+      el.addEventListener('focusout', hideTooltip);
+    });
+  } catch (e) {}
+}
+
+/**
+ * Register global keyboard shortcut Ctrl+B (or Cmd+B)
+ */
+function initSidebarKeyboardShortcut() {
+  try {
+    if (!document.addEventListener || document._ekagraSidebarShortcutBound) return;
+    document._ekagraSidebarShortcutBound = true;
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'b' || e.key === 'B') && !e.shiftKey && !e.altKey) {
+        const active = document.activeElement;
+        const isInput = active && (
+          active.tagName === 'INPUT' ||
+          active.tagName === 'TEXTAREA' ||
+          active.tagName === 'SELECT' ||
+          active.isContentEditable ||
+          (typeof active.getAttribute === 'function' && active.getAttribute('role') === 'textbox')
+        );
+        if (!isInput) {
+          if (typeof e.preventDefault === 'function') e.preventDefault();
+          toggleSidebar();
+        }
+      }
+    });
+  } catch (e) {}
 }
 
 /**

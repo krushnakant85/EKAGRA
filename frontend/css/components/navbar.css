@@ -19,23 +19,26 @@
   top: 0;
   left: 0;
   bottom: 0;
-  width: var(--sidebar-width, 240px);
+  width: var(--sidebar-current-width, 240px);
   background-color: var(--surface, #12161F);
   border-right: 1px solid var(--border, #1E2430);
   display: flex;
   flex-direction: column;
   z-index: 100;
   overflow-x: hidden;
-  transition: width var(--transition-normal, 220ms ease);
+  transition: width 200ms ease;
 }
 
 .sidebar-brand-wrapper {
-  padding: 16px 20px;
+  padding: 14px 16px;
   border-bottom: 1px solid var(--border, #1E2430);
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   height: var(--topbar-height, 60px);
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .brand-link {
@@ -45,6 +48,59 @@
   text-decoration: none;
   color: var(--text-primary, #E7E9EE);
   user-select: none;
+  min-width: 0;
+}
+
+/* Topbar Sidebar Toggle Button (left of page title) */
+.sidebar-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 8px);
+  color: var(--text-secondary, #99A2B3);
+  cursor: pointer;
+  transition: all var(--transition-fast, 150ms ease);
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.sidebar-toggle-btn:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary, #ECEEF3);
+  border-color: var(--border, #1E2430);
+}
+
+.sidebar-toggle-btn:focus-visible {
+  outline: 2px solid var(--accent, #6C63FF) !important;
+  outline-offset: 2px !important;
+}
+
+/* Lucide icon visibility in sidebar-toggle-btn */
+.sidebar-toggle-btn .icon-panel-close {
+  display: inline-block;
+}
+
+.sidebar-toggle-btn .icon-panel-open {
+  display: none;
+}
+
+html.sidebar-collapsed .sidebar-toggle-btn .icon-panel-close,
+body.sidebar-collapsed .sidebar-toggle-btn .icon-panel-close {
+  display: none;
+}
+
+html.sidebar-collapsed .sidebar-toggle-btn .icon-panel-open,
+body.sidebar-collapsed .sidebar-toggle-btn .icon-panel-open {
+  display: inline-block;
+}
+
+/* Optional sidebar header collapse button if rendered */
+.sidebar-collapse-btn {
+  display: none;
 }
 
 .brand-link:hover {
@@ -52,27 +108,27 @@
 }
 
 .brand-icon {
-  width: 32px;
-  height: 32px;
-  background-color: var(--accent, #6C63FF);
-  border-radius: var(--radius-sm, 8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
-  font-weight: 700;
-  color: #ffffff;
-  font-size: 13px;
-  letter-spacing: 0.05em;
+  width: 28px;
+  height: 28px;
+  display: block;
+  object-fit: contain;
   flex-shrink: 0;
+  border-radius: 0;
+  background: transparent;
+  transition: transform var(--transition-fast, 150ms ease), filter var(--transition-fast, 150ms ease);
+}
+
+.brand-link:hover .brand-icon {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 6px rgba(56, 217, 245, 0.4));
 }
 
 .brand-title {
   font-family: var(--font-heading, 'Space Grotesk', sans-serif);
-  font-size: var(--type-16, 16px);
-  font-weight: 600;
+  font-size: 17px;
+  font-weight: 700;
   color: var(--text-primary, #E7E9EE);
-  letter-spacing: -0.01em;
+  letter-spacing: 0.04em;
   white-space: nowrap;
 }
 
@@ -248,7 +304,10 @@
    2. Slim Sticky Top Bar
    ----------------------------------------------------------------------------- */
 .app-topbar {
-  margin-left: var(--sidebar-width, 240px);
+  margin-left: var(--sidebar-current-width, 240px);
+  width: calc(100% - var(--sidebar-current-width, 240px));
+  max-width: 100vw;
+  box-sizing: border-box;
   height: var(--topbar-height, 60px);
   background-color: rgba(11, 14, 20, 0.85);
   backdrop-filter: blur(12px);
@@ -261,7 +320,7 @@
   position: sticky;
   top: 0;
   z-index: 90;
-  transition: margin-left var(--transition-normal, 220ms ease);
+  transition: margin-left 200ms ease, width 200ms ease;
 }
 
 [data-theme='light'] .app-topbar {
@@ -383,76 +442,249 @@
 }
 
 /* -----------------------------------------------------------------------------
-   3. Collapsible Navigation on Narrow Laptop (768px - 1024px)
+   3. Collapsed Sidebar Icon Rail Mode (Desktop >= 900px)
+   ----------------------------------------------------------------------------- */
+html.sidebar-collapsed .app-sidebar,
+body.sidebar-collapsed .app-sidebar {
+  width: var(--sidebar-width-collapsed, 72px);
+}
+
+html.sidebar-collapsed .sidebar-brand-wrapper,
+body.sidebar-collapsed .sidebar-brand-wrapper {
+  justify-content: center;
+  padding: 14px 6px;
+  gap: 6px;
+  box-sizing: border-box;
+  width: 72px;
+}
+
+html.sidebar-collapsed .sidebar-brand-wrapper .brand-link,
+body.sidebar-collapsed .sidebar-brand-wrapper .brand-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  flex-shrink: 0;
+}
+
+html.sidebar-collapsed .sidebar-brand-wrapper .brand-link .brand-title,
+body.sidebar-collapsed .sidebar-brand-wrapper .brand-link .brand-title {
+  display: none;
+}
+
+html.sidebar-collapsed .sidebar-brand-wrapper .brand-icon,
+body.sidebar-collapsed .sidebar-brand-wrapper .brand-icon {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+html.sidebar-collapsed .sidebar-toggle-btn,
+body.sidebar-collapsed .sidebar-toggle-btn {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+html.sidebar-collapsed .sidebar-collapse-btn,
+body.sidebar-collapsed .sidebar-collapse-btn {
+  display: none;
+}
+
+html.sidebar-collapsed .nav-section-label,
+body.sidebar-collapsed .nav-section-label {
+  display: none;
+}
+
+html.sidebar-collapsed .nav-link-btn,
+body.sidebar-collapsed .nav-link-btn {
+  justify-content: center;
+  padding: 10px;
+  margin: 4px 8px;
+}
+
+html.sidebar-collapsed .nav-link-btn .nav-link-text,
+body.sidebar-collapsed .nav-link-btn .nav-link-text {
+  display: none;
+}
+
+html.sidebar-collapsed .nav-link-btn.active,
+body.sidebar-collapsed .nav-link-btn.active {
+  background-color: var(--accent-subtle, rgba(108, 99, 255, 0.16));
+  border-left: 1px solid transparent;
+  color: var(--accent, #6C63FF);
+  border-radius: var(--radius-sm, 8px);
+}
+
+html.sidebar-collapsed .sidebar-user-info,
+body.sidebar-collapsed .sidebar-user-info {
+  display: none;
+}
+
+html.sidebar-collapsed .sidebar-user-pill,
+body.sidebar-collapsed .sidebar-user-pill {
+  justify-content: center;
+  padding: 4px;
+}
+
+html.sidebar-collapsed .app-topbar,
+body.sidebar-collapsed .app-topbar {
+  margin-left: var(--sidebar-width-collapsed, 72px);
+  width: calc(100% - var(--sidebar-width-collapsed, 72px));
+}
+
+/* Floating Tooltip for Collapsed Sidebar Icon Rail */
+.sidebar-floating-tooltip {
+  position: fixed;
+  background: var(--surface-raised, #171B26);
+  color: var(--text-primary, #ECEEF3);
+  font-family: var(--font-body, 'Inter', sans-serif);
+  font-size: var(--type-12, 12px);
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--border, #1E2430);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  z-index: 1000;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(-50%) translateX(-4px);
+  transition: opacity var(--transition-fast, 150ms ease), transform var(--transition-fast, 150ms ease);
+}
+
+.sidebar-floating-tooltip.show {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* -----------------------------------------------------------------------------
+   4. Tablet Header Accommodations (<= 1024px)
    ----------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
-  .app-sidebar {
-    width: var(--sidebar-width-collapsed, 72px);
-  }
-
-  .sidebar-brand-wrapper {
-    justify-content: center;
-    padding: 14px 10px;
-  }
-
-  .sidebar-brand-wrapper .brand-title {
+  .topbar-date {
     display: none;
   }
 
-  .nav-section-label {
+  .quick-actions-text {
     display: none;
   }
 
-  .nav-link-btn {
-    justify-content: center;
-    padding: 10px;
-    margin: 4px 8px;
+  .quick-actions-btn {
+    padding: 0 8px;
   }
 
-  .nav-link-btn .nav-link-text {
+  .search-kbd-badge {
     display: none;
-  }
-
-  .nav-link-btn.active {
-    border-left: 1px solid transparent;
-    border-bottom: 2px solid var(--accent, #6C63FF);
-    padding-left: 10px;
-  }
-
-  .sidebar-user-info {
-    display: none;
-  }
-
-  .sidebar-user-pill {
-    justify-content: center;
-    padding: 4px;
-  }
-
-  .app-topbar {
-    margin-left: var(--sidebar-width-collapsed, 72px);
-    padding: 0 var(--space-24, 24px);
   }
 }
 
 /* -----------------------------------------------------------------------------
-   4. Mobile Navigation (< 768px)
+   5. Mobile Off-Canvas Drawer Navigation (< 900px)
    ----------------------------------------------------------------------------- */
-@media (max-width: 768px) {
-  .app-sidebar {
+@media (max-width: 899.98px) {
+  .app-sidebar,
+  html.sidebar-collapsed .app-sidebar,
+  body.sidebar-collapsed .app-sidebar,
+  body.sidebar-expanded .app-sidebar {
+    display: none !important;
+    width: 0 !important;
+  }
+
+  .sidebar-floating-tooltip {
+    display: none !important;
+  }
+
+  .app-topbar,
+  html.sidebar-collapsed .app-topbar,
+  body.sidebar-collapsed .app-topbar,
+  body.sidebar-expanded .app-topbar {
+    margin-left: 0 !important;
+    padding: 0 16px;
+    width: 100% !important;
+    max-width: 100vw;
+    box-sizing: border-box;
+  }
+
+  /* On mobile toggle shows panel-left-open when closed, panel-left-close when open */
+  .sidebar-toggle-btn .icon-panel-close {
     display: none;
   }
 
-  .app-topbar {
-    margin-left: 0;
-    padding: 0 16px;
+  .sidebar-toggle-btn .icon-panel-open {
+    display: inline-block;
+  }
+
+  body.nav-open .sidebar-toggle-btn .icon-panel-close {
+    display: inline-block;
+  }
+
+  body.nav-open .sidebar-toggle-btn .icon-panel-open {
+    display: none;
+  }
+
+  /* Lock body scroll while mobile drawer is open */
+  body.nav-open {
+    overflow: hidden !important;
   }
 
   .nav-toggle-btn {
-    display: inline-flex;
+    display: inline-flex !important;
   }
 
-  .topbar-date,
+  .topbar-left {
+    min-width: 0;
+    flex: 1;
+    gap: 12px;
+  }
+
+  .topbar-page-meta {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .topbar-page-title {
+    font-size: var(--type-16, 16px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-right {
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .nav-user-actions {
+    gap: 8px;
+  }
+
+  .nav-logout-btn span {
+    display: none;
+  }
+
+  .nav-logout-btn {
+    padding: 6px 8px;
+  }
+
   .user-tag span {
+    display: none;
+  }
+
+  .search-placeholder-text {
+    display: none;
+  }
+
+  .global-search-btn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  #userDisplayName {
     display: none;
   }
 }
@@ -1462,5 +1694,20 @@
   }
   .quick-actions-btn {
     padding: 0 8px;
+  }
+}
+
+/* -----------------------------------------------------------------------------
+   6. Accessibility & Reduced Motion
+   ----------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar,
+  .app-topbar,
+  .mobile-nav,
+  .mobile-nav-backdrop,
+  .sidebar-toggle-btn,
+  .sidebar-floating-tooltip {
+    transition: none !important;
+    animation: none !important;
   }
 }
