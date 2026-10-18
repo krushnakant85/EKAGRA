@@ -1970,8 +1970,8 @@ summary:focus-visible {
 
 @media (max-width: 1024px) {
   .coach-container {
-    width: 100%;
-    margin-left: 0;
+    width: calc(100% - var(--sidebar-width-collapsed, 72px));
+    margin-left: var(--sidebar-width-collapsed, 72px);
     padding: 1rem 1.25rem 0.85rem;
   }
 
@@ -1981,6 +1981,13 @@ summary:focus-visible {
 
   .week-glance-mobile-body {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .coach-container {
+    width: 100%;
+    margin-left: 0;
   }
 }
 

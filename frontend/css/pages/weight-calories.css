@@ -5,12 +5,13 @@
 
 /* Main Container */
 .weight-calories-container {
+  padding: 2.5rem 1.5rem 4rem;
+}
+
+.weight-calories-container .page-shell {
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 1.5rem;
 }
 
 /* Hero Section */
@@ -516,6 +517,9 @@
 }
 
 @media (max-width: 640px) {
+  .weight-calories-container {
+    padding: 1.5rem 1rem 3rem;
+  }
   .compare-stats-row {
     grid-template-columns: repeat(2, 1fr);
   }
