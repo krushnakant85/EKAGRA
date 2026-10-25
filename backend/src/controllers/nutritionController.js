@@ -17,6 +17,19 @@ class NutritionController {
   }
 
   /**
+   * GET /api/nutrition/foods/categories
+   * Fetch all available food categories
+   */
+  async getCategories(req, res) {
+    try {
+      const data = await nutritionService.getFoodCategories();
+      return sendSuccess(res, data, 'Food categories retrieved successfully', HTTP_STATUS.OK);
+    } catch (err) {
+      return sendError(res, err.message, err.statusCode || HTTP_STATUS.INTERNAL_SERVER_ERROR);
+    }
+  }
+
+  /**
    * GET /api/nutrition/foods/:id
    * Fetch single food details
    */
@@ -48,7 +61,11 @@ class NutritionController {
    */
   async createMeal(req, res) {
     try {
-      const data = await nutritionService.createMeal(req.user.id, req.body);
+      const payload = {
+        ...req.body,
+        idempotency_key: req.body?.idempotency_key || req.headers['idempotency-key'] || req.headers['x-idempotency-key']
+      };
+      const data = await nutritionService.createMeal(req.user.id, payload);
       return sendSuccess(res, data, 'Meal logged successfully', HTTP_STATUS.CREATED);
     } catch (err) {
       return sendError(res, err.message, err.statusCode || HTTP_STATUS.INTERNAL_SERVER_ERROR);

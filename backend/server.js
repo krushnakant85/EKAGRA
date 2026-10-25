@@ -30,12 +30,31 @@ if (reminderInterval && typeof reminderInterval.unref === 'function') {
   reminderInterval.unref();
 }
 
+const demoSeedService = require('./src/services/demoSeedService');
+
+// Nightly demo seed reset (every 24 hours)
+const NIGHTLY_RESET_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const demoResetInterval = setInterval(async () => {
+  try {
+    const demoUser = await demoSeedService.ensureDemoUserRecord();
+    await demoSeedService.resetDemoUserData(demoUser.id);
+    await demoSeedService.seedDemoUserData(demoUser.id);
+    console.log('[DEMO RESET] Nightly demo user seed restored successfully.');
+  } catch (err) {
+    console.error('[DEMO RESET ERROR] Failed nightly demo reset:', err.message);
+  }
+}, NIGHTLY_RESET_INTERVAL_MS);
+if (demoResetInterval && typeof demoResetInterval.unref === 'function') {
+  demoResetInterval.unref();
+}
+
 const pool = require('./src/config/database');
 
 // Handle graceful shutdown
 process.on('SIGTERM', () => {
   console.log('SIGTERM signal received: closing HTTP server');
   clearInterval(reminderInterval);
+  clearInterval(demoResetInterval);
   server.close(async () => {
     console.log('HTTP server closed');
     try {
@@ -50,6 +69,7 @@ process.on('SIGTERM', () => {
 process.on('SIGINT', () => {
   console.log('SIGINT signal received: closing HTTP server');
   clearInterval(reminderInterval);
+  clearInterval(demoResetInterval);
   server.close(async () => {
     console.log('HTTP server closed');
     try {

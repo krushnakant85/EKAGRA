@@ -5,7 +5,7 @@ const { HTTP_STATUS } = require('../config/constants');
 /**
  * Middleware to authenticate requests via JWT Bearer token
  */
-const authMiddleware = (req, res, next) => {
+const authMiddleware = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
 
@@ -44,10 +44,36 @@ const authMiddleware = (req, res, next) => {
       );
     }
 
+    const demoSeedService = require('../services/demoSeedService');
+    const isDemo = Boolean(decoded.isDemo) || (await demoSeedService.isDemoUser(Number(decoded.userId)));
+
     // Attach authenticated user information to request
     req.user = {
-      id: Number(decoded.userId)
+      id: Number(decoded.userId),
+      isDemo
     };
+
+    // Requirement: Demo user cannot change email or delete data
+    if (isDemo) {
+      if (req.method === 'DELETE') {
+        return sendError(
+          res,
+          'Demo user cannot delete data',
+          HTTP_STATUS.FORBIDDEN
+        );
+      }
+
+      if (req.body && typeof req.body === 'object' && 'email' in req.body) {
+        const submittedEmail = String(req.body.email).trim().toLowerCase();
+        if (submittedEmail !== demoSeedService.DEMO_EMAIL) {
+          return sendError(
+            res,
+            'Demo user cannot change email',
+            HTTP_STATUS.FORBIDDEN
+          );
+        }
+      }
+    }
 
     next();
   } catch (error) {

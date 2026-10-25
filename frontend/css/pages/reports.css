@@ -8,17 +8,18 @@
    ========================================================================== */
 
 .reports-container {
-  width: calc(100% - var(--sidebar-width, 240px));
-  margin-left: var(--sidebar-width, 240px);
+  width: calc(100% - var(--sidebar-current-width, 240px));
+  margin-left: var(--sidebar-current-width, 240px);
   max-width: 100%;
   padding: var(--space-24, 24px) var(--space-32, 32px) var(--space-48, 48px);
   box-sizing: border-box;
+  transition: width var(--transition-normal, 220ms ease), margin-left var(--transition-normal, 220ms ease);
 }
 
 @media (max-width: 1024px) {
   .reports-container {
-    width: calc(100% - var(--sidebar-width-collapsed, 72px));
-    margin-left: var(--sidebar-width-collapsed, 72px);
+    width: calc(100% - var(--sidebar-current-width, 72px));
+    margin-left: var(--sidebar-current-width, 72px);
     padding: var(--space-16, 16px) var(--space-24, 24px) var(--space-32, 32px);
   }
 }

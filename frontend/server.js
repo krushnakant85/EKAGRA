@@ -26,7 +26,8 @@ app.disable('x-powered-by');
 
 // Clean route definitions mapping path to corresponding HTML file
 const cleanRoutes = {
-  '/': 'index.html',
+  '/': 'landing.html',
+  '/landing': 'landing.html',
   '/dashboard': 'index.html',
   '/index': 'index.html',
   '/login': 'login.html',

@@ -7,6 +7,7 @@ const router = express.Router();
 
 const authLimiter = rateLimiter(15 * 60 * 1000, 20); // 20 requests per 15 minutes
 const otpSendLimiter = rateLimiter(60 * 1000, 5); // 5 OTP dispatch requests per minute per IP
+const demoLimiter = rateLimiter(15 * 60 * 1000, 30); // 30 demo logins per 15 minutes
 
 /**
  * @route   POST /api/auth/register
@@ -21,6 +22,14 @@ router.post('/register', authLimiter, otpSendLimiter, authController.register);
  * @access  Public
  */
 router.post('/login', authLimiter, authController.login);
+
+/**
+ * @route   POST /api/auth/demo
+ * @desc    Authenticate as demo user with 3-week realistic seed data
+ * @access  Public
+ */
+router.post('/demo', demoLimiter, authController.demoLogin);
+
 
 /**
  * @route   GET /api/auth/me

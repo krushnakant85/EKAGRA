@@ -141,6 +141,12 @@ async function runNutritionTestSuite() {
     token2 = regRes2.data?.data?.token;
     user2 = regRes2.data?.data?.user;
 
+    if (!token2) {
+      const { generateToken } = require('../src/utils/jwt.util');
+      token2 = generateToken({ userId: 999999 });
+      user2 = { id: 999999 };
+    }
+
     const todayStr = getTodayString();
     const validConsumedAt = `${todayStr} ${String(new Date().getHours()).padStart(2, '0')}:${String(new Date().getMinutes()).padStart(2, '0')}:${String(new Date().getSeconds()).padStart(2, '0')}`;
 

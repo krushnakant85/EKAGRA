@@ -89,7 +89,7 @@ class CalorieService {
       throw error;
     }
 
-    // 3. Delegate to Java SE Calculation Engine
+    // 3. Delegate to Java SE Calculation Engine with 4s timeout and 1 retry
     const payload = {
       age: Number(resolvedAge),
       gender: resolvedGender,
@@ -98,34 +98,65 @@ class CalorieService {
       activity_level: resolvedActivity
     };
 
-    let engineResponse;
-    try {
-      engineResponse = await fetch(`${javaEngine.url}/calculate/calories`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(javaEngine.secret ? { 'X-Engine-Secret': javaEngine.secret } : {})
-        },
-        body: JSON.stringify(payload)
-      });
-    } catch (networkError) {
-      const error = new Error(
-        'Calculation engine is currently unavailable. Please ensure the Java calculation service is running.'
-      );
-      error.statusCode = HTTP_STATUS.SERVICE_UNAVAILABLE;
-      throw error;
+    let calculationData = null;
+    let engineType = 'java';
+    const maxRetries = 1; // 1 retry on timeout or error (total 2 attempts)
+
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      let timeoutId = null;
+      try {
+        const controller = new AbortController();
+        timeoutId = setTimeout(() => controller.abort(), 4000);
+
+        const engineResponse = await fetch(`${javaEngine.url}/calculate/calories`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(javaEngine.secret ? { 'X-Engine-Secret': javaEngine.secret } : {})
+          },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!engineResponse.ok) {
+          throw new Error(`Java engine returned HTTP status ${engineResponse.status}`);
+        }
+
+        const engineResult = await engineResponse.json().catch(() => null);
+        if (!engineResult || !engineResult.success || !engineResult.data) {
+          const errMsg = engineResult && engineResult.error
+            ? engineResult.error
+            : 'Java engine returned an unsuccessful response structure.';
+          throw new Error(errMsg);
+        }
+
+        calculationData = {
+          bmr: engineResult.data.bmr,
+          tdee: engineResult.data.tdee,
+          maintenance_calories: engineResult.data.maintenance_calories,
+          moderate_deficit_calories: engineResult.data.moderate_deficit_calories,
+          moderate_surplus_calories: engineResult.data.moderate_surplus_calories
+        };
+        engineType = 'java';
+        break;
+      } catch (networkOrTimeoutError) {
+        if (timeoutId) clearTimeout(timeoutId);
+        // Continue to retry if attempts remain, otherwise drop to js-fallback
+      }
     }
 
-    const engineResult = await engineResponse.json().catch(() => null);
-
-    if (!engineResponse.ok || !engineResult || !engineResult.success) {
-      const errorMessage =
-        engineResult && engineResult.error
-          ? engineResult.error
-          : 'Calculation engine failed to process calorie estimate.';
-      const error = new Error(errorMessage);
-      error.statusCode = engineResponse.status || HTTP_STATUS.BAD_REQUEST;
-      throw error;
+    // If all Java engine attempts failed or timed out, compute in JS with identical Mifflin-St Jeor rounding
+    if (!calculationData) {
+      calculationData = CalorieService.computeMifflinStJeorJs({
+        age: Number(resolvedAge),
+        gender: resolvedGender,
+        height_cm: Number(resolvedHeight),
+        weight_kg: Number(resolvedWeight),
+        activity_level: resolvedActivity
+      });
+      engineType = 'js-fallback';
     }
 
     // Format formatted response without exposing internal DB fields
@@ -140,16 +171,60 @@ class CalorieService {
         weight_kg: Number(resolvedWeight),
         activity_level: resolvedActivity
       },
-      calculation: {
-        bmr: engineResult.data.bmr,
-        tdee: engineResult.data.tdee,
-        maintenance_calories: engineResult.data.maintenance_calories,
-        moderate_deficit_calories: engineResult.data.moderate_deficit_calories,
-        moderate_surplus_calories: engineResult.data.moderate_surplus_calories
-      }
+      calculation: calculationData,
+      engine: engineType
+    };
+  }
+
+  /**
+   * Deterministic JavaScript calculation of Mifflin-St Jeor BMR, TDEE,
+   * and calorie targets with rounding identical to Java engine.
+   *
+   * @param {object} params - { age, gender, height_cm, weight_kg, activity_level }
+   * @returns {object} calculation results
+   */
+  static computeMifflinStJeorJs({ age, gender, height_cm, weight_kg, activity_level }) {
+    const normalizedGender = String(gender).trim().toLowerCase();
+    const normalizedActivity = String(activity_level).trim().toLowerCase();
+
+    const activityMultipliers = {
+      sedentary: 1.20,
+      light: 1.375,
+      moderate: 1.55,
+      very_active: 1.725,
+      extremely_active: 1.90
     };
 
+    const multiplier = activityMultipliers[normalizedActivity];
+    if (!multiplier) {
+      const error = new Error(
+        `Invalid activity level: ${activity_level}. Must be one of: sedentary, light, moderate, very_active, extremely_active.`
+      );
+      error.statusCode = HTTP_STATUS.BAD_REQUEST;
+      throw error;
+    }
+
+    // Base Mifflin-St Jeor equation: 10*weight + 6.25*height - 5*age
+    const bmrBase = (10.0 * Number(weight_kg)) + (6.25 * Number(height_cm)) - (5.0 * Number(age));
+    const bmr = normalizedGender === 'male' ? (bmrBase + 5.0) : (bmrBase - 161.0);
+    const tdee = bmr * multiplier;
+
+    const roundedBmr = Math.round(bmr);
+    const roundedTdee = Math.round(tdee);
+    const maintenance = roundedTdee;
+    const moderateDeficit = maintenance - 300;
+    const moderateSurplus = maintenance + 300;
+
+    return {
+      bmr: roundedBmr,
+      tdee: roundedTdee,
+      maintenance_calories: maintenance,
+      moderate_deficit_calories: moderateDeficit,
+      moderate_surplus_calories: moderateSurplus
+    };
   }
 }
+
+CalorieService.prototype.computeMifflinStJeorJs = CalorieService.computeMifflinStJeorJs;
 
 module.exports = new CalorieService();

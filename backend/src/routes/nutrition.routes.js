@@ -8,6 +8,7 @@ router.use(authMiddleware);
 
 // --- FOOD CATALOG & CUSTOM FOODS ---
 router.get('/foods', (req, res) => nutritionController.getFoods(req, res));
+router.get('/foods/categories', (req, res) => nutritionController.getCategories(req, res));
 router.post('/foods', (req, res) => nutritionController.createCustomFood(req, res));
 router.get('/foods/:id', (req, res) => nutritionController.getFoodById(req, res));
 

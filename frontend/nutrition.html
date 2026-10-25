@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nutrition Tracker — EKAGRA</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('ekagra_sidebar_collapsed');
+      const shouldCollapse = saved !== null ? (saved === 'true') : (window.innerWidth >= 900 && window.innerWidth < 1100);
+      if (window.innerWidth >= 900 && shouldCollapse) {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    } catch (e) {}
+  </script>
   <!-- Favicon / Branding -->
   <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32x32.png">
@@ -11,11 +20,12 @@
   <meta name="description" content="Track your daily meals, calories, and macronutrients automatically with EKAGRA Nutrition Tracker.">
   
   <!-- Core Design Tokens & Page Styles -->
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/components/buttons.css">
-  <link rel="stylesheet" href="css/components/navbar.css">
-  <link rel="stylesheet" href="css/pages/dashboard.css">
-  <link rel="stylesheet" href="css/pages/nutrition.css">
+  <link rel="stylesheet" href="css/tokens.css?v=2.2">
+  <link rel="stylesheet" href="css/main.css?v=2.2">
+  <link rel="stylesheet" href="css/components/buttons.css?v=2.2">
+  <link rel="stylesheet" href="css/components/navbar.css?v=2.2">
+  <link rel="stylesheet" href="css/pages/dashboard.css?v=2.2">
+  <link rel="stylesheet" href="css/pages/nutrition.css?v=2.2">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -234,6 +244,7 @@
             <select id="builderFoodSelect" class="form-select">
               <option value="">Select a food to add...</option>
             </select>
+            <div id="builderSearchEmptyState" style="display:none; margin-top:0.5rem; font-size:0.875rem; color:var(--text-muted); line-height:1.4;"></div>
           </div>
 
           <div class="form-grid">
@@ -296,6 +307,7 @@
           <select id="addItemFoodSelect" class="form-select" required>
             <option value="">Select a food...</option>
           </select>
+          <div id="addItemSearchEmptyState" style="display:none; margin-top:0.5rem; font-size:0.875rem; color:var(--text-muted); line-height:1.4;"></div>
         </div>
 
         <div class="form-group">
@@ -342,6 +354,21 @@
         </div>
 
         <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="cfCategory">Category (Optional)</label>
+            <select id="cfCategory" class="form-select">
+              <option value="">Select category...</option>
+              <option value="seeds">Seeds</option>
+              <option value="nuts">Nuts & Nut Products</option>
+              <option value="vegetables">Vegetables & Leafy Greens</option>
+              <option value="fruits">Fruits</option>
+              <option value="pulses">Pulses, Legumes & Soy</option>
+              <option value="grains">Grains, Cereals & Flours</option>
+              <option value="indian_meals">Indian Meals & Dishes</option>
+              <option value="dairy_protein">Dairy & Protein Foods</option>
+              <option value="snacks_beverages">Snacks & Beverages</option>
+            </select>
+          </div>
           <div class="form-group">
             <label class="form-label" for="cfUnit">Serving Unit *</label>
             <select id="cfUnit" class="form-select" required>
@@ -402,9 +429,21 @@
         <button class="modal-close-btn" aria-label="Close modal">&times;</button>
       </div>
 
-      <div style="display:flex; gap:1rem; flex-wrap:wrap;">
-        <input type="text" id="catalogSearchInput" class="form-input" placeholder="Search by food name or brand..." style="flex:1;">
-        <select id="catalogUnitFilter" class="form-select" style="max-width:180px;">
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;">
+        <input type="text" id="catalogSearchInput" class="form-input" placeholder="Search by English/Hindi name, alias (e.g. sabja, alsi, bhindi)..." style="flex:1; min-width:200px;">
+        <select id="catalogCategoryFilter" class="form-select" style="max-width:180px;">
+          <option value="">All Categories</option>
+          <option value="seeds">Seeds</option>
+          <option value="nuts">Nuts & Nut Products</option>
+          <option value="vegetables">Vegetables & Leafy Greens</option>
+          <option value="fruits">Fruits</option>
+          <option value="pulses">Pulses, Legumes & Soy</option>
+          <option value="grains">Grains & Millets</option>
+          <option value="indian_meals">Indian Meals & Dishes</option>
+          <option value="dairy_protein">Dairy & Protein</option>
+          <option value="snacks_beverages">Snacks & Beverages</option>
+        </select>
+        <select id="catalogUnitFilter" class="form-select" style="max-width:160px;">
           <option value="">All Serving Units</option>
           <option value="g">Grams (g)</option>
           <option value="ml">Milliliters (ml)</option>

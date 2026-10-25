@@ -167,9 +167,32 @@ const getSmtpStatus = async (req, res, next) => {
   }
 };
 
+/**
+ * Handle demo account authentication & scoped seed reset
+ * POST /api/auth/demo
+ */
+const demoLogin = async (req, res, next) => {
+  try {
+    const demoSeedService = require('../services/demoSeedService');
+    const result = await demoSeedService.authenticateDemoUser();
+    return sendSuccess(
+      res,
+      result,
+      'Demo session initialized successfully',
+      HTTP_STATUS.OK
+    );
+  } catch (error) {
+    if (error.statusCode) {
+      return sendError(res, error.message, error.statusCode);
+    }
+    next(error);
+  }
+};
+
 module.exports = {
   register,
   login,
+  demoLogin,
   getMe,
   verifyEmail,
   resendVerification,

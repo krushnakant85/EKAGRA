@@ -304,6 +304,7 @@ CREATE TABLE foods (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
     brand VARCHAR(100) NULL,
+    category VARCHAR(50) NULL DEFAULT NULL,
     serving_unit ENUM('g', 'ml', 'piece', 'scoop', 'cup') NOT NULL DEFAULT 'g',
     serving_quantity DECIMAL(6,2) NOT NULL DEFAULT 100.00,
     calories_per_serving DECIMAL(6,2) NOT NULL,
@@ -315,7 +316,21 @@ CREATE TABLE foods (
     created_by_user_id BIGINT UNSIGNED NULL,
     CONSTRAINT fk_foods_creator FOREIGN KEY (created_by_user_id) REFERENCES users(id) ON DELETE SET NULL,
     INDEX idx_foods_name (name),
+    INDEX idx_foods_category (category),
     INDEX idx_foods_user (created_by_user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------------------------
+-- 15b. Food Aliases (Transliterations & Regional Indian Names)
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS food_aliases (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    food_id BIGINT UNSIGNED NOT NULL,
+    alias VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_food_aliases_food FOREIGN KEY (food_id) REFERENCES foods(id) ON DELETE CASCADE,
+    UNIQUE KEY uq_food_alias (food_id, alias),
+    INDEX idx_food_aliases_alias (alias)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------
@@ -355,6 +370,23 @@ CREATE TABLE meal_items (
     CONSTRAINT fk_meal_items_meal FOREIGN KEY (meal_id) REFERENCES meals(id) ON DELETE CASCADE,
     CONSTRAINT fk_meal_items_food FOREIGN KEY (food_id) REFERENCES foods(id) ON DELETE RESTRICT,
     INDEX idx_meal_items_meal (meal_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- -----------------------------------------------------------------------------
+-- 17b. Meal Idempotency
+-- -----------------------------------------------------------------------------
+DROP TABLE IF EXISTS meal_idempotency;
+CREATE TABLE meal_idempotency (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT UNSIGNED NOT NULL,
+    idempotency_key VARCHAR(100) NOT NULL,
+    meal_id BIGINT UNSIGNED NOT NULL,
+    request_hash VARCHAR(64) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_meal_idemp_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_meal_idemp_meal FOREIGN KEY (meal_id) REFERENCES meals(id) ON DELETE CASCADE,
+    UNIQUE KEY uq_meal_idemp_user_key (user_id, idempotency_key),
+    INDEX idx_meal_idemp_key (idempotency_key)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- -----------------------------------------------------------------------------

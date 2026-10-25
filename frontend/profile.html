@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Personal Profile - EKAGRA</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('ekagra_sidebar_collapsed');
+      const shouldCollapse = saved !== null ? (saved === 'true') : (window.innerWidth >= 900 && window.innerWidth < 1100);
+      if (window.innerWidth >= 900 && shouldCollapse) {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    } catch (e) {}
+  </script>
   <!-- Favicon / Branding -->
   <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32x32.png">
@@ -209,72 +218,17 @@
             </label>
             <select id="activity_level" name="activity_level" class="form-control">
               <option value="">Select activity level</option>
-              <option value="sedentary">Sedentary (desk job / little exercise)</option>
-              <option value="light">Lightly Active (exercise 1-3 days/week)</option>
-              <option value="moderate">Moderately Active (exercise 3-5 days/week)</option>
-              <option value="very_active">Very Active (heavy exercise 6-7 days/week)</option>
-              <option value="extremely_active">Extremely Active (intense training / physical job)</option>
+              <option value="sedentary">Sedentary (little to no exercise)</option>
+              <option value="light">Lightly Active (1–3 days/week)</option>
+              <option value="moderate">Moderately Active (3–5 days/week)</option>
+              <option value="very_active">Very Active (6–7 days/week)</option>
+              <option value="extremely_active">Extremely Active (daily hard training)</option>
             </select>
           </div>
         </div>
       </section>
 
-      <!-- Section 2: Education -->
-      <section class="profile-card" aria-labelledby="educationHeading">
-        <h2 id="educationHeading" class="section-legend">
-          <span class="section-icon" aria-hidden="true">🎓</span>
-          <span>Education</span>
-        </h2>
-
-        <div class="grid-3">
-          <!-- University -->
-          <div class="form-group">
-            <label class="form-label" for="university">
-              <span>University / College</span>
-            </label>
-            <input 
-              type="text" 
-              id="university" 
-              name="university" 
-              class="form-control" 
-              placeholder="e.g. Stanford University"
-            >
-          </div>
-
-          <!-- Major -->
-          <div class="form-group">
-            <label class="form-label" for="major">
-              <span>Major / Field</span>
-            </label>
-            <input 
-              type="text" 
-              id="major" 
-              name="major" 
-              class="form-control" 
-              placeholder="e.g. Computer Science"
-            >
-          </div>
-
-          <!-- Semester -->
-          <div class="form-group">
-            <label class="form-label" for="current_semester">
-              <span>Current Semester</span>
-            </label>
-            <input 
-              type="number" 
-              id="current_semester" 
-              name="current_semester" 
-              class="form-control" 
-              placeholder="e.g. 6" 
-              min="1" 
-              max="20"
-            >
-            <div class="form-feedback-error">Semester must be a positive integer.</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Section 3: Daily Targets -->
+      <!-- Section 2: Daily Targets -->
       <section class="profile-card" aria-labelledby="targetsHeading">
         <h2 id="targetsHeading" class="section-legend">
           <span class="section-icon" aria-hidden="true">🎯</span>

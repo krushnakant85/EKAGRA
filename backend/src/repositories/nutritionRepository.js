@@ -12,27 +12,55 @@ const pool = require('../config/database');
  * @param {number} [params.offset=0] - Pagination offset
  * @returns {Promise<{ foods: Array<object>, total: number }>}
  */
-const getFoods = async ({ userId, search, unit, customOnly, limit = 50, offset = 0 }) => {
+/**
+ * Fetch foods from catalog (system foods + authenticated user's custom foods)
+ *
+ * @param {object} params
+ * @param {number} params.userId - Authenticated user ID
+ * @param {string} [params.search] - Search term for food name, brand, or alias
+ * @param {string} [params.unit] - Serving unit filter
+ * @param {string} [params.category] - Food category filter
+ * @param {boolean} [params.customOnly] - Only return custom foods
+ * @param {number} [params.limit=50] - Pagination limit
+ * @param {number} [params.offset=0] - Pagination offset
+ * @returns {Promise<{ foods: Array<object>, total: number }>}
+ */
+const getFoods = async ({ userId, search, unit, category, customOnly, limit = 50, offset = 0 }) => {
   let whereClauses = [];
   let queryParams = [];
 
   if (customOnly) {
-    whereClauses.push('(is_custom = TRUE AND created_by_user_id = ?)');
+    whereClauses.push('(foods.is_custom = TRUE AND foods.created_by_user_id = ?)');
     queryParams.push(userId);
   } else {
-    whereClauses.push('(is_custom = FALSE OR created_by_user_id = ?)');
+    whereClauses.push('(foods.is_custom = FALSE OR foods.created_by_user_id = ?)');
     queryParams.push(userId);
   }
 
-  if (search && search.trim() !== '') {
-    whereClauses.push('(name LIKE ? OR brand LIKE ?)');
-    const searchTerm = `%${search.trim()}%`;
-    queryParams.push(searchTerm, searchTerm);
+  const cleanSearch = search && search.trim() !== '' ? search.trim().toLowerCase() : null;
+  const searchTerm = cleanSearch ? `%${cleanSearch}%` : null;
+  const startTerm = cleanSearch ? `${cleanSearch}%` : null;
+
+  if (cleanSearch) {
+    whereClauses.push(`(
+      foods.name LIKE ?
+      OR foods.brand LIKE ?
+      OR EXISTS (
+        SELECT 1 FROM food_aliases fa
+        WHERE fa.food_id = foods.id AND fa.alias LIKE ?
+      )
+    )`);
+    queryParams.push(searchTerm, searchTerm, searchTerm);
   }
 
   if (unit && unit.trim() !== '') {
-    whereClauses.push('serving_unit = ?');
+    whereClauses.push('foods.serving_unit = ?');
     queryParams.push(unit.trim());
+  }
+
+  if (category && category.trim() !== '') {
+    whereClauses.push('foods.category = ?');
+    queryParams.push(category.trim());
   }
 
   const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
@@ -42,34 +70,58 @@ const getFoods = async ({ userId, search, unit, customOnly, limit = 50, offset =
   const [countRows] = await pool.query(countSql, queryParams);
   const total = countRows[0]?.total || 0;
 
+  // Build select and order clauses
+  let relevanceSelect = '';
+  let relevanceParams = [];
+  let orderSql = 'ORDER BY foods.is_custom ASC, foods.name ASC';
+
+  if (cleanSearch) {
+    relevanceSelect = `,
+      (
+        CASE
+          WHEN LOWER(foods.name) = ? THEN 1
+          WHEN LOWER(foods.name) LIKE ? THEN 2
+          WHEN EXISTS (SELECT 1 FROM food_aliases fa WHERE fa.food_id = foods.id AND LOWER(fa.alias) = ?) THEN 3
+          WHEN EXISTS (SELECT 1 FROM food_aliases fa WHERE fa.food_id = foods.id AND LOWER(fa.alias) LIKE ?) THEN 4
+          WHEN LOWER(foods.name) LIKE ? THEN 5
+          ELSE 6
+        END
+      ) AS relevance`;
+    relevanceParams = [cleanSearch, startTerm, cleanSearch, startTerm, searchTerm];
+    orderSql = 'ORDER BY relevance ASC, foods.is_custom ASC, foods.name ASC';
+  }
+
   // Fetch paginated rows
   const dataSql = `
     SELECT
-      id,
-      name,
-      brand,
-      serving_unit,
-      serving_quantity,
-      calories_per_serving,
-      protein_g_per_serving,
-      carbs_g_per_serving,
-      fat_g_per_serving,
-      fiber_g_per_serving,
-      is_custom,
-      created_by_user_id
+      foods.id,
+      foods.name,
+      foods.brand,
+      foods.category,
+      foods.serving_unit,
+      foods.serving_quantity,
+      foods.calories_per_serving,
+      foods.protein_g_per_serving,
+      foods.carbs_g_per_serving,
+      foods.fat_g_per_serving,
+      foods.fiber_g_per_serving,
+      foods.is_custom,
+      foods.created_by_user_id
+      ${relevanceSelect}
     FROM foods
     ${whereSql}
-    ORDER BY is_custom ASC, name ASC
+    ${orderSql}
     LIMIT ? OFFSET ?
   `;
 
-  const [foods] = await pool.query(dataSql, [...queryParams, Number(limit), Number(offset)]);
+  const [foods] = await pool.query(dataSql, [...relevanceParams, ...queryParams, Number(limit), Number(offset)]);
 
   return {
     foods: foods.map(f => ({
       id: Number(f.id),
       name: f.name,
       brand: f.brand || null,
+      category: f.category || null,
       serving_unit: f.serving_unit,
       serving_quantity: Number(f.serving_quantity),
       calories_per_serving: Number(f.calories_per_serving),
@@ -97,6 +149,7 @@ const getFoodById = async (foodId, userId) => {
       id,
       name,
       brand,
+      category,
       serving_unit,
       serving_quantity,
       calories_per_serving,
@@ -118,6 +171,7 @@ const getFoodById = async (foodId, userId) => {
     id: Number(f.id),
     name: f.name,
     brand: f.brand || null,
+    category: f.category || null,
     serving_unit: f.serving_unit,
     serving_quantity: Number(f.serving_quantity),
     calories_per_serving: Number(f.calories_per_serving),
@@ -131,6 +185,21 @@ const getFoodById = async (foodId, userId) => {
 };
 
 /**
+ * Fetch all distinct categories for foods catalog
+ * @returns {Promise<Array<string>>}
+ */
+const getFoodCategories = async () => {
+  const query = `
+    SELECT DISTINCT category
+    FROM foods
+    WHERE category IS NOT NULL AND TRIM(category) != ''
+    ORDER BY category ASC
+  `;
+  const [rows] = await pool.query(query);
+  return rows.map(r => r.category);
+};
+
+/**
  * Create a custom food item
  *
  * @param {object} foodData
@@ -141,6 +210,7 @@ const createCustomFood = async (foodData) => {
     INSERT INTO foods (
       name,
       brand,
+      category,
       serving_unit,
       serving_quantity,
       calories_per_serving,
@@ -150,12 +220,13 @@ const createCustomFood = async (foodData) => {
       fiber_g_per_serving,
       is_custom,
       created_by_user_id
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?)
   `;
 
   const [result] = await pool.query(query, [
     foodData.name,
     foodData.brand || null,
+    foodData.category || null,
     foodData.serving_unit,
     foodData.serving_quantity,
     foodData.calories_per_serving,
@@ -170,6 +241,7 @@ const createCustomFood = async (foodData) => {
     id: result.insertId,
     name: foodData.name,
     brand: foodData.brand || null,
+    category: foodData.category || null,
     serving_unit: foodData.serving_unit,
     serving_quantity: Number(foodData.serving_quantity),
     calories_per_serving: Number(foodData.calories_per_serving),
@@ -864,9 +936,59 @@ const getUserCalorieTarget = async (userId) => {
   return rows[0].target_calories_daily ? Number(rows[0].target_calories_daily) : null;
 };
 
+/**
+ * Look up idempotency record by user ID and idempotency key
+ *
+ * @param {number} userId - Authenticated user ID
+ * @param {string} idempotencyKey - Client idempotency key
+ * @param {object} [connection] - Optional active transaction connection
+ * @returns {Promise<object|null>}
+ */
+const getIdempotencyRecord = async (userId, idempotencyKey, connection = null) => {
+  const client = connection || pool;
+  const query = `
+    SELECT id, user_id, idempotency_key, meal_id, request_hash, created_at
+    FROM meal_idempotency
+    WHERE user_id = ? AND idempotency_key = ?
+    LIMIT 1
+  `;
+  try {
+    const [rows] = await client.query(query, [userId, idempotencyKey]);
+    return rows[0] || null;
+
+  } catch (err) {
+    // A missing idempotency table is a server/configuration error,
+    // not evidence that this request has never been processed.
+    throw err;
+  }
+
+};
+
+/**
+ * Persist idempotency record inside transaction
+ *
+ * @param {object} params
+ * @param {number} params.userId
+ * @param {string} params.idempotencyKey
+ * @param {number} params.mealId
+ * @param {string} params.requestHash
+ * @param {object} [connection]
+ * @returns {Promise<number>}
+ */
+const saveIdempotencyRecord = async ({ userId, idempotencyKey, mealId, requestHash }, connection = null) => {
+  const client = connection || pool;
+  const query = `
+    INSERT INTO meal_idempotency (user_id, idempotency_key, meal_id, request_hash)
+    VALUES (?, ?, ?, ?)
+  `;
+  const [result] = await client.query(query, [userId, idempotencyKey, mealId, requestHash]);
+  return result.insertId;
+};
+
 module.exports = {
   getFoods,
   getFoodById,
+  getFoodCategories,
   createCustomFood,
   createMeal,
   getMeals,
@@ -883,5 +1005,7 @@ module.exports = {
   getDailyNutrition,
   getNutritionHistory,
   getNutritionSummary,
-  getUserCalorieTarget
+  getUserCalorieTarget,
+  getIdempotencyRecord,
+  saveIdempotencyRecord
 };

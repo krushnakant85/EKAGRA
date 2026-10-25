@@ -9,6 +9,14 @@
       "destination": "https://ekagra-api.onrender.com/api/:path*"
     },
     {
+      "source": "/",
+      "destination": "/landing.html"
+    },
+    {
+      "source": "/landing",
+      "destination": "/landing.html"
+    },
+    {
       "source": "/dashboard",
       "destination": "/index.html"
     },
@@ -52,7 +60,16 @@
       ]
     },
     {
-      "source": "/(.*)\\.(css|js|png|jpg|jpeg|gif|svg|ico)",
+      "source": "/(.*)\\.(css|js)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(png|jpg|jpeg|gif|svg|ico)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -20,8 +20,8 @@
    Page Shell & Main Container Layout
    ----------------------------------------------------------------------------- */
 .coach-container {
-  width: calc(100% - var(--sidebar-width));
-  margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-current-width, 240px));
+  margin-left: var(--sidebar-current-width, 240px);
   height: calc(100vh - var(--topbar-height, 60px));
   min-height: 520px;
   box-sizing: border-box;
@@ -30,6 +30,7 @@
   padding: 16px 24px 14px;
   overflow: hidden;
   background: var(--bg);
+  transition: width var(--transition-normal, 220ms ease), margin-left var(--transition-normal, 220ms ease);
 }
 
 .coach-container .page-shell {
@@ -1970,8 +1971,8 @@ summary:focus-visible {
 
 @media (max-width: 1024px) {
   .coach-container {
-    width: calc(100% - var(--sidebar-width-collapsed, 72px));
-    margin-left: var(--sidebar-width-collapsed, 72px);
+    width: calc(100% - var(--sidebar-current-width, 72px));
+    margin-left: var(--sidebar-current-width, 72px);
     padding: 1rem 1.25rem 0.85rem;
   }
 

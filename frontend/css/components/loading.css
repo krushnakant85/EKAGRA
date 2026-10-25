@@ -95,3 +95,82 @@
     background-position: 0 50%;
   }
 }
+
+/* =============================================================================
+   Cold-Start Free-Tier Latency Notification Overlay
+   ============================================================================= */
+
+.cold-start-overlay {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  max-width: 440px;
+  width: calc(100vw - 32px);
+  pointer-events: auto;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.cold-start-card {
+  background: var(--bg-card, #111827);
+  border: 1px solid var(--border-card, rgba(255, 255, 255, 0.12));
+  border-radius: var(--radius-lg, 12px);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(99, 102, 241, 0.15);
+  padding: 1.125rem 1.25rem;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.cold-start-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.cold-start-spinner-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.cold-start-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 1;
+}
+
+.cold-start-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary, #f8fafc);
+  line-height: 1.4;
+}
+
+.cold-start-status {
+  font-size: 0.8125rem;
+  color: var(--text-secondary, #94a3b8);
+  line-height: 1.35;
+}
+
+.cold-start-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+}
+
+.cold-start-hidden {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+
+.cold-start-visible {
+  opacity: 1;
+  transform: translateY(0);
+}

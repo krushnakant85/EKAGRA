@@ -11,6 +11,11 @@ class NutritionView {
 
     // Current meal ID for "Add Item to Meal" modal
     this.activeMealIdForNewItem = null;
+
+    // Global reference for modal callbacks
+    if (typeof window !== 'undefined') {
+      window.nutritionViewInstance = this;
+    }
   }
 
   getTodayString() {
@@ -202,15 +207,23 @@ class NutritionView {
    * Populate both food selects with the given list of foods.
    * @param {Array} foods - Array of food objects to display.
    */
-  populateFoodSelects(foods) {
+  populateFoodSelects(foods, searchTerm = '') {
     const configs = [
-      { sel: document.getElementById('builderFoodSelect'), placeholder: 'Select a food to add...' },
-      { sel: document.getElementById('addItemFoodSelect'), placeholder: 'Select a food...' }
+      {
+        sel: document.getElementById('builderFoodSelect'),
+        emptyEl: document.getElementById('builderSearchEmptyState'),
+        placeholder: 'Select a food to add...'
+      },
+      {
+        sel: document.getElementById('addItemFoodSelect'),
+        emptyEl: document.getElementById('addItemSearchEmptyState'),
+        placeholder: 'Select a food...'
+      }
     ];
 
     const list = Array.isArray(foods) ? foods : [];
 
-    configs.forEach(({ sel, placeholder }) => {
+    configs.forEach(({ sel, emptyEl, placeholder }) => {
       if (!sel) return;
       // Preserve the currently-selected value across re-renders
       const currentVal = sel.value;
@@ -220,19 +233,32 @@ class NutritionView {
         opt.value = f.id;
         const brandStr = (f.brand && f.brand !== 'Generic') ? ` (${f.brand})` : '';
         const customBadge = f.is_custom ? ' \u2605' : '';
-        opt.textContent = `${f.name}${brandStr} \u2022 ${f.calories_per_serving} kcal / ${f.serving_quantity}${f.serving_unit}${customBadge}`;
+        const catBadge = f.category ? ` [${f.category}]` : '';
+        opt.textContent = `${f.name}${brandStr}${catBadge} \u2022 ${f.calories_per_serving} kcal / ${f.serving_quantity}${f.serving_unit}${customBadge}`;
         sel.appendChild(opt);
       });
       // Restore selection if it still exists in filtered list
       if (currentVal && list.some(f => String(f.id) === currentVal)) {
         sel.value = currentVal;
       }
+
+      // Empty state guidance with option to create custom food
+      if (emptyEl) {
+        if (list.length === 0 && searchTerm) {
+          emptyEl.style.display = 'block';
+          const safeTerm = String(searchTerm).replace(/[&<>"']/g, '');
+          emptyEl.innerHTML = `No foods found matching "<strong>${safeTerm}</strong>". <button type="button" class="btn btn-secondary" style="display:inline-block; margin-left:0.5rem; padding:2px 8px; font-size:0.75rem;" onclick="window.nutritionViewInstance.openCustomFoodWithPrefill('${safeTerm}')">+ Add Custom Food</button>`;
+        } else {
+          emptyEl.style.display = 'none';
+          emptyEl.innerHTML = '';
+        }
+      }
     });
   }
 
   /**
    * Bind the search filter inputs above the food selects.
-   * Typing triggers a debounced API search so the full database is searched.
+   * Typing triggers a debounced API search with aliases support.
    */
   _bindFoodSearchInputs() {
     const pairs = [
@@ -246,11 +272,11 @@ class NutritionView {
       try {
         if (term.trim() === '') {
           // Empty term: restore full catalog from cache
-          this.populateFoodSelects(this.foodsCatalog);
+          this.populateFoodSelects(this.foodsCatalog, '');
         } else {
-          // Non-empty: query the API so the full database is searched
+          // Non-empty: query the API so the full database and aliases are searched
           const res = await nutritionService.getFoods({ search: term.trim(), limit: 100 });
-          this.populateFoodSelects(res.foods || []);
+          this.populateFoodSelects(res.foods || [], term.trim());
         }
       } catch (err) {
         console.error('Food search error:', err);
@@ -358,9 +384,18 @@ class NutritionView {
     // Format time
     let timeStr = '';
     if (meal.consumed_at) {
-      const t = new Date(meal.consumed_at);
-      if (!isNaN(t.getTime())) {
-        timeStr = t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+      const match = String(meal.consumed_at).match(/(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})/);
+      if (match) {
+        const h = parseInt(match[4], 10);
+        const m = match[5];
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        const displayH = h % 12 || 12;
+        timeStr = `${displayH}:${m} ${ampm}`;
+      } else {
+        const t = new Date(meal.consumed_at);
+        if (!isNaN(t.getTime())) {
+          timeStr = t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+        }
       }
     }
 
@@ -543,6 +578,7 @@ class NutritionView {
   // ==========================================================================
 
   openLogMealModal() {
+    this._currentMealSubmissionId = null;
     this.builderItems = [];
     this.renderBuilderItemsList();
 
@@ -550,7 +586,14 @@ class NutritionView {
     if (consumedAtInput) {
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
-      consumedAtInput.value = `${this.selectedDate}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      consumedAtInput.value = `${this.selectedDate}T${timeStr}`;
+
+      if (this.selectedDate === this.getTodayString()) {
+        consumedAtInput.max = `${this.selectedDate}T${timeStr}`;
+      } else {
+        consumedAtInput.removeAttribute('max');
+      }
     }
 
     const titleInput = document.getElementById('mealNotesInput');
@@ -661,6 +704,8 @@ class NutritionView {
     // Form submit
     mealForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (this.isSubmittingMeal) return;
+
       const mealType = document.getElementById('mealTypeInput')?.value;
       const consumedAtRaw = document.getElementById('mealConsumedAtInput')?.value;
       const notes = document.getElementById('mealNotesInput')?.value;
@@ -670,21 +715,68 @@ class NutritionView {
         return;
       }
 
-      const consumedAt = consumedAtRaw.replace('T', ' ') + ':00';
+      if (this.builderItems.length === 0) {
+        this.showToast('Please add at least one food item to this meal', 'error');
+        return;
+      }
+
+      // Construct timezone-aware ISO string for user's local timezone (e.g. "2026-10-18T12:05:00+05:30")
+      const localDate = new Date(consumedAtRaw);
+      const offsetMin = -localDate.getTimezoneOffset();
+      const sign = offsetMin >= 0 ? '+' : '-';
+      const pad = n => String(Math.abs(n)).padStart(2, '0');
+      const offsetStr = `${sign}${pad(Math.floor(Math.abs(offsetMin) / 60))}:${pad(Math.abs(offsetMin) % 60)}`;
+      const timeWithSec = consumedAtRaw.length === 16 ? consumedAtRaw + ':00' : consumedAtRaw;
+      const consumedAtIsoWithTz = `${timeWithSec}${offsetStr}`;
+
+      const mealDate = consumedAtRaw.split('T')[0];
+      const submitBtn = document.getElementById('saveMealSubmitBtn');
+
+      if (!this._currentMealSubmissionId) {
+        this._currentMealSubmissionId = `meal_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+      }
+
+      this.isSubmittingMeal = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Saving...';
+      }
 
       try {
         await nutritionService.createMeal({
           meal_type: mealType,
-          consumed_at: consumedAt,
+          consumed_at: consumedAtIsoWithTz,
+          timezone_offset: localDate.getTimezoneOffset(),
           notes,
+          idempotency_key: this._currentMealSubmissionId,
           items: this.builderItems.map(it => ({ food_id: it.food_id, quantity: it.quantity }))
         });
 
         this.showToast('Meal logged successfully!');
         this.logMealModal?.classList.remove('active');
+        this._currentMealSubmissionId = null;
+
+        // If the meal was logged for a different date than current selectedDate, switch to that date
+        if (mealDate && mealDate !== this.selectedDate) {
+          this.selectedDate = mealDate;
+          if (this.datePickerInput) this.datePickerInput.value = mealDate;
+        }
+
+        // Re-load daily nutrition so meals list and daily totals immediately update without manual refresh
         await this.loadDailyNutrition(this.selectedDate);
+
+        // Reset builder items
+        this.builderItems = [];
+        this.renderBuilderItemsList();
+        this.resetBuilderInputs();
       } catch (err) {
         this.showToast(err.message || 'Failed to log meal', 'error');
+      } finally {
+        this.isSubmittingMeal = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Save Meal';
+        }
       }
     });
   }
@@ -786,12 +878,21 @@ class NutritionView {
 
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (this.isSubmittingItem) return;
+
       const foodId = parseInt(foodSelect?.value, 10);
       const qty = parseFloat(qtyInput?.value);
 
       if (!this.activeMealIdForNewItem || !foodId || isNaN(qty) || qty <= 0) {
         this.showToast('Please select food and enter valid quantity', 'error');
         return;
+      }
+
+      const submitBtn = form.querySelector('button[type="submit"]');
+      this.isSubmittingItem = true;
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Adding...';
       }
 
       try {
@@ -805,6 +906,12 @@ class NutritionView {
         await this.loadDailyNutrition(this.selectedDate);
       } catch (err) {
         this.showToast(err.message || 'Failed to add item', 'error');
+      } finally {
+        this.isSubmittingItem = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Add to Meal';
+        }
       }
     });
   }
@@ -818,6 +925,16 @@ class NutritionView {
     this.customFoodModal?.classList.add('active');
   }
 
+  openCustomFoodWithPrefill(name = '') {
+    document.getElementById('customFoodForm')?.reset();
+    const nameInput = document.getElementById('cfName');
+    if (nameInput && name) {
+      nameInput.value = name.trim();
+    }
+    this.catalogModal?.classList.remove('active');
+    this.customFoodModal?.classList.add('active');
+  }
+
   setupCustomFoodForm() {
     const form = document.getElementById('customFoodForm');
     form?.addEventListener('submit', async (e) => {
@@ -825,6 +942,7 @@ class NutritionView {
 
       const name = document.getElementById('cfName')?.value;
       const brand = document.getElementById('cfBrand')?.value;
+      const category = document.getElementById('cfCategory')?.value || null;
       const serving_unit = document.getElementById('cfUnit')?.value;
       const serving_quantity = parseFloat(document.getElementById('cfQuantity')?.value);
       const calories_per_serving = parseFloat(document.getElementById('cfCalories')?.value);
@@ -837,6 +955,7 @@ class NutritionView {
         await nutritionService.createCustomFood({
           name,
           brand,
+          category,
           serving_unit,
           serving_quantity,
           calories_per_serving,
@@ -866,31 +985,53 @@ class NutritionView {
 
   setupCatalogSearch() {
     const searchInput = document.getElementById('catalogSearchInput');
+    const categoryFilter = document.getElementById('catalogCategoryFilter');
     const unitFilter = document.getElementById('catalogUnitFilter');
 
-    const runFilter = () => {
-      const q = searchInput?.value?.toLowerCase().trim() || '';
+    let debounceTimer = null;
+
+    const runFilter = async () => {
+      const q = searchInput?.value?.trim() || '';
+      const cat = categoryFilter?.value || '';
       const u = unitFilter?.value || '';
 
-      const filtered = this.foodsCatalog.filter(f => {
-        const matchesName = f.name.toLowerCase().includes(q) || (f.brand && f.brand.toLowerCase().includes(q));
-        const matchesUnit = !u || f.serving_unit === u;
-        return matchesName && matchesUnit;
-      });
-
-      this.renderCatalogList(filtered);
+      try {
+        const res = await nutritionService.getFoods({
+          search: q,
+          category: cat,
+          unit: u,
+          limit: 300
+        });
+        this.renderCatalogList(res.foods || [], q);
+      } catch (err) {
+        console.error('Catalog search error:', err);
+      }
     };
 
-    searchInput?.addEventListener('input', runFilter);
+    searchInput?.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(runFilter, 250);
+    });
+    categoryFilter?.addEventListener('change', runFilter);
     unitFilter?.addEventListener('change', runFilter);
   }
 
-  renderCatalogList(foods) {
+  renderCatalogList(foods, query = '') {
     const list = document.getElementById('catalogFoodsList');
     if (!list) return;
 
     if (foods.length === 0) {
-      list.innerHTML = '<div style="padding:2rem; text-align:center; color:var(--text-muted);">No foods match your search.</div>';
+      const safeQuery = String(query).replace(/[&<>"']/g, '');
+      list.innerHTML = `
+        <div style="padding:2.5rem 1rem; text-align:center; color:var(--text-muted);">
+          <div style="font-size:2rem; margin-bottom:0.5rem;">🔍</div>
+          <p style="font-size:1rem; font-weight:600; color:var(--text-primary); margin-bottom:0.25rem;">No foods match your search ${safeQuery ? `("${safeQuery}")` : ''}</p>
+          <p style="font-size:0.875rem; color:var(--text-secondary); margin-bottom:1rem;">You can search by Hindi transliterations (e.g. sabja, alsi, bhindi, dahi, atta) or add a custom food.</p>
+          <button type="button" class="btn btn-secondary" onclick="window.nutritionViewInstance.openCustomFoodWithPrefill('${safeQuery}')">
+            + Create Custom Food
+          </button>
+        </div>
+      `;
       return;
     }
 
@@ -899,6 +1040,7 @@ class NutritionView {
         <thead>
           <tr>
             <th>Food</th>
+            <th>Category</th>
             <th>Serving</th>
             <th>Calories</th>
             <th>Protein</th>
@@ -914,6 +1056,7 @@ class NutritionView {
                 <span class="food-cell-title">${f.name}</span>
                 ${f.brand ? `<span class="food-cell-brand">${f.brand}</span>` : ''}
               </td>
+              <td style="color:var(--text-secondary); text-transform:capitalize; font-size:0.85rem;">${f.category ? f.category.replace('_', ' ') : '—'}</td>
               <td>${f.serving_quantity} ${f.serving_unit}</td>
               <td style="color:#c084fc; font-weight:600;">${f.calories_per_serving} kcal</td>
               <td>${f.protein_g_per_serving}g</td>

@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Fitness Analytics - EKAGRA</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('ekagra_sidebar_collapsed');
+      const shouldCollapse = saved !== null ? (saved === 'true') : (window.innerWidth >= 900 && window.innerWidth < 1100);
+      if (window.innerWidth >= 900 && shouldCollapse) {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    } catch (e) {}
+  </script>
   <!-- Favicon / Branding -->
   <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32x32.png">

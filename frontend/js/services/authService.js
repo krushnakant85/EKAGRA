@@ -162,6 +162,23 @@ class AuthService {
   }
 
   /**
+   * Log in using the seeded demo account
+   * POST /api/auth/demo
+   * @returns {Promise<object>}
+   */
+  async loginDemo() {
+    const response = await apiClient.post('/auth/demo');
+    if (response && response.data && response.data.token) {
+      this.setToken(response.data.token);
+      if (response.data.user) {
+        this.setUser(response.data.user);
+      }
+    }
+    return response.data;
+  }
+
+
+  /**
    * Fetch current authenticated user profile
    * Sends Authorization: Bearer <token> automatically
    * @returns {Promise<object>}

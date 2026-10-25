@@ -231,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // 6. Semester (1–20)
-    const semVal = semesterInput.value.trim();
+    const semVal = semesterInput ? semesterInput.value.trim() : '';
     if (semVal !== '') {
       const sem = Number(semVal);
       if (!Number.isInteger(sem) || sem < 1 || sem > 20) {
@@ -297,9 +297,9 @@ document.addEventListener('DOMContentLoaded', () => {
       current_weight_kg: currentWeightInput && currentWeightInput.value.trim() !== '' ? parseFloat(currentWeightInput.value.trim()) : null,
       target_weight_kg: targetWeightInput.value.trim() !== '' ? parseFloat(targetWeightInput.value.trim()) : null,
       activity_level: activityLevelSelect.value.trim() !== '' ? activityLevelSelect.value.trim() : null,
-      university: universityInput.value.trim() !== '' ? universityInput.value.trim() : null,
-      major: majorInput.value.trim() !== '' ? majorInput.value.trim() : null,
-      current_semester: semesterInput.value.trim() !== '' ? parseInt(semesterInput.value.trim(), 10) : null,
+      university: universityInput ? (universityInput.value.trim() !== '' ? universityInput.value.trim() : null) : (currentProfileData?.university || null),
+      major: majorInput ? (majorInput.value.trim() !== '' ? majorInput.value.trim() : null) : (currentProfileData?.major || null),
+      current_semester: semesterInput ? (semesterInput.value.trim() !== '' ? parseInt(semesterInput.value.trim(), 10) : null) : (currentProfileData?.current_semester ?? null),
       target_study_hours: studyHoursInput.value.trim() !== '' ? parseFloat(studyHoursInput.value.trim()) : 0,
       target_steps: stepsInput.value.trim() !== '' ? parseInt(stepsInput.value.trim(), 10) : 0,
       target_water_liters: waterLitersInput.value.trim() !== '' ? parseFloat(waterLitersInput.value.trim()) : 0

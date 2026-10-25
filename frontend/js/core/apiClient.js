@@ -1,4 +1,5 @@
 import { API_BASE_URL, TOKEN_STORAGE_KEY } from './config.js';
+import { startColdStartWatch, stopColdStartWatch, isColdStartEligible } from './coldStart.js';
 
 /**
  * Custom Error class capturing API status and message
@@ -41,11 +42,20 @@ export async function request(endpoint, options = {}) {
     config.body = JSON.stringify(config.body);
   }
 
+  const shouldWatchColdStart = isColdStartEligible(endpoint);
+  if (shouldWatchColdStart) {
+    startColdStartWatch();
+  }
+
   let response;
   try {
     response = await fetch(url, config);
   } catch (networkError) {
     throw new ApiError('Network error: Unable to connect to EKAGRA server. Please ensure the backend is running.', 0);
+  } finally {
+    if (shouldWatchColdStart) {
+      stopColdStartWatch();
+    }
   }
 
   let responseData;

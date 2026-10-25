@@ -4,18 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Coding Tracker - EKAGRA</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('ekagra_sidebar_collapsed');
+      const shouldCollapse = saved !== null ? (saved === 'true') : (window.innerWidth >= 900 && window.innerWidth < 1100);
+      if (window.innerWidth >= 900 && shouldCollapse) {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    } catch (e) {}
+  </script>
   <!-- Favicon / Branding -->
   <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="32x32" href="/assets/brand/favicon-32x32.png">
   <meta name="description" content="Track your daily coding practice, solve difficulty distributions, monitor platform stats, and maintain your streak on EKAGRA.">
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/components/forms.css">
-  <link rel="stylesheet" href="css/components/buttons.css">
-  <link rel="stylesheet" href="css/components/alerts.css">
-  <link rel="stylesheet" href="css/components/navbar.css">
-  <link rel="stylesheet" href="css/pages/dashboard.css">
-  <link rel="stylesheet" href="css/pages/coding.css">
+  <link rel="stylesheet" href="css/tokens.css?v=2.2">
+  <link rel="stylesheet" href="css/main.css?v=2.2">
+  <link rel="stylesheet" href="css/components/forms.css?v=2.2">
+  <link rel="stylesheet" href="css/components/buttons.css?v=2.2">
+  <link rel="stylesheet" href="css/components/alerts.css?v=2.2">
+  <link rel="stylesheet" href="css/components/navbar.css?v=2.2">
+  <link rel="stylesheet" href="css/pages/dashboard.css?v=2.2">
+  <link rel="stylesheet" href="css/pages/coding.css?v=2.2">
 </head>
 <body>
   <!-- Header & Navigation -->

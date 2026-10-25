@@ -79,4 +79,25 @@ document.addEventListener('DOMContentLoaded', () => {
       showAlert(alertContainer, message, 'error');
     }
   });
+
+  // Handle Demo Login Button Click
+  const demoLoginBtn = document.getElementById('demoLoginBtn');
+  if (demoLoginBtn) {
+    demoLoginBtn.addEventListener('click', async () => {
+      hideAlert(alertContainer);
+      setButtonLoading(demoLoginBtn, 'Preparing demo...');
+
+      try {
+        await authService.loginDemo();
+        showAlert(alertContainer, 'Welcome to the EKAGRA Demo! Redirecting to dashboard...', 'success');
+        setTimeout(() => {
+          window.location.href = 'index.html';
+        }, 500);
+      } catch (error) {
+        resetButtonLoading(demoLoginBtn);
+        const message = error.message || 'Unable to start demo. Please try again.';
+        showAlert(alertContainer, message, 'error');
+      }
+    });
+  }
 });

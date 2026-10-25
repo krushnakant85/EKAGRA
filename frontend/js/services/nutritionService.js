@@ -3,12 +3,13 @@ import { apiClient } from '../core/apiClient.js';
 class NutritionService {
   /**
    * Fetch foods catalog with search and filters
-   * @param {object} params - { search, unit, custom, page, limit }
+   * @param {object} params - { search, unit, category, custom, page, limit }
    */
   async getFoods(params = {}) {
     const query = new URLSearchParams();
     if (params.search) query.append('search', params.search);
     if (params.unit) query.append('unit', params.unit);
+    if (params.category) query.append('category', params.category);
     if (params.custom) query.append('custom', params.custom);
     if (params.page) query.append('page', params.page);
     if (params.limit) query.append('limit', params.limit);
@@ -16,6 +17,14 @@ class NutritionService {
     const qs = query.toString();
     const endpoint = qs ? `/nutrition/foods?${qs}` : '/nutrition/foods';
     const response = await apiClient.get(endpoint);
+    return response.data;
+  }
+
+  /**
+   * Fetch all distinct food categories
+   */
+  async getFoodCategories() {
+    const response = await apiClient.get('/nutrition/foods/categories');
     return response.data;
   }
 

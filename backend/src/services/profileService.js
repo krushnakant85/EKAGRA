@@ -65,6 +65,13 @@ const updateProfile = async (userId, input) => {
   }
 
   if ('email' in input) {
+    const demoSeedService = require('./demoSeedService');
+    const isDemo = await demoSeedService.isDemoUser(userId);
+    if (isDemo) {
+      const error = new Error('Demo user cannot change email');
+      error.statusCode = HTTP_STATUS.FORBIDDEN;
+      throw error;
+    }
     const error = new Error('Email cannot be updated through the profile endpoint');
     error.statusCode = HTTP_STATUS.BAD_REQUEST;
     throw error;

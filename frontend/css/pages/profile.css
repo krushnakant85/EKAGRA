@@ -42,7 +42,7 @@
   border: 1px solid var(--border-card);
   border-radius: var(--radius-lg);
   padding: 2rem;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
   box-shadow: var(--shadow-md);
   position: relative;
   overflow: hidden;
@@ -410,4 +410,13 @@
 
 [data-theme='light'] .profile-card {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+
+/* Prevent awkward text clipping in select dropdowns like activity level */
+select.form-control,
+#activity_level {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 32px;
 }

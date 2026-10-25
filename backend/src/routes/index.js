@@ -1,7 +1,7 @@
 const express = require('express');
 const pool = require('../config/database');
 const { HTTP_STATUS } = require('../config/constants');
-const { db, nodeEnv } = require('../config/environment');
+const { db, nodeEnv, javaEngine } = require('../config/environment');
 const rateLimiter = require('../middlewares/rateLimiter');
 const authRoutes = require('./auth.routes');
 const dashboardRoutes = require('./dashboard.routes');
@@ -87,6 +87,70 @@ router.get('/health', (req, res) => {
     timestamp: new Date().toISOString()
   });
 });
+
+/**
+ * @route   GET /api/health/deep
+ * @desc    Deep health check verifying DB connection and Java calculation daemon ping
+ * @access  Public
+ */
+router.get('/health/deep', async (req, res) => {
+  let dbStatus = 'healthy';
+  let engineStatus = 'healthy';
+
+  // 1. Check DB connection
+  try {
+    const [rows] = await pool.query('SELECT 1 AS connected;');
+    if (!rows || rows.length === 0 || rows[0].connected !== 1) {
+      dbStatus = 'unhealthy';
+    }
+  } catch (dbErr) {
+    dbStatus = 'unhealthy';
+  }
+
+  // 2. Ping Java Engine with short timeout (2s abort signal)
+  let timeoutId = null;
+  try {
+    const controller = new AbortController();
+    timeoutId = setTimeout(() => controller.abort(), 2000);
+
+    const engineRes = await fetch(`${javaEngine.url}/health`, {
+      method: 'GET',
+      signal: controller.signal,
+      headers: {
+        'Accept': 'application/json',
+        ...(javaEngine.secret ? { 'X-Engine-Secret': javaEngine.secret } : {})
+      }
+    });
+    clearTimeout(timeoutId);
+
+    if (!engineRes.ok) {
+      engineStatus = 'unhealthy';
+    } else {
+      const body = await engineRes.json().catch(() => null);
+      if (!body || body.status !== 'healthy') {
+        engineStatus = 'unhealthy';
+      }
+    }
+  } catch (engineErr) {
+    if (timeoutId) clearTimeout(timeoutId);
+    engineStatus = 'unhealthy';
+  }
+
+  const isAllHealthy = dbStatus === 'healthy' && engineStatus === 'healthy';
+  const isDegraded = dbStatus === 'healthy' && engineStatus !== 'healthy';
+  const overallStatus = isAllHealthy ? 'healthy' : (isDegraded ? 'degraded' : 'unhealthy');
+
+  const httpStatus = dbStatus === 'healthy' ? HTTP_STATUS.OK : HTTP_STATUS.SERVICE_UNAVAILABLE;
+
+  // Requirement: returns only {status, db, engine, timestamp} and nothing else
+  return res.status(httpStatus).json({
+    status: overallStatus,
+    db: dbStatus,
+    engine: engineStatus,
+    timestamp: new Date().toISOString()
+  });
+});
+
 
 router.get('/test', (req, res) => {
   return res.status(HTTP_STATUS.OK).json({

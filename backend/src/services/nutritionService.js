@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const pool = require('../config/database');
 const nutritionRepo = require('../repositories/nutritionRepository');
 const nutritionCalc = require('./nutritionCalculator.service');
@@ -9,6 +10,52 @@ const VALID_MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'snack'];
 const VALID_SERVING_UNITS = ['g', 'ml', 'piece', 'scoop', 'cup'];
 
 class NutritionService {
+  constructor() {
+    this._idempotencyCache = new Map();
+  }
+
+  _getCachedMeal(key) {
+    if (!key) return null;
+    const entry = this._idempotencyCache.get(key);
+    if (!entry) return null;
+    if (Date.now() - entry.timestamp > 10 * 60 * 1000) {
+      this._idempotencyCache.delete(key);
+      return null;
+    }
+    return entry;
+  }
+
+  _setCachedMeal(key, meal, requestHash) {
+    if (!key || !meal) return;
+    if (this._idempotencyCache.size > 200) {
+      const now = Date.now();
+      for (const [k, v] of this._idempotencyCache.entries()) {
+        if (now - v.timestamp > 10 * 60 * 1000) {
+          this._idempotencyCache.delete(k);
+        }
+      }
+    }
+    this._idempotencyCache.set(key, { meal, request_hash: requestHash, timestamp: Date.now() });
+  }
+
+  /**
+   * Helper: compute deterministic SHA256 hash of meal creation payload
+   */
+  _computeMealPayloadHash(mealType, consumedAt, notes, items) {
+    const normalized = {
+      meal_type: String(mealType || '').toLowerCase().trim(),
+      consumed_at: String(consumedAt || '').trim(),
+      notes: notes && typeof notes === 'string' ? notes.trim() : null,
+      items: (Array.isArray(items) ? items : [])
+        .map(it => ({
+          food_id: Number(it.food_id),
+          quantity: Math.round(Number(it.quantity) * 100) / 100
+        }))
+        .sort((a, b) => a.food_id - b.food_id || a.quantity - b.quantity)
+    };
+    return crypto.createHash('sha256').update(JSON.stringify(normalized)).digest('hex');
+  }
+
   /**
    * Helper: throw an HTTP error with specific status code
    */
@@ -43,25 +90,116 @@ class NutritionService {
 
   /**
    * Helper: validate datetime and reject future dates (allow 5-min clock skew)
+   * Handles local timezone offsets (e.g. IST +05:30) and UTC consistently.
+   *
+   * @param {string|Date} dateTimeInput
+   * @param {number|null} [timezoneOffset] - Optional client timezone offset in minutes (Date#getTimezoneOffset)
+   * @returns {string} Formatted MySQL DATETIME: YYYY-MM-DD HH:MM:SS
    */
-  _validateConsumedAt(dateTimeStr) {
-    if (!dateTimeStr) {
+  _validateConsumedAt(dateTimeInput, timezoneOffset = null) {
+    if (!dateTimeInput) {
       this._throwError('consumed_at date/time is required');
     }
 
-    const dateObj = new Date(dateTimeStr);
-    if (isNaN(dateObj.getTime())) {
-      this._throwError('consumed_at must be a valid date/time format');
-    }
-
-    const nowWithBuffer = new Date(Date.now() + 5 * 60 * 1000);
-    if (dateObj > nowWithBuffer) {
-      this._throwError('consumed_at cannot be in the future');
-    }
-
-    // Format to MySQL YYYY-MM-DD HH:MM:SS
     const pad = n => String(n).padStart(2, '0');
-    return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())} ${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}:${pad(dateObj.getSeconds())}`;
+    let epochMs = null;
+    let mysqlDateTime = null;
+
+    if (dateTimeInput instanceof Date) {
+      epochMs = dateTimeInput.getTime();
+      if (isNaN(epochMs)) {
+        this._throwError('consumed_at must be a valid date/time format');
+      }
+      const nowWithBuffer = Date.now() + 5 * 60 * 1000;
+      if (epochMs > nowWithBuffer) {
+        this._throwError('consumed_at cannot be in the future');
+      }
+      const offsetMinutes = (typeof timezoneOffset === 'number' && !isNaN(timezoneOffset)) ? timezoneOffset : -330;
+      const localEpoch = epochMs - (offsetMinutes * 60 * 1000);
+      const d = new Date(localEpoch);
+      return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+    }
+
+    const inputStr = String(dateTimeInput).trim();
+    // Check if input has explicit timezone: Z or [+-]HH:mm or [+-]HHmm or [+-]HH
+    const tzMatch = inputStr.match(/(Z|[+-]\d{2}(?::?\d{2})?)$/i);
+
+    if (tzMatch) {
+      epochMs = Date.parse(inputStr);
+      if (isNaN(epochMs)) {
+        this._throwError('consumed_at must be a valid date/time format');
+      }
+
+      const nowWithBuffer = Date.now() + 5 * 60 * 1000;
+      if (epochMs > nowWithBuffer) {
+        this._throwError('consumed_at cannot be in the future');
+      }
+
+      // If local ISO with offset (e.g. "2026-10-18T12:05:00+05:30"), extract the local calendar date and time
+      if (tzMatch[0].toUpperCase() !== 'Z') {
+        const localPart = inputStr.slice(0, inputStr.length - tzMatch[0].length).replace('T', ' ').trim();
+        const parts = localPart.split(' ');
+        if (parts.length === 2 && /^\d{4}-\d{2}-\d{2}$/.test(parts[0])) {
+          const timeParts = parts[1].split(':');
+          const hh = (timeParts[0] || '00').padStart(2, '0');
+          const mm = (timeParts[1] || '00').padStart(2, '0');
+          const ss = (timeParts[2] || '00').slice(0, 2).padStart(2, '0');
+          mysqlDateTime = `${parts[0]} ${hh}:${mm}:${ss}`;
+        }
+      }
+
+      if (!mysqlDateTime) {
+        // UTC 'Z' string: convert to local calendar date/time using timezone offset (default IST: -330)
+        const offsetMinutes = (typeof timezoneOffset === 'number' && !isNaN(timezoneOffset)) ? timezoneOffset : -330;
+        const localEpoch = epochMs - (offsetMinutes * 60 * 1000);
+        const d = new Date(localEpoch);
+        mysqlDateTime = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+      }
+    } else {
+      // Naive datetime string without explicit timezone (e.g. "2026-10-18 12:05:00" or "2026-10-18T12:05")
+      const normalized = inputStr.replace('T', ' ');
+      const [datePart, timePart] = normalized.split(' ');
+      if (!datePart || !/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
+        this._throwError('consumed_at must be a valid date/time format');
+      }
+
+      const tParts = (timePart || '00:00:00').split(':');
+      const hh = parseInt(tParts[0] || '0', 10);
+      const mm = parseInt(tParts[1] || '0', 10);
+      const ss = parseInt(tParts[2] || '0', 10);
+
+      if (isNaN(hh) || isNaN(mm) || isNaN(ss) || hh < 0 || hh > 23 || mm < 0 || mm > 59 || ss < 0 || ss > 59) {
+        this._throwError('consumed_at must be a valid date/time format');
+      }
+
+      mysqlDateTime = `${datePart} ${pad(hh)}:${pad(mm)}:${pad(ss)}`;
+
+      // Calculate the true epoch from the supplied timezone offset.
+      // JS getTimezoneOffset() returns minutes (UTC - local):
+      // - If offsetMinutes <= 0, local is ahead of UTC: offset string is '+HH:mm' (e.g. -330 -> +05:30)
+      // - If offsetMinutes > 0, local is behind UTC (west of UTC): offset string is '-HH:mm' (e.g. +240 -> -04:00)
+      const offsetMinutes = (typeof timezoneOffset === 'number' && !isNaN(timezoneOffset))
+        ? timezoneOffset
+        : -330; // default IST (UTC+05:30) for EKAGRA
+
+      const sign = offsetMinutes <= 0 ? '+' : '-';
+      const absOffset = Math.abs(offsetMinutes);
+      const offH = pad(Math.floor(absOffset / 60));
+      const offM = pad(absOffset % 60);
+
+      epochMs = Date.parse(`${datePart}T${pad(hh)}:${pad(mm)}:${pad(ss)}${sign}${offH}:${offM}`);
+
+      if (isNaN(epochMs)) {
+        this._throwError('consumed_at must be a valid date/time format');
+      }
+
+      const nowWithBuffer = Date.now() + 5 * 60 * 1000;
+      if (epochMs > nowWithBuffer) {
+        this._throwError('consumed_at cannot be in the future');
+      }
+    }
+
+    return mysqlDateTime;
   }
 
   /**
@@ -70,6 +208,7 @@ class NutritionService {
   async getFoods(userId, queryParams = {}) {
     const search = queryParams.search ? String(queryParams.search).trim() : '';
     const unit = queryParams.unit ? String(queryParams.unit).trim() : '';
+    const category = queryParams.category ? String(queryParams.category).trim() : '';
     const customOnly = queryParams.custom === 'true' || queryParams.custom === true;
     const page = Math.max(1, parseInt(queryParams.page, 10) || 1);
     const limit = Math.min(500, Math.max(1, parseInt(queryParams.limit, 10) || 50));
@@ -79,6 +218,7 @@ class NutritionService {
       userId,
       search,
       unit,
+      category,
       customOnly,
       limit,
       offset
@@ -93,6 +233,13 @@ class NutritionService {
         total_pages: Math.ceil(result.total / limit)
       }
     };
+  }
+
+  /**
+   * Fetch all distinct categories for foods catalog
+   */
+  async getFoodCategories() {
+    return await nutritionRepo.getFoodCategories();
   }
 
   /**
@@ -119,6 +266,7 @@ class NutritionService {
     const {
       name,
       brand,
+      category,
       serving_unit,
       serving_quantity,
       calories_per_serving,
@@ -183,9 +331,12 @@ class NutritionService {
       this._throwError('fiber_g_per_serving must be a non-negative number');
     }
 
+    const cleanCategory = category && typeof category === 'string' ? category.trim().slice(0, 50) : null;
+
     return await nutritionRepo.createCustomFood({
       name: cleanName,
       brand: cleanBrand,
+      category: cleanCategory,
       serving_unit: unit,
       serving_quantity: sq,
       calories_per_serving: cal,
@@ -201,7 +352,7 @@ class NutritionService {
    * Create a new meal with optional nested items
    */
   async createMeal(userId, data) {
-    const { meal_type, consumed_at, notes, items } = data;
+    const { meal_type, consumed_at, notes, items, timezone_offset, idempotency_key } = data;
 
     // 1. Validate meal type
     if (!meal_type || !VALID_MEAL_TYPES.includes(String(meal_type).toLowerCase())) {
@@ -210,12 +361,24 @@ class NutritionService {
     const cleanMealType = String(meal_type).toLowerCase();
 
     // 2. Validate consumed_at
-    const validConsumedAt = this._validateConsumedAt(consumed_at);
+    const validConsumedAt = this._validateConsumedAt(consumed_at, timezone_offset);
 
-    // 3. Validate notes
+    // 3. Normalize idempotency key if provided
+    const cleanIdempotencyKey =
+  typeof idempotency_key === 'string'
+    ? idempotency_key.trim()
+    : null;
+
+if (cleanIdempotencyKey && cleanIdempotencyKey.length > 100) {
+  this._throwError(
+    'idempotency_key must not exceed 100 characters',
+    HTTP_STATUS.BAD_REQUEST
+  );
+}
+    // 4. Validate notes
     const cleanNotes = notes && typeof notes === 'string' ? notes.trim().slice(0, 255) : null;
 
-    // 4. If items provided, prepare and calculate each item
+    // 5. If items provided, prepare and calculate each item
     const preparedItems = [];
     if (items && Array.isArray(items) && items.length > 0) {
       for (let i = 0; i < items.length; i++) {
@@ -264,10 +427,41 @@ class NutritionService {
       }
     }
 
-    // Calculate aggregate totals
+    // 6. Compute canonical SHA256 request payload hash
+    const canonicalHash = this._computeMealPayloadHash(cleanMealType, validConsumedAt, cleanNotes, preparedItems);
+
+    // 7. Durable database-backed idempotency check:
+    // If a request idempotency key is supplied, check memory cache and MySQL table.
+    // Replaying the identical key with the exact same payload returns the created meal.
+    // Replaying the same key with a different payload throws HTTP 409 Conflict.
+    if (cleanIdempotencyKey) {
+      const memCached = this._getCachedMeal(`idemp:${userId}:${cleanIdempotencyKey}`);
+      if (memCached) {
+        if (memCached.request_hash === canonicalHash) {
+          return memCached.meal;
+        } else {
+          this._throwError('Idempotency key was already used with a different meal payload', HTTP_STATUS.CONFLICT);
+        }
+      }
+
+      const existingIdemp = await nutritionRepo.getIdempotencyRecord(userId, cleanIdempotencyKey);
+      if (existingIdemp) {
+        if (existingIdemp.request_hash === canonicalHash) {
+          const existingMeal = await nutritionRepo.getMealWithItems(existingIdemp.meal_id);
+          if (existingMeal) {
+            this._setCachedMeal(`idemp:${userId}:${cleanIdempotencyKey}`, existingMeal, canonicalHash);
+            return existingMeal;
+          }
+        } else {
+          this._throwError('Idempotency key was already used with a different meal payload', HTTP_STATUS.CONFLICT);
+        }
+      }
+    }
+
+    // 8. Calculate aggregate totals
     const totals = nutritionCalc.calculateMealTotals(preparedItems);
 
-    // Perform database insertion within a transaction
+    // 9. Perform database insertion within a transaction
     const connection = await pool.getConnection();
     try {
       await connection.beginTransaction();
@@ -297,13 +491,45 @@ class NutritionService {
         }, connection);
       }
 
+      // Persist durable idempotency record atomically within transaction
+      if (cleanIdempotencyKey) {
+        await nutritionRepo.saveIdempotencyRecord({
+          userId,
+          idempotencyKey: cleanIdempotencyKey,
+          mealId,
+          requestHash: canonicalHash
+        }, connection);
+      }
+
       await connection.commit();
 
       const createdMeal = await nutritionRepo.getMealWithItems(mealId);
+
+      if (cleanIdempotencyKey) {
+        this._setCachedMeal(`idemp:${userId}:${cleanIdempotencyKey}`, createdMeal, canonicalHash);
+      }
+
       await this._syncMealTimeline(userId, createdMeal);
       return createdMeal;
     } catch (err) {
       await connection.rollback();
+
+      // Handle race condition: concurrent request with the same idempotency key
+      if (cleanIdempotencyKey && (err.code === 'ER_DUP_ENTRY' || String(err.message).includes('uq_meal_idemp_user_key'))) {
+        const winningRecord = await nutritionRepo.getIdempotencyRecord(userId, cleanIdempotencyKey);
+        if (winningRecord) {
+          if (winningRecord.request_hash === canonicalHash) {
+            const winningMeal = await nutritionRepo.getMealWithItems(winningRecord.meal_id);
+            if (winningMeal) {
+              this._setCachedMeal(`idemp:${userId}:${cleanIdempotencyKey}`, winningMeal, canonicalHash);
+              return winningMeal;
+            }
+          } else {
+            this._throwError('Idempotency key was already used with a different meal payload', HTTP_STATUS.CONFLICT);
+          }
+        }
+      }
+
       throw err;
     } finally {
       connection.release();
@@ -354,7 +580,7 @@ class NutritionService {
     }
 
     if (data.consumed_at !== undefined) {
-      updates.consumed_at = this._validateConsumedAt(data.consumed_at);
+      updates.consumed_at = this._validateConsumedAt(data.consumed_at, data.timezone_offset);
     }
 
     if (data.notes !== undefined) {

@@ -4,6 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Analytics & Reports — EKAGRA</title>
+  <script>
+    try {
+      const saved = localStorage.getItem('ekagra_sidebar_collapsed');
+      const shouldCollapse = saved !== null ? (saved === 'true') : (window.innerWidth >= 900 && window.innerWidth < 1100);
+      if (window.innerWidth >= 900 && shouldCollapse) {
+        document.documentElement.classList.add('sidebar-collapsed');
+      }
+    } catch (e) {}
+  </script>
   <!-- Favicon / Branding -->
   <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32x32.png">
@@ -11,11 +20,12 @@
   <meta name="description" content="Cross-module analytics, daily trends, time distribution, and reports for EKAGRA.">
 
   <!-- Core Design Tokens & Page Styles -->
-  <link rel="stylesheet" href="css/main.css">
-  <link rel="stylesheet" href="css/components/buttons.css">
-  <link rel="stylesheet" href="css/components/navbar.css">
-  <link rel="stylesheet" href="css/pages/dashboard.css">
-  <link rel="stylesheet" href="css/pages/analytics.css">
+  <link rel="stylesheet" href="css/tokens.css?v=2.2">
+  <link rel="stylesheet" href="css/main.css?v=2.2">
+  <link rel="stylesheet" href="css/components/buttons.css?v=2.2">
+  <link rel="stylesheet" href="css/components/navbar.css?v=2.2">
+  <link rel="stylesheet" href="css/pages/dashboard.css?v=2.2">
+  <link rel="stylesheet" href="css/pages/analytics.css?v=2.2">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

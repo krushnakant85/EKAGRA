@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EKAGRA (एकाग्र) — Student Productivity &amp; Life Operating System</title>
+  <meta name="description" content="All-in-one personal growth and productivity operating system for students and developers. Track study sessions, LeetCode coding practice, daily tasks, fitness workouts, dietary macros, and milestones in one unified workspace.">
+  <meta name="keywords" content="student productivity, developer portfolio, habit tracker, leetcode tracker, study timer, nutrition tracker, college life OS, EKAGRA">
+  <meta name="author" content="Krushnakant">
+  <link rel="canonical" href="https://ekagra-amber.vercel.app/">
+
+  <!-- Open Graph / Social Meta -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ekagra-amber.vercel.app/">
+  <meta property="og:title" content="EKAGRA (एकाग्र) — Student Productivity &amp; Life Operating System">
+  <meta property="og:description" content="Your goals. Your habits. Your growth. One focused workspace for college students and developers.">
+  <meta property="og:image" content="https://ekagra-amber.vercel.app/assets/screenshots/dashboard-preview.png">
+
+  <!-- Twitter Card Meta -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="EKAGRA (एकाग्र) — Student Productivity &amp; Life Operating System">
+  <meta name="twitter:description" content="Your goals. Your habits. Your growth. One focused workspace for college students and developers.">
+  <meta name="twitter:image" content="https://ekagra-amber.vercel.app/assets/screenshots/dashboard-preview.png">
+
+  <!-- Favicon / Branding Icons -->
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="32x32" href="/assets/brand/favicon-32x32.png">
+
+  <!-- Design System Tokens & Stylesheets -->
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/pages/landing.css">
+</head>
+<body class="landing-page">
+  <!-- Subtle Background Glow Mesh -->
+  <div class="landing-glow-mesh" aria-hidden="true"></div>
+
+  <!-- Header Navigation -->
+  <header class="landing-header" id="landingHeader">
+    <div class="landing-container">
+      <nav class="landing-nav" aria-label="Main Navigation">
+        <a href="/" class="brand-wrap" aria-label="EKAGRA Home">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40" width="140" height="36" aria-hidden="true">
+            <defs>
+              <linearGradient id="ekagra-grad-nav" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#9457FF"/>
+                <stop offset="50%" stop-color="#356BFF"/>
+                <stop offset="100%" stop-color="#38D9F5"/>
+              </linearGradient>
+            </defs>
+            <g transform="translate(0, 4)">
+              <path d="M16 26 C 8 26, 2 20, 2 14 C 2 8, 12 4, 16 4 C 20 4, 30 8, 30 14 C 30 20, 24 26, 16 26 Z" fill="none" stroke="url(#ekagra-grad-nav)" stroke-width="2.5"/>
+              <path d="M16 20 C 12 20, 8 16, 8 12 C 8 8, 14 6, 16 6 C 18 6, 24 8, 24 12 C 24 16, 20 20, 16 20 Z" fill="url(#ekagra-grad-nav)"/>
+              <circle cx="16" cy="0" r="2.5" fill="#38D9F5"/>
+            </g>
+            <text x="42" y="26" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="20" fill="#E7E9EE" letter-spacing="0.1em">EKAGRA</text>
+          </svg>
+          <span class="brand-hindi">एकाग्र</span>
+        </a>
+
+        <ul class="landing-nav-links">
+          <li><a href="#showcase" class="landing-nav-link">Showcase</a></li>
+          <li><a href="#modules" class="landing-nav-link">Modules</a></li>
+          <li><a href="#technology" class="landing-nav-link">Tech Stack</a></li>
+          <li><a href="#architecture" class="landing-nav-link">Architecture</a></li>
+          <li><a href="https://github.com/krushnakant85/EKAGRA" target="_blank" rel="noopener noreferrer" class="landing-nav-link">GitHub</a></li>
+        </ul>
+
+        <div class="landing-nav-actions">
+          <a href="login.html" class="btn btn-secondary btn-sm" id="navSignInBtn">Sign In</a>
+          <button class="btn btn-primary btn-sm" id="navDemoBtn" data-action="launch-demo">Try Demo</button>
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Mobile Drawer Navigation -->
+    <div class="landing-mobile-drawer" id="landingMobileDrawer" aria-label="Mobile Navigation Drawer">
+      <a href="#showcase">Showcase</a>
+      <a href="#modules">Features &amp; Modules</a>
+      <a href="#technology">Technology Stack</a>
+      <a href="#architecture">Architecture &amp; Design</a>
+      <a href="login.html">Sign In</a>
+      <a href="https://github.com/krushnakant85/EKAGRA" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section" id="hero">
+    <div class="landing-container">
+      <div class="hero-badge-wrap">
+        <span class="hero-badge-dot"></span>
+        <span>Student Productivity &amp; Life Operating System</span>
+      </div>
+
+      <h1 class="hero-title">
+        Your goals. Your habits. Your growth.<br>
+        <span class="gradient-text">One focused workspace.</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        EKAGRA (एकाग्र) is an all-in-one productivity and personal growth operating system built for college students and developers. Seamlessly track academic study hours, LeetCode coding practice, daily tasks &amp; habits, fitness routines, nutrition macros, and long-term milestones in a unified, distraction-free environment.
+      </p>
+
+      <div class="hero-actions">
+        <button type="button" class="btn-hero-primary" id="heroDemoBtn" data-action="launch-demo">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Try Interactive Demo</span>
+        </button>
+        <a href="https://github.com/krushnakant85/EKAGRA" target="_blank" rel="noopener noreferrer" class="btn-hero-secondary" id="heroGithubBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>View on GitHub</span>
+        </a>
+      </div>
+
+      <!-- Quick Metrics Strip -->
+      <div class="quick-stats-strip" aria-label="System Capabilities">
+        <div class="stat-pill">
+          <div class="stat-pill-val">11</div>
+          <div class="stat-pill-label">Working Modules</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-pill-val">100<span>%</span></div>
+          <div class="stat-pill-label">Vanilla JS Frontend</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-pill-val">Java</div>
+          <div class="stat-pill-label">Calculation Engine</div>
+        </div>
+        <div class="stat-pill">
+          <div class="stat-pill-val">ACID</div>
+          <div class="stat-pill-label">MySQL Transactions</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Real Product Showcase Section -->
+  <section class="showcase-section" id="showcase">
+    <div class="landing-container">
+      <div class="section-head">
+        <span class="section-tag">Interactive Interface Showcase</span>
+        <h2 class="section-title">Built for Real Student Workflows</h2>
+        <p class="section-desc">
+          Explore actual production interfaces from EKAGRA. No simulated mockups—these are the real modules students use every day to keep study, coding, and health balanced.
+        </p>
+      </div>
+
+      <!-- Interactive Tab Controls -->
+      <div class="showcase-tabs" role="tablist" aria-label="Showcase Views">
+        <button class="showcase-tab-btn active" role="tab" aria-selected="true" data-target="panel-dashboard" id="tab-dashboard">
+          <span class="showcase-tab-dot"></span>
+          <span>Command Center Dashboard</span>
+        </button>
+        <button class="showcase-tab-btn" role="tab" aria-selected="false" data-target="panel-coding" id="tab-coding">
+          <span class="showcase-tab-dot"></span>
+          <span>Coding &amp; Problem Solving</span>
+        </button>
+        <button class="showcase-tab-btn" role="tab" aria-selected="false" data-target="panel-nutrition" id="tab-nutrition">
+          <span class="showcase-tab-dot"></span>
+          <span>Nutrition &amp; Dietary Intelligence</span>
+        </button>
+      </div>
+
+      <!-- Mockup Browser Window Frame -->
+      <div class="mockup-window">
+        <div class="mockup-header">
+          <div class="mockup-dots" aria-hidden="true">
+            <span class="mockup-dot mockup-dot-red"></span>
+            <span class="mockup-dot mockup-dot-yellow"></span>
+            <span class="mockup-dot mockup-dot-green"></span>
+          </div>
+          <div class="mockup-address" id="mockupAddress">https://ekagra-amber.vercel.app/dashboard</div>
+          <div class="mockup-status">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
+            <span>Live System</span>
+          </div>
+        </div>
+
+        <div class="mockup-content">
+          <!-- Panel 1: Dashboard -->
+          <div class="showcase-panel active" id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+            <img src="/assets/screenshots/dashboard-preview.png" alt="EKAGRA Command Center Dashboard showing daily metrics, study hours, habits completed, and 7-day multi-module momentum trends" loading="eager" width="1280" height="800">
+            <div class="showcase-caption">
+              <div>
+                <div class="showcase-caption-title">Today's Activity Mission Control</div>
+                <div class="showcase-caption-text">Instant real-time visibility across study sessions, coding practice, fitness pedometer count, and calorie intake.</div>
+              </div>
+              <a href="login.html" class="btn btn-secondary btn-sm">Explore in Demo</a>
+            </div>
+          </div>
+
+          <!-- Panel 2: Coding Tracker -->
+          <div class="showcase-panel" id="panel-coding" role="tabpanel" aria-labelledby="tab-coding">
+            <img src="/assets/screenshots/coding-preview.png" alt="EKAGRA Coding Tracker showing streak counter, difficulty breakdown for Easy/Medium/Hard problems, practice trends, and quick submission entry" loading="eager" width="1280" height="800">
+            <div class="showcase-caption">
+              <div>
+                <div class="showcase-caption-title">LeetCode &amp; DSA Practice Engine</div>
+                <div class="showcase-caption-text">Log solved algorithms, track consecutive-day streaks, monitor difficulty distribution, and visualize 30-day velocity.</div>
+              </div>
+              <a href="login.html" class="btn btn-secondary btn-sm">Try Coding Tracker</a>
+            </div>
+          </div>
+
+          <!-- Panel 3: Nutrition Tracker -->
+          <div class="showcase-panel" id="panel-nutrition" role="tabpanel" aria-labelledby="tab-nutrition">
+            <img src="/assets/screenshots/nutrition-preview.png" alt="EKAGRA Nutrition Tracker showing daily calories, macronutrient targets, food catalog, and meal timeline with timezone-aware calendar dates" loading="eager" width="1280" height="800">
+            <div class="showcase-caption">
+              <div>
+                <div class="showcase-caption-title">Authoritative Nutrition &amp; Macro Analysis</div>
+                <div class="showcase-caption-text">84+ verified food items, timezone-resilient calendar dates, and durable database-backed idempotency protection.</div>
+              </div>
+              <a href="login.html" class="btn btn-secondary btn-sm">Try Nutrition Tracker</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Modules Grid Section -->
+  <section class="modules-section" id="modules">
+    <div class="landing-container">
+      <div class="section-head">
+        <span class="section-tag">System Capabilities</span>
+        <h2 class="section-title">Nine Core Growth &amp; Tracking Modules</h2>
+        <p class="section-desc">
+          Part of the 11 integrated workspace modules. Replace disjointed spreadsheets, multiple browser tabs, and fragmented apps with one cohesive, focused system.
+        </p>
+      </div>
+
+      <div class="modules-grid">
+        <!-- 1. Learning -->
+        <div class="module-card">
+          <div class="module-card-head">
+            <div class="module-icon-wrap" style="color: #8B5CF6;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </div>
+            <span class="module-badge">Module 01</span>
+          </div>
+          <h3 class="module-title">Study &amp; Learning Tracker</h3>
+          <p class="module-desc">Log focused study sessions, categorize by subject, track Pomodoro intervals, and analyze study volume trends.</p>
+          <ul class="module-bullets">
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Subject-wise time allocation</li>
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Daily &amp; weekly study targets</li>
+          </ul>
+        </div>
+
+        <!-- 2. Coding -->
+        <div class="module-card">
+          <div class="module-card-head">
+            <div class="module-icon-wrap" style="color: #22D3EE;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </div>
+            <span class="module-badge">Module 02</span>
+          </div>
+          <h3 class="module-title">Coding &amp; Problem Practice</h3>
+          <p class="module-desc">Track DSA problem counts across LeetCode, Codeforces, and HackerRank with difficulty breakdown and streaks.</p>
+          <ul class="module-bullets">
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Easy / Medium / Hard distribution</li>
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Automated streak recalculation</li>
+          </ul>
+        </div>
+
+        <!-- 3. Tasks & Habits -->
+        <div class="module-card">
+          <div class="module-card-head">
+            <div class="module-icon-wrap" style="color: #34D399;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <span class="module-badge">Module 03</span>
+          </div>
+          <h3 class="module-title">Tasks &amp; Habit Engine</h3>
+          <p class="module-desc">Organize daily to-dos by priority and track recurring atomic habits with completion rates and streak continuity.</p>
+          <ul class="module-bullets">
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Priority-based task queues</li>
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Habit streak momentum tracking</li>
+          </ul>
+        </div>
+
+        <!-- 4. Daily Planner -->
+        <div class="module-card">
+          <div class="module-card-head">
+            <div class="module-icon-wrap" style="color: #38D9F5;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+            </div>
+            <span class="module-badge">Module 04</span>
+          </div>
+          <h3 class="module-title">Daily Schedule Planner</h3>
+          <p class="module-desc">Structure each day into time blocks. Align morning classes, afternoon labs, and evening deep-work sessions.</p>
+          <ul class="module-bullets">
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Hour-by-hour time blocking</li>
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Dynamic daily intent highlights</li>
+          </ul>
+        </div>
+
+        <!-- 5. Goals -->
+        <div class="module-card">
+          <div class="module-card-head">
+            <div class="module-icon-wrap" style="color: #FBBF24;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            </div>
+            <span class="module-badge">Module 05</span>
+          </div>
+          <h3 class="module-title">Goals &amp; Milestones</h3>
+          <p class="module-desc">Break semester objectives, hackathon projects, and career milestones into measurable target deliverables.</p>
+          <ul class="module-bullets">
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Target completion percentages</li>
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Linked daily habits &amp; tasks</li>
+          </ul>
+        </div>
+
+        <!-- 6. Fitness -->
+        <div class="module-card">
+          <div class="module-card-head">
+            <div class="module-icon-wrap" style="color: #FB923C;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6.5 6.5h11"/><path d="M6 3v7"/><path d="M18 3v7"/><path d="M4 6.5h2"/><path d="M18 6.5h2"/><path d="M4 17.5h2"/><path d="M18 17.5h2"/><path d="M6 14v7"/><path d="M18 14v7"/><path d="M6.5 17.5h11"/></svg>
+            </div>
+            <span class="module-badge">Module 06</span>
+          </div>
+          <h3 class="module-title">Fitness &amp; Exercise Logging</h3>
+          <p class="module-desc">Log resistance training, cardiovascular workouts, sets, reps, and volume across targeted muscle groups.</p>
+          <ul class="module-bullets">
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Comprehensive exercise directory</li>
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Automated volume calculations</li>
+          </ul>
+        </div>
+
+        <!-- 7. Nutrition -->
+        <div class="module-card">
+          <div class="module-card-head">
+            <div class="module-icon-wrap" style="color: #F472B6;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg>
+            </div>
+            <span class="module-badge">Module 07</span>
+          </div>
+          <h3 class="module-title">Nutrition &amp; Macro Tracker</h3>
+          <p class="module-desc">Verified 84+ whole foods database, dietary macro breakdown, timezone-resilient calendar dates, and idempotency protection.</p>
+          <ul class="module-bullets">
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Protein / Carb / Fat macro targets</li>
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Deduplication &amp; retry resilience</li>
+          </ul>
+        </div>
+
+        <!-- 8. Weight & Calories -->
+        <div class="module-card">
+          <div class="module-card-head">
+            <div class="module-icon-wrap" style="color: #2DD4BF;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+            </div>
+            <span class="module-badge">Module 08</span>
+          </div>
+          <h3 class="module-title">Weight &amp; Calorie Engine</h3>
+          <p class="module-desc">Correlate weight trends with calorie intake. Driven by authoritative BMR, TDEE, and energy balance formulas.</p>
+          <ul class="module-bullets">
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Mifflin-St Jeor TDEE calculations</li>
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Moving average weight trends</li>
+          </ul>
+        </div>
+
+        <!-- 9. Timeline & Audit -->
+        <div class="module-card">
+          <div class="module-card-head">
+            <div class="module-icon-wrap" style="color: #94A3B8;">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <span class="module-badge">Module 09</span>
+          </div>
+          <h3 class="module-title">Chronological Activity Timeline</h3>
+          <p class="module-desc">Unified chronological feed synchronizing activities across study, coding, workouts, and nutrition logs.</p>
+          <ul class="module-bullets">
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Cross-module audit trail</li>
+            <li class="module-bullet-item"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Filterable activity streams</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Technology Stack Section -->
+  <section class="tech-section" id="technology">
+    <div class="landing-container">
+      <div class="section-head">
+        <span class="section-tag">Engineering Foundation</span>
+        <h2 class="section-title">Clean, Modern Technology Stack</h2>
+        <p class="section-desc">
+          Engineered without bloated third-party black boxes. Built on high-performance web standards, pure JavaScript, and robust database architecture.
+        </p>
+      </div>
+
+      <div class="tech-grid">
+        <!-- Frontend -->
+        <div class="tech-card">
+          <div class="tech-pill">Frontend Tier</div>
+          <h3 class="tech-name">Vanilla ES6+ SPA</h3>
+          <p class="tech-desc">
+            Ultra-fast Single Page Application architecture built purely in Semantic HTML5, modern CSS with design tokens, and modular ES6 JavaScript. Zero heavy framework dependencies or vendor lock-in.
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">HTML5 / CSS3</span>
+            <span class="tech-tag">ES6 Modules</span>
+            <span class="tech-tag">Tokens System</span>
+            <span class="tech-tag">Responsive Grid</span>
+          </div>
+        </div>
+
+        <!-- Backend -->
+        <div class="tech-card">
+          <div class="tech-pill">API Layer</div>
+          <h3 class="tech-name">Node.js &amp; Express REST</h3>
+          <p class="tech-desc">
+            Modular RESTful API with structured controllers, services, repositories, and custom middlewares. Features cryptographically verified JWT authentication and centralized error handling.
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">Node.js</span>
+            <span class="tech-tag">Express</span>
+            <span class="tech-tag">JWT Auth</span>
+            <span class="tech-tag">Bcrypt</span>
+            <span class="tech-tag">Rate Limiting</span>
+          </div>
+        </div>
+
+        <!-- Database -->
+        <div class="tech-card">
+          <div class="tech-pill">Persistence</div>
+          <h3 class="tech-name">MySQL 8.0 Relational</h3>
+          <p class="tech-desc">
+            Strict relational schema with 26 versioned SQL migrations (through Migration 028), foreign key cascade constraints, ACID transactional guarantees, and durable idempotency tables.
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">MySQL 8.0</span>
+            <span class="tech-tag">26 Migrations</span>
+            <span class="tech-tag">Connection Pooling</span>
+            <span class="tech-tag">ACID Transactions</span>
+          </div>
+        </div>
+
+        <!-- Calculation Engine -->
+        <div class="tech-card">
+          <div class="tech-pill">Performance Engine</div>
+          <h3 class="tech-name">Java Calculation Engine</h3>
+          <p class="tech-desc">
+            Lightweight Java SE daemon using standard com.sun.net.httpserver with a bounded thread pool (java.util.concurrent) for deterministic Mifflin-St Jeor BMR, TDEE, and metabolic targets with zero third-party framework overhead.
+          </p>
+          <div class="tech-tags">
+            <span class="tech-tag">Java SE 17+</span>
+            <span class="tech-tag">Zero Dependencies</span>
+            <span class="tech-tag">Mifflin-St Jeor</span>
+            <span class="tech-tag">BMR / TDEE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture Visual Flow Section -->
+  <section class="arch-section" id="architecture">
+    <div class="landing-container">
+      <div class="section-head">
+        <span class="section-tag">System Design</span>
+        <h2 class="section-title">End-to-End Architectural Flow</h2>
+        <p class="section-desc">
+          How data moves seamlessly between client viewports, edge routing, application services, and persistent relational storage.
+        </p>
+      </div>
+
+      <div class="arch-flow">
+        <!-- Step 1 -->
+        <div class="arch-box">
+          <div class="arch-step-num">LAYER 01</div>
+          <h3 class="arch-box-title">Client Browser (SPA)</h3>
+          <p class="arch-box-text">
+            Responsive UI rendered via lightweight Vanilla JS views. Handles JWT session persistence, optimistic UI updates, and mobile navigation drawer.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="arch-box">
+          <div class="arch-step-num">LAYER 02</div>
+          <h3 class="arch-box-title">Vercel Edge Gateway</h3>
+          <p class="arch-box-text">
+            Fast global CDN delivery for static assets, clean URL resolution, security header enforcement, and reverse proxy rewrites to the backend API.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="arch-box">
+          <div class="arch-step-num">LAYER 03</div>
+          <h3 class="arch-box-title">Node.js API Services</h3>
+          <p class="arch-box-text">
+            Express application running on Render. Validates JWT auth headers, enforces business constraints, and manages atomic database transactions.
+          </p>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="arch-box">
+          <div class="arch-step-num">LAYER 04</div>
+          <h3 class="arch-box-title">MySQL &amp; Java Engine</h3>
+          <p class="arch-box-text">
+            Relational tables storing user records, meals, and tasks. Coupled with the Java Calculation Engine for authoritative metric aggregation.
+          </p>
+        </div>
+      </div>
+
+      <!-- Architectural Highlights Callouts -->
+      <div class="arch-callouts">
+        <div class="arch-callout-card">
+          <h4>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2DD4BF" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Durable Idempotency
+          </h4>
+          <p>
+            Database-backed unique constraints per user and request hash. Network retries and multi-instance container restarts will never create duplicate meals or metrics.
+          </p>
+        </div>
+
+        <div class="arch-callout-card">
+          <h4>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38D9F5" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Timezone-Aware Timestamps
+          </h4>
+          <p>
+            User timestamps are validated with explicit client timezone offsets, guaranteeing late-night meals and study sessions remain accurately mapped to local calendar dates.
+          </p>
+        </div>
+
+        <div class="arch-callout-card">
+          <h4>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#A78BFA" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Authoritative Calculations
+          </h4>
+          <p>
+            Client-supplied calorie values or manipulated math are discarded. All macronutrients, volume totals, and streak counters are calculated strictly on the server.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recruiter & Visitor Call To Action Section -->
+  <section class="cta-section" id="get-started">
+    <div class="landing-container">
+      <div class="cta-box">
+        <h2 class="cta-title">Experience EKAGRA in Action</h2>
+        <p class="cta-text">
+          Explore the full working application with our pre-configured interactive demo account, or inspect the comprehensive repository on GitHub.
+        </p>
+
+        <div class="cta-buttons">
+          <button class="btn btn-primary btn-lg" id="ctaDemoBtn" data-action="launch-demo">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Launch Instant Demo</span>
+          </button>
+          <a href="login.html" class="btn btn-secondary btn-lg">
+            <span>Sign In / Create Account</span>
+          </a>
+          <a href="https://github.com/krushnakant85/EKAGRA" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            <span>Explore GitHub Repo</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer Section -->
+  <footer class="landing-footer">
+    <div class="landing-container">
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="brand-wrap" aria-label="EKAGRA Home">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40" width="130" height="32" aria-hidden="true">
+              <defs>
+                <linearGradient id="ekagra-grad-ft" x1="0%" y1="100%" x2="0%" y2="0%">
+                  <stop offset="0%" stop-color="#9457FF"/>
+                  <stop offset="50%" stop-color="#356BFF"/>
+                  <stop offset="100%" stop-color="#38D9F5"/>
+                </linearGradient>
+              </defs>
+              <g transform="translate(0, 4)">
+                <path d="M16 26 C 8 26, 2 20, 2 14 C 2 8, 12 4, 16 4 C 20 4, 30 8, 30 14 C 30 20, 24 26, 16 26 Z" fill="none" stroke="url(#ekagra-grad-ft)" stroke-width="2.5"/>
+                <path d="M16 20 C 12 20, 8 16, 8 12 C 8 8, 14 6, 16 6 C 18 6, 24 8, 24 12 C 24 16, 20 20, 16 20 Z" fill="url(#ekagra-grad-ft)"/>
+                <circle cx="16" cy="0" r="2.5" fill="#38D9F5"/>
+              </g>
+              <text x="42" y="26" font-family="'Space Grotesk', sans-serif" font-weight="700" font-size="20" fill="#E7E9EE" letter-spacing="0.1em">EKAGRA</text>
+            </svg>
+            <span class="brand-hindi">एकाग्र</span>
+          </a>
+          <p class="footer-brand-desc">
+            A comprehensive, high-focus personal development operating system designed for students, competitive programmers, and lifelong learners.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Core Modules</div>
+          <ul class="footer-links">
+            <li><a href="login.html">Learning Tracker</a></li>
+            <li><a href="login.html">Coding &amp; LeetCode</a></li>
+            <li><a href="login.html">Tasks &amp; Habits</a></li>
+            <li><a href="login.html">Daily Planner</a></li>
+            <li><a href="login.html">Fitness &amp; Exercise</a></li>
+            <li><a href="login.html">Nutrition &amp; Calories</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Architecture</div>
+          <ul class="footer-links">
+            <li><a href="#technology">Vanilla JS Frontend</a></li>
+            <li><a href="#technology">Node.js / Express API</a></li>
+            <li><a href="#technology">MySQL 8.0 Schema</a></li>
+            <li><a href="#technology">Java Calculation Engine</a></li>
+            <li><a href="#architecture">Durable Idempotency</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Project &amp; Code</div>
+          <ul class="footer-links">
+            <li><a href="https://github.com/krushnakant85/EKAGRA" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
+            <li><a href="login.html">Sign In</a></li>
+            <li><a href="register.html">Create Account</a></li>
+            <li><a href="#hero">Back to Top &uarr;</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="footer-disclaimer">
+          <strong>EKAGRA (एकाग्र)</strong> is an independent academic productivity project engineered by Krushnakant. Released for learning, portfolio demonstration, and student life tracking.
+        </div>
+        <div>
+          &copy; 2026 EKAGRA. Open Source.
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- View Logic -->
+  <script type="module" src="js/views/landingView.js"></script>
+</body>
+</html>
